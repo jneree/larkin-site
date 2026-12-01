@@ -20,15 +20,64 @@
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="v7.css?v=20261121fn">
+<link rel="stylesheet" href="/hero-experiment.css">
+<script>
+  document.documentElement.classList.add('js');
+  (function () {
+    var root = document.documentElement;
+    var key = 'larkin-home-hero-v1';
+    var preview = new URLSearchParams(location.search).get('hero_preview');
+    var isPreview = preview === 'a' || preview === 'b';
+    if (isPreview) root.dataset.heroPreview = preview;
+
+    var variant = isPreview ? preview : 'a';
+    var enrolled = false;
+    if (!isPreview && /^(www\.)?getlarkin\.com$/.test(location.hostname)) {
+      try {
+        var saved = localStorage.getItem(key);
+        variant = /^[ab](:seen)?$/.test(saved) ? saved[0] : Math.random() < 0.5 ? 'a' : 'b';
+        if (saved !== variant && saved !== variant + ':seen') localStorage.setItem(key, variant);
+        enrolled = true;
+      } catch (error) {
+        variant = 'a';
+      }
+    }
+    root.dataset.heroVariant = variant;
+
+    if (!enrolled) return;
+    root.dataset.heroEnrolled = 'true';
+    document.addEventListener('DOMContentLoaded', function () {
+      function recordExposure() {
+        if (document.visibilityState === 'hidden') return;
+        document.removeEventListener('visibilitychange', recordExposure);
+        try {
+          if (localStorage.getItem(key) !== variant || !window.posthog?.capture) return;
+          window.posthog.capture('home_hero_v1_exposed', { variant: variant });
+          localStorage.setItem(key, variant + ':seen');
+        } catch (error) {
+          // A storage or analytics error must never interrupt the homepage.
+        }
+      }
+      document.addEventListener('visibilitychange', recordExposure);
+      recordExposure();
+    }, { once: true });
+  })();
+</script>
 
 <!-- The hero's resting frame is the page's largest paint: fetch it first.
      Portrait screens get their own crop of the film and of this frame. -->
-<link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-aspect-ratio: 4/5)" href="/media/hero-s-poster-phone.webp">
-<link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(min-aspect-ratio: 4/5)"
-      imagesrcset="/media/hero-s-poster-1000.webp 1000w, /media/hero-s-poster-1920.webp 1920w, /media/hero-s-poster-2560.webp 2560w, /media/hero-s-poster-3840.webp 3840w" imagesizes="100vw">
+<template id="control-hero-preloads">
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-aspect-ratio: 4/5)" href="/media/hero-s-poster-phone.webp">
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(min-aspect-ratio: 4/5)"
+        imagesrcset="/media/hero-s-poster-1000.webp 1000w, /media/hero-s-poster-1920.webp 1920w, /media/hero-s-poster-2560.webp 2560w, /media/hero-s-poster-3840.webp 3840w" imagesizes="100vw">
+</template>
+<script>
+  if (document.documentElement.dataset.heroVariant !== 'b') {
+    document.currentScript.before(document.getElementById('control-hero-preloads').content);
+  }
+</script>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/dm-sans-latin.woff2" crossorigin>
-<link rel="stylesheet" href="v7.css?v=20261121fn">
-<script>document.documentElement.classList.add('js')</script>
 
 <script type="application/ld+json">
 {
@@ -43,6 +92,7 @@
 
 <!-- ==================== FACEBOOK PIXEL ==================== -->
 <script>
+  if (!document.documentElement.dataset.heroPreview) {
   !function(f,b,e,v,n,t,s)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -53,13 +103,14 @@
   'https://connect.facebook.net/en_US/fbevents.js');
   fbq('init', '1033614279315561');
   fbq('track', 'PageView');
+  }
 </script>
 <noscript>
   <img height="1" width="1" style="display:none"
     src="https://www.facebook.com/tr?id=1033614279315561&ev=PageView&noscript=1" alt="" />
 </noscript>
 <!-- ================== END FACEBOOK PIXEL ================== -->
-<script src="/analytics.js" defer></script>
+<script src="/analytics.js?v=hero-v1" defer></script>
 <script src="/batch.js" defer></script>
 </head>
 <body>
@@ -133,6 +184,37 @@
       </div>
     </div>
   </section>
+
+  <template id="hero-challenger">
+    <section class="hero-challenger" aria-label="Introduction">
+      <div class="hero-challenger__inner">
+        <div class="hero-challenger__copy">
+          <h1>Your conversations, <em>written up</em> for you.</h1>
+          <p class="hero-challenger__lede">Wear the band and talk as usual. The app turns each conversation into notes you can read<span> in a minute: what was said, what worked, what to do next</span>.</p>
+          <div class="hero-challenger__offer">
+            <a class="btn btn--lime" data-reserve data-magnet href="https://buy.stripe.com/fZu8wP69373l4bx0uCfYY00?client_reference_id=general">
+              <span>Rese<span class="kern">r</span>ve yours for $10</span>
+            </a>
+            <p class="hero-challenger__batch"><span>Founder batch · <span data-reserved>703</span> of 1,000 reserved</span></p>
+          </div>
+        </div>
+        <div class="hero-challenger__stage">
+          <div class="hero-challenger__phone">
+            <img src="/media/app4-conversation.webp" alt="Larkin app conversation notes for Lunch with Alex, showing what was said and what worked" width="1206" height="2622" decoding="async">
+          </div>
+          <img class="hero-challenger__band" src="/media/vs-larkin.webp" alt="Black Larkin band with a lime ring" width="1100" height="448" fetchpriority="high" decoding="async">
+          <span class="hero-challenger__tag hero-challenger__tag--band">Listens on your wrist</span>
+          <span class="hero-challenger__tag hero-challenger__tag--app">Written up in the app</span>
+        </div>
+      </div>
+    </section>
+  </template>
+  <script>
+    if (document.documentElement.dataset.heroVariant === 'b') {
+      var hero = document.querySelector('[data-hero]');
+      hero.replaceWith(document.getElementById('hero-challenger').content);
+    }
+  </script>
 
   <!-- Statement — pinned read-along. The tall .statement-pin holds the
        sentence in the viewport while scroll lights it word by word (v5.js),
@@ -634,6 +716,7 @@
   </div>
 </footer>
 
+<script src="/hero-experiment.js" defer></script>
 <script src="v7.js?v=20261120bj" defer></script>
 </body>
 </html>

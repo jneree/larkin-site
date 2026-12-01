@@ -2,6 +2,12 @@
 
 Static landing site for **Larkin**, the AI memory wristband. Served by GitHub Pages from `main` at **https://getlarkin.com**.
 
+## Homepage hero test
+
+The homepage assigns each browser with storage available to A (original film) or B (bracelet and app hero), with equal probability. It stores the version locally so return visits see the same hero. The ad and Stripe payment link are shared. `?hero_preview=a` and `?hero_preview=b` show either version for review and are excluded from the test.
+
+For each version, divide paid Stripe Checkout Sessions on the bracelet payment link (`client_reference_id=general_hero_v1_a` or `general_hero_v1_b`) by the matching `home_hero_v1_exposed` events in PostHog, counted once per enrolled browser with analytics available. Count sessions only when `payment_status=paid`, and exclude preview references. Review refunds separately in Stripe.
+
 ## The homepage is the V5 design (live since 7 October 2026)
 
 `index.html` now links `v5.css` and `v5.js` at the root; `larkin.css`/`larkin.js` stay for `/how-it-works/` and `/v4/`. The same design is kept at `v5/` (`index.html`, `v5.css`, `v5.js`), sharing the root `/media/` and `/fonts/`. Same copy, headline and brand system as `/`; the finish is turned up: an ink curtain with the wordmark that lifts off the hero film (once per visit), the headline rising line by line, the film shrinking into a card as you scroll, the read-along statement on ink with the key phrase turning lime, a pinned close-up of the module scrubbed by scroll (39 frames cut from the hero film's 4K master into `media/ring/`, landscape plus a portrait crop for phones), hairline section rules with their index, spec numbers that count themselves in, grain on the dark surfaces, and the wordmark as a full-width signature in the footer. `noindex`, disallowed in `robots.txt`; its checkout links carry `client_reference_id=v5`.
