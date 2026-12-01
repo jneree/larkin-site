@@ -125,11 +125,13 @@
 .hero-challenger__tag--band { bottom: 33%; left: 9%; }
 .hero-challenger__tag--app { top: 3.2%; right: 4%; }
 
-[data-hero-variant='b'] .site-header.cta-off:not(.is-floating) .header-actions .btn {
-  opacity: 1;
-  scale: 1;
-  visibility: visible;
-  pointer-events: auto;
+@media (min-width: 761px) {
+  [data-hero-variant='b'] .site-header.cta-off:not(.is-floating) .header-actions .btn {
+    opacity: 1;
+    scale: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
 }
 
 @media (max-width: 760px) {
