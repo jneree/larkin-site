@@ -1565,7 +1565,13 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       onclick: function () { write('larkin-dash-grid-all', allIg ? null : '1'); render(); } }) : null;
     var ig = el('div', {},
       el('h3', { text: 'Coming up' }),
-      upcoming.length ? el('div', { class: 'ig' }, upcoming.map(tile)) : el('p', { class: 'sub', text: 'Nothing waiting to go out.' }),
+      upcoming.length ? el('div', { class: 'ig' }, upcoming.map(function (p, i) {
+        // The first row starts further right when it isn't full, so the last
+        // row ends on the next post out and runs straight on into the posted grid.
+        var t = tile(p), skip = (3 - upcoming.length % 3) % 3;
+        if (i === 0 && skip) t.style.gridColumnStart = String(skip + 1);
+        return t;
+      })) : el('p', { class: 'sub', text: 'Nothing waiting to go out.' }),
       el('h3', { text: 'Instagram · @getlarkin', style: 'margin-top:14px' }),
       live.length ? el('div', { class: 'ig' }, (allIg ? live : live.slice(0, IG_SHOWN)).map(tile))
         : el('p', { class: 'sub', text: 'Nothing posted yet.' }), igMore);
@@ -1603,7 +1609,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       el('div', { class: 'sec' },
         el('div', { class: 'sechead' }, el('h2', { text: 'Preview' }),
           el('label', { class: 'toggle' }, box, document.createTextNode('Include posts to review'))),
-        el('p', { class: 'sub', text: 'Coming up lists the posts still to go out, newest first, so the next one sits just above the posted grid. Below it, the posted grid matches @getlarkin tile for tile; the Facebook Page mirrors it. Faded posts aren’t approved yet. Click a post to open it.' }),
+        el('p', { class: 'sub', text: 'Coming up lists the posts still to go out, newest first, so the next one sits at the end, just before the posted grid. Below it, the posted grid matches @getlarkin tile for tile; the Facebook Page mirrors it. Faded posts aren’t approved yet. Click a post to open it.' }),
         previews),
       el('div', { class: 'sec' },
         el('h2', { text: 'Board' }),
