@@ -1548,13 +1548,14 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var pic = function (p) { return el('img', { src: p.image, alt: p.alt || p.name || '', loading: 'lazy' }); };
     var dateText = function (p) { return shownStatus(p) === 'posted' ? 'Posted' : niceDate(p.when.split('T')[0]); };
 
-    // Posts still to go out sit in their own grid, soonest first, so the grid
-    // of posted ones lines up tile for tile with @getlarkin on Instagram.
+    // Posts still to go out sit in their own grid, newest first like Instagram,
+    // so it runs on into the posted grid and that grid
+    // lines up tile for tile with @getlarkin on Instagram.
     var tile = function (p) {
       return el('button', { type: 'button', class: groupOf(p) === 'review' ? 'pending' : '', 'aria-label': 'Open ' + p.name, title: p.name,
         onclick: function () { openPostDrawer(p.id); } }, pic(p), el('span', { class: 'd', text: dateText(p) }));
     };
-    var upcoming = dated.filter(function (p) { return shownStatus(p) !== 'posted'; }).sort(order);
+    var upcoming = dated.filter(function (p) { return shownStatus(p) !== 'posted'; });
     var live = dated.filter(function (p) { return shownStatus(p) === 'posted'; });
 
     // The newest four rows, so the board stays close; the rest on request.
@@ -1602,7 +1603,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       el('div', { class: 'sec' },
         el('div', { class: 'sechead' }, el('h2', { text: 'Preview' }),
           el('label', { class: 'toggle' }, box, document.createTextNode('Include posts to review'))),
-        el('p', { class: 'sub', text: 'Coming up lists the posts still to go out, soonest first. Below it, the posted grid matches @getlarkin tile for tile; the Facebook Page mirrors it. Faded posts aren’t approved yet. Click a post to open it.' }),
+        el('p', { class: 'sub', text: 'Coming up lists the posts still to go out, newest first, so the next one sits just above the posted grid. Below it, the posted grid matches @getlarkin tile for tile; the Facebook Page mirrors it. Faded posts aren’t approved yet. Click a post to open it.' }),
         previews),
       el('div', { class: 'sec' },
         el('h2', { text: 'Board' }),
