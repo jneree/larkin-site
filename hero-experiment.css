@@ -48,15 +48,11 @@
 }
 
 .hero-challenger__batch {
-  display: flex;
-  align-items: center;
-  margin-left: 4px;
   color: #61615c;
   font-size: 15px;
   font-weight: 600;
 }
 
-.hero-challenger__batch::before,
 .hero-challenger__tag::before {
   content: '';
   flex: 0 0 8px;
@@ -64,10 +60,6 @@
   margin-right: 8px;
   border-radius: 50%;
   background: var(--lime);
-}
-
-.hero-challenger__batch::before {
-  box-shadow: 0 0 0 3px rgba(210, 237, 40, 0.28);
 }
 
 .hero-challenger__stage {
@@ -141,7 +133,7 @@
   .hero-challenger__lede { max-width: none; margin-top: 12px; font-size: 16px; }
   .hero-challenger__lede span { display: none; }
   .hero-challenger__offer { align-items: stretch; gap: 12px; margin-top: 20px; }
-  .hero-challenger__batch { justify-content: center; margin-left: 0; font-size: 14px; }
+  .hero-challenger__batch { text-align: center; font-size: 14px; }
   .hero-challenger__stage { height: clamp(300px, 92.3vw, 390px); border-radius: 26px; }
   .hero-challenger__phone { top: 6%; right: 7%; height: 118%; }
   .hero-challenger__band { bottom: 7%; left: 2%; width: 70%; }
