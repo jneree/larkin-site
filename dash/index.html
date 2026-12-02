@@ -897,7 +897,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       var count = function (f) { return posts.filter(f).length; };
       items.push([count(function (p) { return groupOf(p) === 'review' && p.status !== 'changes'; }), 'post to review', 'posts to review', 'posts']);
       items.push([count(function (p) { return groupOf(p) === 'approved' && isPast(p); }), 'approved post that missed its time', 'approved posts that missed their time', 'posts']);
-      items.push([count(function (p) { return groupOf(p) === 'approved' && !isPast(p); }), 'approved post to put in Meta', 'approved posts to put in Meta', 'posts']);
+      items.push([count(function (p) { return groupOf(p) === 'approved' && !isPast(p); }), 'approved post to schedule', 'approved posts to schedule', 'posts']);
     }
     var drafts = cache.emails && cache.emails.drafts;
     if (drafts) {
@@ -1353,11 +1353,16 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   // Business Suite and will go out. Nothing here publishes to Instagram.
   var STATE = { suggested: ['To review', 'warn'], review: ['To review', 'warn'], changes: ['Changes requested', ''], approved: ['Approved, not in Meta yet', 'warn'], scheduled: ['Scheduled in Meta', 'info'], posted: ['Posted', ''] };
   // The board's columns, left to right in the order a post moves.
+  // A TikTok post is its own row, scheduled in TikTok Studio instead of Meta.
+  var STATE_TIKTOK = { approved: ['Approved, not in TikTok yet', 'warn'], scheduled: ['Scheduled in TikTok', 'info'] };
+  function isTikTok(p) { return (p.platforms || []).indexOf('tiktok') >= 0; }
+  function stateOf(p) { var s = shownStatus(p); return (isTikTok(p) && STATE_TIKTOK[s]) || STATE[s] || STATE.review; }
+  function toolOf(p) { return isTikTok(p) ? 'TikTok' : 'Meta'; }
   var POST_COLS = [
     ['review', 'To review', 'Nothing to review'],
     ['changes', 'Changes requested', 'Nothing here'],
-    ['approved', 'Approved, not in Meta', 'Nothing waiting'],
-    ['scheduled', 'Scheduled in Meta', 'Nothing scheduled'],
+    ['approved', 'Approved, not scheduled', 'Nothing waiting'],
+    ['scheduled', 'Scheduled', 'Nothing scheduled'],
     ['posted', 'Posted', 'Nothing posted yet']
   ];
   function columnOf(p) { return p.status === 'changes' ? 'changes' : groupOf(p); }
@@ -1438,8 +1443,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
     var cap = el('textarea', { disabled: locked });
     cap.value = p.caption || '';
-    var chars = el('span', { class: 'sub small', text: cap.value.length + ' / 2,200 characters' });
-    cap.addEventListener('input', function () { chars.textContent = cap.value.length + ' / 2,200 characters'; });
+    var limit = isTikTok(p) ? ' / 4,000 characters' : ' / 2,200 characters';
+    var chars = el('span', { class: 'sub small', text: cap.value.length + limit });
+    cap.addEventListener('input', function () { chars.textContent = cap.value.length + limit; });
     cap.addEventListener('change', function () { if (cap.value !== (p.caption || '')) savePost(p.id, { caption: cap.value }, msg); });
 
     var when = el('input', { type: 'datetime-local', disabled: locked });
@@ -1464,8 +1470,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     }
 
     // Where it goes: at least one of Instagram and Facebook stays ticked.
+    // A TikTok post has its own date and caption, so it only says TikTok.
     var picks = el('span', { class: 'picks' });
-    PLATFORMS.forEach(function (pl) {
+    if (isTikTok(p)) picks.appendChild(el('span', { text: 'TikTok · @getlarkin' }));
+    else PLATFORMS.forEach(function (pl) {
       var box = el('input', { type: 'checkbox' });
       box.checked = platformsOf(p).indexOf(pl[0]) >= 0;
       box.addEventListener('change', function () {
@@ -1478,7 +1486,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       picks.appendChild(el('label', { class: 'toggle' }, box, document.createTextNode(pl[1])));
     });
 
-    var state = g === 'approved' && isPast(p) ? ['Missed: never scheduled in Meta', 'warn'] : STATE[shownStatus(p)] || STATE.review;
+    var state = g === 'approved' && isPast(p) ? ['Missed: never scheduled in ' + toolOf(p), 'warn'] : stateOf(p);
     return el('article', { class: 'post', id: 'post-' + p.id },
       postPicture(p),
       el('div', { class: 'pbody' },
@@ -1533,8 +1541,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     NOW = nowLocal(d.timeZone);
     var all = d.posts || [], posts = all;
 
-    var missed = all.filter(function (p) { return groupOf(p) === 'approved' && isPast(p); }).map(function (p) { return p.name || 'Post'; });
-    alerts(missed.length ? [(missed.length === 1 ? '1 approved post' : missed.length + ' approved posts') + ' passed its time without going out, because it was never scheduled in Meta: ' + missed.join(', ') + '.'] : []);
+    var missed = all.filter(function (p) { return groupOf(p) === 'approved' && isPast(p); });
+    alerts(missed.length ? [(missed.length === 1 ? '1 approved post' : missed.length + ' approved posts') + ' passed its time without going out, because it was never scheduled: ' +
+      missed.map(function (p) { return (p.name || 'Post') + ' (' + toolOf(p) + ')'; }).join(', ') + '.'] : []);
     // Soonest first; posts with no date go last.
     var order = function (a, b) { var x = a.when || '~', y = b.when || '~'; return x < y ? -1 : x > y ? 1 : 0; };
 
@@ -1555,29 +1564,33 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       return el('button', { type: 'button', class: groupOf(p) === 'review' ? 'pending' : '', 'aria-label': 'Open ' + p.name, title: p.name,
         onclick: function () { openPostDrawer(p.id); } }, pic(p), el('span', { class: 'd', text: dateText(p) }));
     };
-    var upcoming = dated.filter(function (p) { return shownStatus(p) !== 'posted'; });
-    var live = dated.filter(function (p) { return shownStatus(p) === 'posted'; });
-
-    // The newest four rows, so the board stays close; the rest on request.
-    var IG_SHOWN = 12, allIg = read('larkin-dash-grid-all') === '1';
-    var igMore = live.length > IG_SHOWN ? el('button', { type: 'button', class: 'link', style: 'text-align:left',
-      text: allIg ? 'Show fewer' : 'Show all ' + live.length + ' posts',
-      onclick: function () { write('larkin-dash-grid-all', allIg ? null : '1'); render(); } }) : null;
-    var ig = el('div', {},
-      el('h3', { text: 'Coming up' }),
-      upcoming.length ? el('div', { class: 'ig' }, upcoming.map(function (p, i) {
-        // The first row starts further right when it isn't full, so the last
-        // row ends on the next post out and runs straight on into the posted grid.
-        var t = tile(p), skip = (3 - upcoming.length % 3) % 3;
-        if (i === 0 && skip) t.style.gridColumnStart = String(skip + 1);
-        return t;
-      })) : el('p', { class: 'sub', text: 'Nothing waiting to go out.' }),
-      el('h3', { text: 'Instagram · @getlarkin', style: 'margin-top:14px' }),
-      live.length ? el('div', { class: 'ig' }, (allIg ? live : live.slice(0, IG_SHOWN)).map(tile))
-        : el('p', { class: 'sub', text: 'Nothing posted yet.' }), igMore);
-
-    // Facebook mirrors Instagram, so the Instagram grid shows both.
-    var previews = el('div', { class: 'previews' }, ig);
+    // One column per account: Coming up, then the posted grid. Facebook
+    // mirrors Instagram, so the Instagram grid shows both; TikTok posts are
+    // their own rows with their own dates.
+    var grid = function (mine, name, key) {
+      var upcoming = mine.filter(function (p) { return shownStatus(p) !== 'posted'; });
+      var live = mine.filter(function (p) { return shownStatus(p) === 'posted'; });
+      // The newest four rows, so the board stays close; the rest on request.
+      var SHOWN = 12, showAll = read(key) === '1';
+      var more = live.length > SHOWN ? el('button', { type: 'button', class: 'link', style: 'text-align:left',
+        text: showAll ? 'Show fewer' : 'Show all ' + live.length + ' posts',
+        onclick: function () { write(key, showAll ? null : '1'); render(); } }) : null;
+      return el('div', {},
+        el('h3', { text: 'Coming up on ' + name }),
+        upcoming.length ? el('div', { class: 'ig' }, upcoming.map(function (p, i) {
+          // The first row starts further right when it isn't full, so the last
+          // row ends on the next post out and runs straight on into the posted grid.
+          var t = tile(p), skip = (3 - upcoming.length % 3) % 3;
+          if (i === 0 && skip) t.style.gridColumnStart = String(skip + 1);
+          return t;
+        })) : el('p', { class: 'sub', text: 'Nothing waiting to go out.' }),
+        el('h3', { text: name + ' · @getlarkin', style: 'margin-top:14px' }),
+        live.length ? el('div', { class: 'ig' }, (showAll ? live : live.slice(0, SHOWN)).map(tile))
+          : el('p', { class: 'sub', text: 'Nothing posted yet.' }), more);
+    };
+    var previews = el('div', { class: 'previews' },
+      grid(dated.filter(function (p) { return !isTikTok(p); }), 'Instagram', 'larkin-dash-grid-all'),
+      grid(dated.filter(isTikTok), 'TikTok', 'larkin-dash-grid-all-tiktok'));
 
     // The board: one column per step, soonest first; Posted newest first.
     POST_ORDER = [];
@@ -1595,7 +1608,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         el('span', { class: 'txt' },
           el('span', { class: 't', text: p.name || 'Post' }),
           el('span', { class: 'w', text: p.when ? whenText(p.when) : 'No date yet' }),
-          late ? el('span', { class: 'tags' }, el('span', { class: 'badge warn', text: 'Missed' })) : null));
+          late || isTikTok(p) ? el('span', { class: 'tags' },
+            isTikTok(p) ? el('span', { class: 'badge', text: 'TikTok' }) : null,
+            late ? el('span', { class: 'badge warn', text: 'Missed' }) : null) : null));
     };
     var cols = POST_COLS.map(function (c) {
       var mine = posts.filter(function (p) { return columnOf(p) === c[0]; }).sort(order);
@@ -1609,12 +1624,12 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       el('div', { class: 'sec' },
         el('div', { class: 'sechead' }, el('h2', { text: 'Preview' }),
           el('label', { class: 'toggle' }, box, document.createTextNode('Include posts to review'))),
-        el('p', { class: 'sub', text: 'Coming up lists the posts still to go out, newest first, so the next one sits at the end, just before the posted grid. Below it, the posted grid matches @getlarkin tile for tile; the Facebook Page mirrors it. Faded posts aren’t approved yet. Click a post to open it.' }),
+        el('p', { class: 'sub', text: 'One column per account. Coming up lists the posts still to go out, newest first, so the next one sits at the end, just before the posted grid. Below it, the posted grid matches @getlarkin tile for tile; the Facebook Page mirrors Instagram. A scheduled post counts as posted once its time has passed. Faded posts aren’t approved yet. Click a post to open it.' }),
         previews),
       el('div', { class: 'sec' },
         el('h2', { text: 'Board' }),
         el('div', { class: 'board c5' }, cols)),
-      el('p', { class: 'sub small', text: 'Approving doesn’t post anything. A post goes out only once it shows Scheduled in Meta, which means Claude has put it in Meta Business Suite.' }));
+      el('p', { class: 'sub small', text: 'Approving doesn’t post anything. A post goes out only once it shows Scheduled in Meta or Scheduled in TikTok, which means Claude has put it in Meta Business Suite or TikTok Studio.' }));
   }
 
   /* ---------- Emails ---------- */
