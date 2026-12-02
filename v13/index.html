@@ -10,11 +10,11 @@
 <link rel="canonical" href="https://getlarkin.com/v13/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/v13/v13.css?v=3">
+<link rel="stylesheet" href="/v13/v13.css?v=4">
 <script>document.documentElement.classList.add('js');</script>
 <script src="/analytics.js?v=hero-v1" defer></script>
 <script src="/batch.js" defer></script>
-<script src="/v13/v13.js?v=2" defer></script>
+<script src="/v13/v13.js?v=3" defer></script>
 </head>
 <body>
 
@@ -79,16 +79,33 @@
 
   <!-- Hero: pinned. Scrolling walks the phone through the day (daytime,
        evening, over time) and the page turns to night on the last step. -->
-  <section class="hero" data-hero data-stage="0" aria-label="Introduction">
+  <section class="film" data-film aria-label="Introduction">
+    <div class="film__frame">
+      <picture>
+        <source type="image/webp" media="(max-aspect-ratio: 4/5)" srcset="/media/hero-s-poster-phone.webp">
+        <source type="image/webp" srcset="/media/hero-s-poster-1000.webp 1000w, /media/hero-s-poster-1920.webp 1920w, /media/hero-s-poster-2560.webp 2560w, /media/hero-s-poster-3840.webp 3840w" sizes="100vw">
+        <img src="/media/hero-s-poster-1920.jpg" alt="The Larkin band on a woman's wrist, its lime light on, as she rests her chin on her hand" width="1920" height="1080" fetchpriority="high" decoding="async">
+      </picture>
+      <video class="film__video" data-src-phone="/media/hero-s-phone.mp4" data-src-sm="/media/hero-s-720.mp4" data-src-lg="/media/hero-s-1080.mp4" data-src-xl="/media/hero-s-1440.mp4" data-src-xxl="/media/hero-s-2160.mp4" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <div class="film__scrim" aria-hidden="true"></div>
+      <div class="shell film__copy">
+        <h1><span>Your day,</span> <span>written up for you.</span></h1>
+        <p class="film__lead">A bracelet that listens through your day, sums it up and shows you how you come across.</p>
+        <div class="film__row">
+          <a class="btn" data-reserve href="https://buy.stripe.com/fZu8wP69373l4bx0uCfYY00?client_reference_id=v13">Reserve yours for $10</a>
+          <ul class="film__badges">
+            <li><span class="tile tile--ink"><svg class="i"><use href="#i-mark"/></svg></span><p><b>Founder batch</b><small><span data-reserved>734</span> of 1,000 reserved</small></p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero" data-hero data-stage="0" aria-labelledby="day-title">
     <div class="hero__pin">
       <div class="hero__head">
-        <h1>Your day, written up for you.</h1>
-        <p class="hero__lead">A bracelet that listens through your day, sums it up and shows you how you come across.</p>
-        <a class="btn" data-reserve href="https://buy.stripe.com/fZu8wP69373l4bx0uCfYY00?client_reference_id=v13">Reserve yours for $10</a>
-        <ul class="hero__badges">
-          <li><span class="tile tile--ink"><svg class="i"><use href="#i-mark"/></svg></span><p><b>Founder batch</b><small><span data-reserved>734</span> of 1,000 reserved</small></p></li>
-          <li><span class="tile tile--blue"><svg class="i"><use href="#i-wave"/></svg></span><p><b>Transcription free for life</b><small>30 hours a month</small></p></li>
-        </ul>
+        <h2 id="day-title">One day with Larkin.</h2>
+        <p class="hero__lead">What it notices while you talk, what it writes up each evening, and what it shows you over time.</p>
       </div>
 
       <div class="hero__stage" aria-hidden="true">
@@ -121,7 +138,7 @@
         </div>
 
         <div class="hand">
-          <img class="hand__img hand__img--day" src="/media/app4-hand2-2240.webp" alt="" width="2240" height="1267" fetchpriority="high" decoding="async">
+          <img class="hand__img hand__img--day" src="/media/app4-hand2-2240.webp" alt="" width="2240" height="1267" decoding="async">
           <img class="hand__img hand__img--night" src="/media/bridge-hand-2000.webp" alt="" width="2000" height="1131" loading="lazy" decoding="async">
           <div class="hand__scr">
             <!-- Screen: Today -->
@@ -207,8 +224,8 @@
       </header>
 
       <div class="bento">
-        <article class="card card--full card--photo card--light rv" style="--tint:#1F7AFF;--img:url(/media/moment-walk-hd-wide.webp)">
-          <img class="card__bg" src="/media/moment-walk-hd-wide.webp" alt="Two colleagues walking and talking through a bright office" loading="lazy" decoding="async" style="object-position:50% 34%">
+        <article class="card card--full card--photo rv" style="--tint:#1F7AFF">
+          <img class="card__bg" src="/media/moment-walk-eve.webp" alt="Two colleagues walking and talking through an office in the evening" loading="lazy" decoding="async">
           <div class="card__txt">
             <h3><small>Between meetings</small>Listen better, even on the go.</h3>
           </div>
@@ -219,8 +236,8 @@
           </div>
         </article>
 
-        <article class="card card--photo card--light rv" style="--tint:#7A4DFF;--img:url(/media/moment-coffee-hd.webp)">
-          <img class="card__bg" src="/media/moment-coffee-hd.webp" alt="Two women talking on a green sofa over coffee" loading="lazy" decoding="async" style="object-position:50% 30%">
+        <article class="card card--photo rv" style="--tint:#7A4DFF">
+          <img class="card__bg" src="/media/moment-coffee-eve.webp" alt="Two women talking on a green sofa over coffee" loading="lazy" decoding="async">
           <p class="card__p"><b>Coffee catch-up.</b> Learn what wins people over.</p>
           <div class="gl" aria-hidden="true">
             <p class="gl__h"><b>Persuasion &amp; framing</b><span>This week</span></p>
@@ -229,8 +246,8 @@
           </div>
         </article>
 
-        <article class="card card--photo rv" style="--tint:#16B364;--img:url(/media/moment-work2.webp)">
-          <img class="card__bg" src="/media/moment-work2.webp" alt="A man in a white T-shirt reaching across a table of sticky notes in a working session, the Larkin band on his wrist" loading="lazy" decoding="async" style="object-position:50% 20%">
+        <article class="card card--photo rv" style="--tint:#16B364">
+          <img class="card__bg" src="/media/moment-work-eve.webp" alt="A man in a white T-shirt reaching across a table of sticky notes in a working session, the Larkin band on his wrist" loading="lazy" decoding="async">
           <p class="card__p"><b>Working session.</b> Every decision, written down for you.</p>
           <div class="gl" aria-hidden="true">
             <p class="gl__h"><b>Notes</b><span>From this session</span></p>
@@ -239,8 +256,8 @@
           </div>
         </article>
 
-        <article class="card card--photo rv" style="--tint:#FF6B1A;--img:url(/media/moment-client-hd.webp)">
-          <img class="card__bg" src="/media/moment-client-hd.webp" alt="A woman laughing across a café table during a meeting, papers and pens between her and a colleague" loading="lazy" decoding="async" style="object-position:50% 30%">
+        <article class="card card--photo rv" style="--tint:#FF6B1A">
+          <img class="card__bg" src="/media/moment-client-eve.webp" alt="A woman laughing across a café table during a meeting, papers and pens between her and a colleague" loading="lazy" decoding="async">
           <p class="card__p"><b>Client meeting.</b> See how clients hear you.</p>
           <div class="gl" aria-hidden="true">
             <p class="gl__h"><b>How you talk</b><span>45 min</span></p>
@@ -249,8 +266,8 @@
           </div>
         </article>
 
-        <article class="card card--photo rv" style="--tint:#FF3D77;--img:url(/media/moment-lunch-hd.webp)">
-          <img class="card__bg" src="/media/moment-lunch-hd.webp" alt="Two friends laughing over lunch at a wooden table full of shared plates" loading="lazy" decoding="async" style="object-position:50% 6%">
+        <article class="card card--photo rv" style="--tint:#FF3D77">
+          <img class="card__bg" src="/media/moment-lunch-eve.webp" alt="Two friends laughing over lunch at a wooden table full of shared plates" loading="lazy" decoding="async">
           <p class="card__p"><b>Lunch with friends.</b> Discover what brings people closer.</p>
           <div class="gl" aria-hidden="true">
             <p class="gl__h"><b>How you came across</b><span>1 h 10 min</span></p>
