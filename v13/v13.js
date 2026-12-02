@@ -23,11 +23,12 @@
   var head = hero && $('.hero__head', hero), pin = hero && $('.hero__pin', hero), hand = hero && $('.hand', hero);
   var stops = [0, 0.48, 0.86], cuts = [0.3, 0.66];
   var stage = 0, darkSecs = 0, heroIn = true, y0 = 0, lit = 'a', litTimer = 0;
+  var film = $('[data-film]'), filmDark = false, filmIn = !!film;
 
   function paintNav() {
     if (!nav) return;
     nav.classList.toggle('is-stuck', window.scrollY > 24);
-    nav.classList.toggle('on-dark', (stage === 2 && heroIn) || darkSecs > 0);
+    nav.classList.toggle('on-dark', (filmDark && filmIn) || (stage === 2 && heroIn) || darkSecs > 0);
   }
   /* the yellow pill slides to the active item */
   function placePill() {
@@ -56,6 +57,12 @@
     swapLit();
   }
   function onScroll() {
+    if (film) {
+      /* the film draws back a little as the page moves on */
+      var fr = film.getBoundingClientRect();
+      filmIn = fr.bottom > 80;
+      film.style.setProperty('--fp', Math.min(1, Math.max(0, -fr.top / fr.height)).toFixed(4));
+    }
     if (hero) {
       var r = hero.getBoundingClientRect(), total = r.height - window.innerHeight;
       var sy = total > 0 ? Math.min(total, Math.max(0, -r.top)) : 0;
@@ -90,19 +97,48 @@
       });
     });
     if (!reduce) hero.setAttribute('data-lit', lit);
-    var day = $('.hand__img--day', hero), shown = false;
+    /* the phone and its cards arrive once the photo is loaded and the section is on screen */
+    var day = $('.hand__img--day', hero), shown = false, loaded = !day || day.complete, seen = !('IntersectionObserver' in window);
     var show = function () {
-      if (shown) return;
+      if (shown || !loaded || !seen) return;
       shown = true;
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { hero.classList.add('is-ready'); swapLit(); });
       });
     };
-    if (day && !day.complete) {
-      day.addEventListener('load', show);
-      day.addEventListener('error', show);
-      setTimeout(show, 1500);
-    } else show();
+    if (!loaded) {
+      var onImg = function () { loaded = true; show(); };
+      day.addEventListener('load', onImg);
+      day.addEventListener('error', onImg);
+      setTimeout(onImg, 2500);
+    }
+    if (!seen) {
+      var hio = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) { seen = true; hio.disconnect(); show(); }
+      }, { rootMargin: '0px 0px -30% 0px' });
+      hio.observe(hero);
+    }
+    show();
+  }
+
+  /* Opening film: plays once and rests on its last frame, which is also the
+     poster under it. The copy and the nav follow it: the text side of the
+     frame is bright for the first 0.7 s, dark until 5.1 s, then bright again. */
+  var fvideo = film && $('.film__video', film);
+  var conn = navigator.connection || {};
+  if (fvideo && !reduce && !conn.saveData && !/2g/.test(conn.effectiveType || '')) {
+    var px = window.innerWidth * (window.devicePixelRatio || 1);
+    var key = window.innerWidth / window.innerHeight <= 0.8 ? 'phone' : px <= 1300 ? 'sm' : px <= 2200 ? 'lg' : px <= 3000 ? 'xl' : 'xxl';
+    var tone = function () {
+      var t = fvideo.currentTime, d = !fvideo.ended && t > 0.7 && t < 5.1;
+      if (d !== filmDark) { filmDark = d; film.classList.toggle('is-dark', d); paintNav(); }
+      if (!fvideo.paused && !fvideo.ended) requestAnimationFrame(tone);
+    };
+    fvideo.addEventListener('playing', function () { film.classList.add('is-playing'); tone(); });
+    fvideo.addEventListener('ended', tone);
+    fvideo.src = fvideo.getAttribute('data-src-' + key);
+    var playing = fvideo.play();
+    if (playing && playing.catch) playing.catch(function () {});
   }
   if (seg && hero) {
     $$('button', seg).forEach(function (b) {
