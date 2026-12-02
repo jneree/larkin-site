@@ -62,8 +62,9 @@
     if (isPreview) return;
 
     function recordExposure() {
-      if (document.visibilityState === 'hidden') return;
+      if (document.visibilityState === 'hidden' || !root.dataset.larkinAnalyticsReady) return;
       document.removeEventListener('visibilitychange', recordExposure);
+      document.removeEventListener('larkin-analytics-ready', recordExposure);
       try {
         if (localStorage.getItem(key) !== variant || !window.posthog?.capture) return;
         window.posthog.capture('home_v13_v1_exposed', { variant: variant });
@@ -73,6 +74,7 @@
       }
     }
     document.addEventListener('visibilitychange', recordExposure);
+    document.addEventListener('larkin-analytics-ready', recordExposure);
     recordExposure();
   }, { once: true });
 })();

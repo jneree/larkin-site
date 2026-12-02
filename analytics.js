@@ -15,6 +15,10 @@
     api_host: 'https://us.i.posthog.com',
     cookieless_mode: 'always',
     person_profiles: 'identified_only',
-    disable_session_recording: true
+    disable_session_recording: true,
+    loaded: function () {
+      page.larkinAnalyticsReady = 'true';
+      document.dispatchEvent(new Event('larkin-analytics-ready'));
+    }
   });
 })();
