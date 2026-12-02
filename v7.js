@@ -70,22 +70,18 @@
     var lit = -2;
     // Only one Reserve on screen: the header's steps aside while one in the page is in view.
     var pageCtas = [].slice.call(document.querySelectorAll('main [data-reserve], main [data-cta]'));
-    var challengerCta = document.querySelector('.hero-challenger [data-reserve]');
-    var mobileHero = window.matchMedia('(max-width: 760px)');
     var place = function () {
       pending = false;
       var y = window.scrollY;
       var vh = window.innerHeight;
-      var mobileChallenger = !!challengerCta && mobileHero.matches;
-      var hideReserve = (mobileChallenger && challengerCta.getBoundingClientRect().bottom > 0) || pageCtas.some(function (c) {
+      header.classList.toggle('cta-off', pageCtas.some(function (c) {
         var r = c.getBoundingClientRect();
         return r.width > 0 && r.bottom > 0 && r.top < vh;
-      });
-      header.classList.toggle('cta-off', hideReserve);
+      }));
       var atTop = y < 10;
       header.classList.toggle('is-floating', !atTop);
       header.classList.toggle('over-hero', atTop && !!hero);
-      if (atTop || (mobileChallenger && !hideReserve) || header.contains(document.activeElement)) {
+      if (atTop || header.contains(document.activeElement)) {
         header.classList.remove('is-hidden');
       } else if (y > lastY + 6) {
         header.classList.add('is-hidden');

@@ -2,11 +2,13 @@
 
 Static landing site for **Larkin**, the AI memory wristband. Served by GitHub Pages from `main` at **https://getlarkin.com**.
 
-## Homepage hero test
+## Homepage v13 test
 
-The homepage assigns each browser with storage available to A (original film) or B (bracelet and app hero), with equal probability. It stores the version locally so return visits see the same hero. The ad and Stripe payment link are shared. `?hero_preview=a` and `?hero_preview=b` show either version for review and are excluded from the test.
+The homepage assigns each browser with storage available to A (original homepage) or B (the full `/v13/` page), with equal probability. Return visits keep the same assignment. The homepage redirects B with campaign parameters intact, while direct `/v13/` visits stay outside the experiment. `/?homepage_preview=a` and `/?homepage_preview=b` preview either version without adding test data.
 
-For each version, divide paid Stripe Checkout Sessions on the bracelet payment link (`client_reference_id=general_hero_v1_a` or `general_hero_v1_b`) by the matching `home_hero_v1_exposed` events in PostHog, counted once per enrolled browser with analytics available. Count sessions only when `payment_status=paid`, and exclude preview references. Review refunds separately in Stripe.
+For each version, divide paid Stripe Checkout Sessions on the bracelet payment link (`client_reference_id=general_v13_v1_a` or `general_v13_v1_b`) by matching `home_v13_v1_exposed` events in PostHog, counted once per enrolled browser with analytics available. Exclude internal QA visits tagged `utm_source=larkin_internal_qa`. Use `home_v13_v1_reserve_clicked` for Reserve clicks. Count sessions only when `payment_status=paid` and review refunds separately.
+
+The retired hero test remains reportable under its original `home_hero_v1_exposed` event and `general_hero_v1_a` / `general_hero_v1_b` Stripe references. Keep its results separate from v13.
 
 ## The homepage is the V5 design (live since 7 October 2026)
 

@@ -24,11 +24,13 @@
   var stops = [0, 0.48, 0.86], cuts = [0.3, 0.66];
   var stage = 0, darkSecs = 0, heroIn = true, y0 = 0, lit = 'a', litTimer = 0;
   var film = $('[data-film]'), filmDark = false, filmIn = !!film;
+  var heroReserve = film && $('[data-reserve]', film);
 
   function paintNav() {
     if (!nav) return;
     nav.classList.toggle('is-stuck', window.scrollY > 24);
     nav.classList.toggle('on-dark', (filmDark && filmIn) || (stage === 2 && heroIn) || darkSecs > 0);
+    nav.classList.toggle('hero-reserve-visible', !!heroReserve && heroReserve.getBoundingClientRect().bottom > 0);
   }
   /* the yellow pill slides to the active item */
   function placePill() {
@@ -271,6 +273,14 @@
   $$('a[data-reserve]').forEach(function (a) {
     a.addEventListener('click', function () {
       if (window.posthog && window.posthog.capture) window.posthog.capture('reserve_clicked', { segment: segment });
+      if (typeof window.fbq === 'function') {
+        window.fbq('track', 'InitiateCheckout', {
+          value: 10,
+          currency: 'USD',
+          content_name: 'Larkin Wristband (Reservation)',
+          content_category: segment
+        });
+      }
     });
   });
 })();

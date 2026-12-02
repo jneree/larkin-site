@@ -627,12 +627,15 @@ html:not(.js) .notes:not([data-s="0"]) { display: none; }
   .card--vs { min-height: 0; }
   .card--img { aspect-ratio: 4 / 4.4; }
   .card--img-s { aspect-ratio: 4 / 3.4; min-height: 0; }
+  #reserve .card--offer { display: flex; flex-direction: column; grid-row: 1; }
+  #reserve .offer__n, #reserve .offer__price, #reserve .offer__then, #reserve .btn--wide { order: -1; }
   .more { grid-template-columns: 1fr; gap: 12px; }
   .mcard { padding: 26px; }
   .nums { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
   .foot__in { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
+  .nav.hero-reserve-visible .nav__in > .btn { visibility: hidden; }
   .hero { --hw: clamp(760px, 140svh, 1150px); }
   .hero__head { padding-top: calc(var(--bar) + 92px); padding-inline: 20px; }
   .hero__lead { font-size: 16px; }
