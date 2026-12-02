@@ -157,34 +157,20 @@
   var close = $('[data-bar-close]');
   if (close) close.addEventListener('click', function () { root.classList.add('no-bar'); measure(); });
 
-  /* Split-flap tiles: each one flips through a few characters and lands on its own */
-  function flipAll(scope) {
-    $$('.flap', scope).forEach(function (el, n) {
-      var target = el.textContent;
-      var pool = /\d/.test(target) ? '0123456789' : /[A-Z]/.test(target) ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '#%&*+';
-      var ti = pool.indexOf(target), steps = 7 + (n % 6) * 2, k = 0, cur = target;
-      if (ti < 0 || el._flip) return;
-      el._flip = true;
-      var leaf = document.createElement('i');
-      leaf.className = 'flap__leaf';
-      leaf.style.lineHeight = el.offsetHeight + 'px';
-      var tick = function () {
-        var next = pool.charAt((ti - (steps - 1 - k) + pool.length * 9) % pool.length);
-        leaf.textContent = cur;
-        el.firstChild.nodeValue = next;
-        if (!leaf.parentNode) el.appendChild(leaf);
-        cur = next;
-        k++;
-        var a = leaf.animate([
-          { transform: 'perspective(260px) rotateX(0deg)', filter: 'brightness(1)' },
-          { transform: 'perspective(260px) rotateX(-89deg)', filter: 'brightness(0.45)' }
-        ], { duration: 78, easing: 'ease-in', fill: 'forwards' });
-        a.onfinish = function () {
-          if (k < steps) tick();
-          else { el.removeChild(leaf); el._flip = false; }
-        };
+  /* Figures count up to their value, one after the other */
+  function countAll(scope) {
+    $$('[data-count]', scope).forEach(function (el, n) {
+      var to = +el.getAttribute('data-count'), t0 = 0, dur = 650 + Math.min(650, to * 12);
+      if (el._count) return;
+      el._count = true;
+      var step = function (now) {
+        if (!t0) t0 = now;
+        var p = Math.min(1, (now - t0) / dur);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
       };
-      setTimeout(tick, 120 + n * 70);
+      el.textContent = '0';
+      setTimeout(function () { requestAnimationFrame(step); }, 80 + n * 80);
     });
   }
 
@@ -200,7 +186,8 @@
     ['.tilt', '.ph', 'rise'],
     ['.viz--phone', '.ph', 'rise'],
     ['.lay', '.ph, .lay__band', 'rise'],
-    ['.viz--board', null, null],
+    ['.viz--board', '.mstat', 'pop'],
+    ['.viz--board', '.mstat__bar i', 'grow'],
     ['.nums', null, null]
   ];
   var blocks = [];
@@ -214,7 +201,7 @@
   });
   var enter = function (el) {
     el.classList.add('in');
-    if (!reduce && el.animate && $('.flap', el)) flipAll(el);
+    if (!reduce && $('[data-count]', el)) countAll(el);
   };
 
   if ('IntersectionObserver' in window) {
