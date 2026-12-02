@@ -10,6 +10,7 @@ Disallow: /v9/
 Disallow: /v10/
 Disallow: /v11/
 Disallow: /v12/
+Disallow: /v13/
 
 # Private ads dashboard.
 Disallow: /dash/

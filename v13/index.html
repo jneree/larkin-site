@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en" class="v13" data-theme="general" data-segment="v13">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larkin: Your day, written up for you.</title>
+<meta name="description" content="A screenless bracelet that shows you how you come across.">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://getlarkin.com/v13/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/v13/v13.css?v=1">
+<script>document.documentElement.classList.add('js');</script>
+<script src="/analytics.js?v=hero-v1" defer></script>
+<script src="/batch.js" defer></script>
+<script src="/v13/v13.js?v=1" defer></script>
+</head>
+<body>
+
+<!-- Draft: getlarkin.com's content in a new art direction (system type, white
+     and midnight, colour by feature, app screens redrawn). Nothing here is
+     linked from the live site. -->
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-ear" viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 .5"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.2-1.5 1.6-1.5 3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 8.5 4.5 9.5 6-.4.7-1.3 1.9-2.6 3.1M6.3 7.7C4.3 9.1 3 11 2.5 12c1 1.5 4.5 6 9.5 6 1.4 0 2.6-.3 3.8-.8M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 7.8-7 9.5-4-1.700-7-5.100-7-9.500V6z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500 12 3.500l4 4M6 11v8h12v-8"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6zM9 11h6M9 15h6"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.500 19a5.500 5.500 0 0 1 11 0M16 11a2.500 2.500 0 1 0 0-5M17 14.500a4.500 4.500 0 0 1 3.500 4.500"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19v-8M10 19V5M15 19v-6M20 19V9"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 11v2M8 8v8M12 4v16M16 9v6M20 11v2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l.700-3h4.600l.700 3M9 18l.700 3h4.600l.700-3"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 32 32"><rect x="10" y="6" width="4" height="19" fill="currentColor" stroke="none"/><circle cx="19.600" cy="22" r="3.100" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="bar" data-bar>
+  <a href="#reserve"><svg class="i"><use href="#i-spark"/></svg><span>Founder batch · <span data-reserved>734</span> of 1,000 reserved</span><i></i><b>Reserve <svg class="i"><use href="#i-arrow"/></svg></b></a>
+  <button type="button" data-bar-close aria-label="Hide this banner"><svg class="i"><use href="#i-x"/></svg></button>
+</div>
+
+<header class="nav" data-nav>
+  <div class="nav__in">
+    <a class="logo" href="/" aria-label="Larkin, home"><span class="logo__t"><svg class="i"><use href="#i-mark"/></svg></span><b>Larkin</b></a>
+    <nav class="nav__links" aria-label="Primary">
+      <a href="#band">The band</a>
+      <a href="#app-tour">The app</a>
+      <a href="#compare">Compare</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://larkin.discourse.group/">Community</a>
+    </nav>
+    <a class="btn btn--sm" href="#reserve">Reserve for $10</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero: pinned. Scrolling walks the phone through the day (daytime,
+       evening, over time) and the page turns to night on the last step. -->
+  <section class="hero" data-hero data-stage="0" aria-label="Introduction">
+    <div class="hero__pin">
+      <div class="hero__head">
+        <h1>Your day, written up for you.</h1>
+        <p class="hero__lead">A bracelet that listens through your day, sums it up and shows you how you come across.</p>
+        <a class="btn" data-reserve href="https://buy.stripe.com/fZu8wP69373l4bx0uCfYY00?client_reference_id=v13">Reserve yours for $10</a>
+        <ul class="hero__badges">
+          <li><span class="tile tile--ink"><svg class="i"><use href="#i-mark"/></svg></span><p><b>Founder batch</b><small><span data-reserved>734</span> of 1,000 reserved</small></p></li>
+          <li><span class="tile tile--blue"><svg class="i"><use href="#i-wave"/></svg></span><p><b>Transcription free for life</b><small>30 hours a month</small></p></li>
+        </ul>
+      </div>
+
+      <div class="hero__stage" aria-hidden="true">
+        <div class="notes" data-s="0">
+          <div class="note l m1" style="--x:34;--y:-196;--d:0s"><span class="tile tile--blue"><svg class="i"><use href="#i-ear"/></svg></span><p><b>Between meetings</b><small>Listen better, even on the go.</small></p></div>
+          <div class="note l" style="--x:120;--y:-110;--d:-3.500s"><span class="tile tile--purple"><svg class="i"><use href="#i-chat"/></svg></span><p><b>Coffee catch-up</b><small>Learn what wins people over.</small></p></div>
+          <div class="note l" style="--x:176;--y:-24;--d:-1.200s"><span class="tile tile--green"><svg class="i"><use href="#i-note"/></svg></span><p><b>Working session</b><small>Every decision, written down for you.</small></p></div>
+          <div class="note l" style="--x:180;--y:62;--d:-5s"><span class="tile tile--yellow"><svg class="i"><use href="#i-spark"/></svg></span><p><b>Try next</b><small>Let him finish first, then sum up the problem.</small></p></div>
+          <div class="note r" style="--x:182;--y:-196;--d:-4.200s"><span class="tile tile--orange"><svg class="i"><use href="#i-users"/></svg></span><p><b>Client meeting</b><small>See how clients hear you.</small></p></div>
+          <div class="note r" style="--x:150;--y:-110;--d:-.600s"><span class="tile tile--pink"><svg class="i"><use href="#i-sun"/></svg></span><p><b>Lunch with friends</b><small>Discover what brings people closer.</small></p></div>
+          <div class="note r" style="--x:132;--y:-24;--d:-2.800s"><span class="tile tile--green"><svg class="i"><use href="#i-check"/></svg></span><p><b>Decided</b><small>The new onboarding flow, in four steps.</small></p></div>
+          <div class="note r m2" style="--x:136;--y:62;--d:-6s"><span class="tile tile--ink"><svg class="i"><use href="#i-target"/></svg></span><p><b>How you came across</b><small>Warm and playful.</small></p></div>
+        </div>
+        <div class="notes" data-s="1">
+          <div class="note l m1" style="--x:30;--y:-206;--d:-1s"><span class="tile tile--purple"><svg class="i"><use href="#i-moon"/></svg></span><p><b>Your day in a few lines</b><small>Written up for you every evening.</small></p></div>
+          <div class="note l" style="--x:124;--y:-106;--d:-4s"><span class="tile tile--green"><svg class="i"><use href="#i-check"/></svg></span><p><b>To do</b><small>Send Sam the offer by Wednesday.</small></p></div>
+          <div class="note l" style="--x:178;--y:-6;--d:-2s"><span class="tile tile--blue"><svg class="i"><use href="#i-grid"/></svg></span><p><b>Chronicles</b><small>Every day kept, by week or on a calendar.</small></p></div>
+          <div class="note r" style="--x:182;--y:-206;--d:-5s"><span class="tile tile--orange"><svg class="i"><use href="#i-clock"/></svg></span><p><b>Conversations, in order</b><small>When it happened, how long, what it was about.</small></p></div>
+          <div class="note r m2" style="--x:146;--y:-106;--d:-.500s"><span class="tile tile--green"><svg class="i"><use href="#i-check"/></svg></span><p><b>To do</b><small>Bring Anna’s book back on Friday.</small></p></div>
+          <div class="note r" style="--x:136;--y:-6;--d:-3s"><span class="tile tile--pink"><svg class="i"><use href="#i-wave"/></svg></span><p><b>Speech captured</b><small>How much you talked, day by day.</small></p></div>
+        </div>
+        <div class="notes notes--night" data-s="2">
+          <div class="note l m1" style="--x:40;--y:-206;--d:-2s"><span class="tile tile--glass"><svg class="i"><use href="#i-chart"/></svg></span><p><b>Assertiveness</b><small>Direct 8 · Softened 5</small></p></div>
+          <div class="note l" style="--x:130;--y:-106;--d:-5s"><span class="tile tile--glass"><svg class="i"><use href="#i-target"/></svg></span><p><b>Focus</b><small>Say no without over-explaining</small></p></div>
+          <div class="note l" style="--x:184;--y:-6;--d:-.500s"><span class="tile tile--glass"><svg class="i"><use href="#i-chat"/></svg></span><p><b>Persuasion &amp; framing</b><small>Story first 6 · Facts first 2</small></p></div>
+          <div class="note r" style="--x:190;--y:-206;--d:-3.500s"><span class="tile tile--glass"><svg class="i"><use href="#i-ear"/></svg></span><p><b>Listening</b><small>About people 9 · About plans 4</small></p></div>
+          <div class="note r m2" style="--x:154;--y:-106;--d:-1s"><span class="tile tile--glass"><svg class="i"><use href="#i-spark"/></svg></span><p><b>Clarity</b><small>Thinks out loud</small></p></div>
+          <div class="note r" style="--x:142;--y:-6;--d:-4.500s"><span class="tile tile--glass"><svg class="i"><use href="#i-users"/></svg></span><p><b>Mirror</b><small>How you come across, over time.</small></p></div>
+        </div>
+
+        <div class="hand">
+          <img class="hand__img hand__img--day" src="/media/app4-hand2-2240.webp" alt="" width="2240" height="1267" fetchpriority="high" decoding="async">
+          <img class="hand__img hand__img--night" src="/media/bridge-hand-2000.webp" alt="" width="2000" height="1131" loading="lazy" decoding="async">
+          <div class="hand__scr">
+            <!-- Screen: Today -->
+            <div class="scr scr--today" data-scr-src="today" data-s="0">
+              <div class="sb"><b>9:41</b><span></span></div>
+              <div class="day">
+                <svg viewBox="0 0 270 205" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M10 190Q135 10 260 190" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.500" stroke-dasharray="2 5" stroke-linecap="round"/>
+                  <path d="M10 190Q103.750 55 197.500 122.500" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>
+                  <g fill="#fff" stroke="#1F7AFF" stroke-width="2"><circle cx="60" cy="132.400" r="4"/><circle cx="110" cy="103.600" r="4"/><circle cx="147.500" cy="100.900" r="4"/></g>
+                  <circle cx="197.500" cy="122.500" r="11" fill="rgba(255,255,255,.35)"/><circle cx="197.500" cy="122.500" r="5.500" fill="#fff"/>
+                </svg>
+                <i class="day__t" style="left:6%">8 AM</i><i class="day__t" style="left:44%;top:22%">NOON</i><i class="day__t" style="right:5%">8 PM</i>
+                <span class="fab" style="top:17%"><svg class="i"><use href="#i-wave"/></svg></span>
+                <span class="fab" style="top:31%"><svg class="i"><use href="#i-sun"/></svg></span>
+              </div>
+              <div class="sheet">
+                <p class="sheet__h"><b>My Day <svg class="i"><use href="#i-chev"/></svg></b><span class="rb"><svg class="i"><use href="#i-share"/></svg></span><span class="rb rb--av">J</span></p>
+                <p class="srch"><svg class="i"><use href="#i-search"/></svg>Ask Larkin about today</p>
+                <div class="rw">
+                  <p class="rw__t"><b>1h</b><small>10 MINUTES</small></p>
+                  <div class="rw__m"><p class="rw__k"><i style="--c:#FF6B1A"></i>LUNCH<span class="ok">Warm and playful</span></p><p class="rw__n">Lunch with <b>Alex</b></p><p class="rw__s"><i></i>12:10<i></i>13:20</p></div>
+                </div>
+                <div class="rw">
+                  <p class="rw__t"><b>30m</b><small>COFFEE</small></p>
+                  <div class="rw__m"><p class="rw__k"><i style="--c:#7A4DFF"></i>CATCH-UP<span class="ok">Story first</span></p><p class="rw__n">Coffee with <b>Jane</b></p><p class="rw__s"><i></i>10:05<i></i>10:35</p></div>
+                </div>
+                <div class="rw">
+                  <p class="rw__t"><b>12m</b><small>WALKING</small></p>
+                  <div class="rw__m"><p class="rw__k"><i style="--c:#1F7AFF"></i>BETWEEN MEETINGS<span class="no">1 thing slipped</span></p><p class="rw__n">Hallway with <b>Sam</b></p><p class="rw__s"><i class="r"></i>09:12<i class="r"></i>09:24</p></div>
+                </div>
+                <div class="rw">
+                  <p class="rw__t"><b>45m</b><small>MEETING</small></p>
+                  <div class="rw__m"><p class="rw__k"><i style="--c:#16B364"></i>CLIENT MEETING<span class="ok">Plain and clear</span></p><p class="rw__n">Review with <b>Anna</b></p><p class="rw__s"><i></i>08:15<i></i>09:00</p></div>
+                </div>
+              </div>
+            </div>
+            <!-- Screen: the evening summary -->
+            <div class="scr scr--eve" data-scr-src="eve" data-s="1">
+              <div class="sb"><b>9:41</b><span></span></div>
+              <div class="eve__top"><p class="k">TUE, 21 OCT · DAILY SUMMARY</p><p class="t">The launch takes shape</p></div>
+              <p class="eve__ban"><svg class="i"><use href="#i-spark"/></svg>Written up for you this evening</p>
+              <div class="eve__blk"><p class="k"><i></i>HEARD TODAY</p><p class="big">3h 42m<small>6 conversations</small></p></div>
+              <div class="eve__blk"><p class="k"><i></i>DECIDED</p><p class="mid">The new onboarding flow, in four steps.</p></div>
+              <div class="eve__blk"><p class="k"><i class="y"></i>TO DO</p><p class="todo"><span>Send Sam the offer</span><b>WED</b></p><p class="todo"><span>Bring Anna’s book back</span><b>FRI</b></p></div>
+              <div class="eve__blk"><p class="k"><i class="p"></i>HOW YOU CAME ACROSS</p><p class="mid">Warm and playful.</p></div>
+              <div class="eve__blk"><p class="k"><i class="r"></i>SPEECH CAPTURED · THIS WEEK</p><div class="eve__bars"><i style="--h:46%"></i><i class="on" style="--h:100%"></i><i style="--h:22%"></i><i style="--h:22%"></i><i style="--h:22%"></i><i style="--h:22%"></i><i style="--h:22%"></i></div></div>
+            </div>
+            <!-- Screen: Mirror -->
+            <div class="scr scr--mir" data-scr-src="mir" data-s="2">
+              <div class="sb"><b>9:41</b><span></span></div>
+              <p class="mir__h"><span class="rb"><svg class="i"><use href="#i-x"/></svg></span><b>Larkin Mirror</b><span class="rb"><svg class="i"><use href="#i-share"/></svg></span></p>
+              <p class="mir__tabs"><i>ALL TIME</i><i class="on">2026</i><i>NOV</i><i>OCT</i><i>SEP</i><i>AUG</i></p>
+              <div class="mir__viz"><i style="--h:22%"></i><i style="--h:38%"></i><i style="--h:30%"></i><i style="--h:54%"></i><i style="--h:44%"></i><i style="--h:70%"></i><i style="--h:58%"></i><i style="--h:86%"></i><i style="--h:64%"></i><i style="--h:76%"></i><i style="--h:48%"></i><i style="--h:92%"></i><i style="--h:68%"></i><i style="--h:80%"></i><i style="--h:56%"></i><i style="--h:100%"></i><i style="--h:74%"></i><i style="--h:60%"></i><i style="--h:84%"></i><i style="--h:50%"></i><i style="--h:66%"></i><i style="--h:40%"></i><i style="--h:52%"></i><i style="--h:34%"></i></div>
+              <p class="mir__k">MY LARKIN MIRROR<small>HOW YOU COME ACROSS · OVER TIME</small></p>
+              <div class="mir__grid">
+                <p class="w"><small>CONVERSATIONS</small><b>128</b></p><p class="w"><small>TIME HEARD</small><b>96<u>h</u> 30<u>m</u></b></p>
+                <p><small>DIRECT</small><b>8</b></p><p><small>SOFTENED</small><b>5</b></p><p><small>ABOUT PEOPLE</small><b>9</b></p><p><small>ABOUT PLANS</small><b>4</b></p>
+              </div>
+              <p class="mir__foc"><small>FOCUS THIS WEEK</small><b>Say no without over-explaining</b><span><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i></span></p>
+            </div>
+            <i class="ph__isl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="seg" data-seg>
+        <button type="button" data-go="0" class="is-on"><svg class="i"><use href="#i-sun"/></svg>Daytime</button>
+        <button type="button" data-go="1"><svg class="i"><use href="#i-moon"/></svg>Evening</button>
+        <button type="button" data-go="2"><svg class="i"><use href="#i-chart"/></svg>Over time</button>
+        <a href="#reserve"><svg class="i"><use href="#i-mark"/></svg>Reserve</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- What Larkin does, on night: the statement, then the five moments. -->
+  <section class="sec night" id="how" data-dark aria-labelledby="how-title">
+    <div class="shell">
+      <header class="head rv">
+        <h2 id="how-title">You can’t see yourself the way other people do.</h2>
+        <p class="lead">Larkin can. It listens through your day and shows you <b>what you said, what landed, and what you keep coming back to</b>, so you can build on it.</p>
+      </header>
+
+      <div class="bento">
+        <article class="card card--full card--photo rv" style="--tint:#1F7AFF">
+          <img class="card__bg" src="/media/moment-walk-hd-wide.webp" alt="Two colleagues walking and talking through a bright office" loading="lazy" decoding="async" style="object-position:50% 34%">
+          <div class="card__txt">
+            <h3><small>Between meetings</small>Listen better, even on the go.</h3>
+          </div>
+          <div class="gl" aria-hidden="true">
+            <p class="gl__h"><b>Listening &amp; inquiry</b><span>12 min</span></p>
+            <div class="gl__r"><i class="gl__ic gl__ic--red">!</i><p><b class="red">What slipped</b>You suggested a fix before he finished, so he had to explain the problem twice.</p></div>
+            <div class="gl__r"><i class="gl__ic"><svg class="i"><use href="#i-arrow"/></svg></i><p><b>Try next</b>Let him finish first, then sum up the problem.</p></div>
+          </div>
+        </article>
+
+        <article class="card card--photo rv" style="--tint:#7A4DFF">
+          <img class="card__bg" src="/media/moment-coffee-hd.webp" alt="Two women talking on a green sofa over coffee" loading="lazy" decoding="async" style="object-position:50% 30%">
+          <p class="card__p"><b>Coffee catch-up.</b> Learn what wins people over.</p>
+          <div class="gl" aria-hidden="true">
+            <p class="gl__h"><b>Persuasion &amp; framing</b><span>This week</span></p>
+            <div class="gl__cnt"><p><span>Story first</span><b>6</b></p><i class="on" style="--w:64%"></i></div>
+            <div class="gl__cnt"><p><span>Facts first</span><b>2</b></p><i style="--w:21%"></i></div>
+          </div>
+        </article>
+
+        <article class="card card--photo rv" style="--tint:#16B364">
+          <img class="card__bg" src="/media/moment-work2.webp" alt="A man in a white T-shirt reaching across a table of sticky notes in a working session, the Larkin band on his wrist" loading="lazy" decoding="async" style="object-position:50% 20%">
+          <p class="card__p"><b>Working session.</b> Every decision, written down for you.</p>
+          <div class="gl" aria-hidden="true">
+            <p class="gl__h"><b>Notes</b><span>From this session</span></p>
+            <div class="gl__r"><i class="gl__ic gl__ic--green"><svg class="i"><use href="#i-check"/></svg></i><p><b class="green">Decided</b>The new onboarding flow, in four steps.</p></div>
+            <div class="gl__r"><i class="gl__ic"><svg class="i"><use href="#i-note"/></svg></i><p><b>To do</b>Share the board with the team by Friday.</p></div>
+          </div>
+        </article>
+
+        <article class="card card--photo rv" style="--tint:#FF6B1A">
+          <img class="card__bg" src="/media/moment-client-hd.webp" alt="A woman laughing across a café table during a meeting, papers and pens between her and a colleague" loading="lazy" decoding="async" style="object-position:50% 30%">
+          <p class="card__p"><b>Client meeting.</b> See how clients hear you.</p>
+          <div class="gl" aria-hidden="true">
+            <p class="gl__h"><b>How you talk</b><span>45 min</span></p>
+            <div class="gl__sc"><p>Assertiveness</p><i style="--x:64%"></i><p><span>Softened</span><span class="on">Plain</span></p></div>
+            <div class="gl__sc"><p>Clarity</p><i style="--x:21%"></i><p><span class="on">Thinks out loud</span><span>Gets to the point</span></p></div>
+          </div>
+        </article>
+
+        <article class="card card--photo rv" style="--tint:#FF3D77">
+          <img class="card__bg" src="/media/moment-lunch-hd.webp" alt="Two friends laughing over lunch at a wooden table full of shared plates" loading="lazy" decoding="async" style="object-position:50% 6%">
+          <p class="card__p"><b>Lunch with friends.</b> Discover what brings people closer.</p>
+          <div class="gl" aria-hidden="true">
+            <p class="gl__h"><b>How you came across</b><span>1 h 10 min</span></p>
+            <p class="gl__big">Warm and playful.</p>
+            <p class="gl__t">You told the story, then turned it back to her.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- The band -->
+  <section class="sec" id="band" style="--acc:#12A150" aria-labelledby="band-title">
+    <div class="shell">
+      <header class="head rv">
+        <h2 id="band-title">It listens, so you can stay present.</h2>
+        <p class="lead">A screenless bracelet that shows you how you come across.</p>
+      </header>
+      <div class="bento">
+        <article class="card card--full card--band rv">
+          <div class="card__txt">
+            <h3>No screen.</h3>
+            <p>Nothing to look at, so your attention stays on the person.</p>
+          </div>
+          <figure class="card__fig"><img src="/media/vs-larkin.webp" alt="The black Larkin band with its lime ring, floating" width="1100" height="448" loading="lazy" decoding="async"></figure>
+        </article>
+        <article class="card rv">
+          <p class="card__p"><b>2 microphones.</b> With noise filtering, for both sides of a conversation.</p>
+          <div class="viz viz--mics" aria-hidden="true">
+            <div class="mics"><p><span class="tile tile--green"><svg class="i"><use href="#i-mic"/></svg></span>You</p><div class="bars bars--a"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="mics"><p><span class="tile tile--ink"><svg class="i"><use href="#i-mic"/></svg></span>Them</p><div class="bars bars--b"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+          </div>
+        </article>
+        <article class="card rv">
+          <p class="card__p"><b>7 days of battery.</b> About 160 hours of listening on one charge.</p>
+          <div class="viz viz--week" aria-hidden="true">
+            <p class="week__n">7<small>days</small></p>
+            <p class="week__d"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></p>
+            <p class="week__b"><i></i></p>
+            <p class="week__s"><span>One charge</span><span>160 h</span></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- The app -->
+  <section class="sec" id="app-tour" style="--acc:#6A35FF" aria-labelledby="app-title">
+    <div class="shell">
+      <header class="head rv">
+        <h2 id="app-title">Everything you said, in one place.</h2>
+        <p class="lead">What your day was about, at a glance.</p>
+      </header>
+      <div class="bento">
+        <article class="card card--full card--phones rv">
+          <div class="card__txt">
+            <h3>Daily summaries</h3>
+            <ul class="feat">
+              <li><b>Your day in a few lines.</b> Written up for you every evening.</li>
+              <li><b>Conversations, in order.</b> When it happened, how long, what it was about.</li>
+              <li><b>Chronicles.</b> Every day kept, by week or on a calendar.</li>
+              <li><b>Speech captured.</b> How much you talked, day by day.</li>
+            </ul>
+          </div>
+          <div class="tilt" aria-hidden="true">
+            <div class="ph"><div class="ph__scr" data-scr="today"></div><i class="ph__isl"></i></div>
+            <div class="ph"><div class="ph__scr" data-scr="eve"></div><i class="ph__isl"></i></div>
+          </div>
+        </article>
+
+        <article class="card card--tallviz rv">
+          <p class="card__p"><b>Conversation insights.</b> Every chat comes back with what worked and what slipped.</p>
+          <div class="viz viz--phone" aria-hidden="true">
+            <div class="ph"><div class="ph__scr">
+              <div class="scr scr--conv">
+                <div class="sb"><b>9:41</b><span></span></div>
+                <div class="conv__top"><p class="k">TUE, 21 OCT · 12:10 PM</p><p class="t">Lunch with Alex<small>on how the team works</small></p></div>
+                <p class="eve__ban eve__ban--g"><svg class="i"><use href="#i-spark"/></svg>You came across curious and open</p>
+                <div class="eve__blk"><p class="k"><i></i>LISTENING &amp; INQUIRY</p><p class="big big--s">What worked</p><p class="txt">You asked what would make it easier to disagree with you, then waited.</p></div>
+                <div class="eve__blk"><p class="k"><i class="r"></i>ASSERTIVENESS &amp; POSITIONING</p><p class="big big--s big--r">What slipped</p><p class="txt">When Alex asked if you’d raise it with leadership, you said “maybe, we’ll see”.</p></div>
+                <p class="conv__ask"><svg class="i"><use href="#i-chat"/></svg>Ask Larkin about it</p>
+              </div>
+            </div><i class="ph__isl"></i></div>
+          </div>
+        </article>
+
+        <article class="card card--night card--tallviz rv">
+          <p class="card__p"><b>Mirror.</b> How you come across, over time.</p>
+          <div class="viz viz--board" aria-hidden="true">
+            <p class="board__h"><span><span class="tile tile--white"><svg class="i"><use href="#i-mark"/></svg></span>Larkin</span><b>Mirror Report</b></p>
+            <p class="board__k">Assertiveness</p>
+            <div class="board__r"><p><span class="flap">8</span><small>DIRECT</small></p><p><span class="flap flap--dim">5</span><small>SOFTENED</small></p></div>
+            <p class="board__k">Listening</p>
+            <div class="board__r"><p><span class="flap">9</span><small>ABOUT PEOPLE</small></p><p><span class="flap flap--dim">4</span><small>ABOUT PLANS</small></p></div>
+          </div>
+        </article>
+
+        <article class="card rv">
+          <p class="card__p"><b>Focus.</b> Pick one habit to work on. Larkin follows it through your week.</p>
+          <div class="viz viz--pad" aria-hidden="true">
+            <div class="goal">
+              <p class="goal__k"><svg class="i"><use href="#i-target"/></svg>Your goal now</p>
+              <p class="goal__t">I want to say no without over-explaining</p>
+              <p class="goal__w"><i class="on">M</i><i class="on">T</i><i>W</i><i class="on">T</i><i class="on">F</i><i class="off">S</i><i class="off">S</i></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card rv">
+          <p class="card__p"><b>Ask Larkin.</b> Ask anything about your day. Answers come from what was actually said.</p>
+          <div class="viz viz--pad" aria-hidden="true">
+            <div class="ask">
+              <p class="ask__q">What did I promise Jane?</p>
+              <div class="ask__a"><p class="ask__who"><span class="tile tile--ink"><svg class="i"><use href="#i-mark"/></svg></span>Larkin</p><p>Two things: brief the photographer on Thursday, and send her the launch dates.</p><p class="ask__src">From lunch with Jane · 12:58 PM</p></div>
+              <p class="ask__in"><svg class="i"><use href="#i-search"/></svg>Ask Larkin about this day</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card rv">
+          <p class="card__p"><b>Notes.</b> Decisions and to-dos, written for you.</p>
+          <div class="viz viz--pad" aria-hidden="true">
+            <div class="todo-c"><span class="tile tile--green"><svg class="i"><use href="#i-check"/></svg></span><p><b>Send Sam the offer by Wednesday</b><small>Said at 11:56 AM</small></p><i>Remind me</i></div>
+            <div class="todo-c"><span class="tile tile--green"><svg class="i"><use href="#i-check"/></svg></span><p><b>Bring Anna’s book back when you see her on Friday</b><small>Said at 8:17 PM</small></p><i>Remind me</i></div>
+          </div>
+        </article>
+
+        <article class="card rv">
+          <p class="card__p"><b>Templates.</b> A template for every kind of talk.</p>
+          <div class="viz viz--pad" aria-hidden="true">
+            <ul class="tpl">
+              <li class="on"><span class="tile tile--purple"><svg class="i"><use href="#i-note"/></svg></span><p><b>Notes</b><small>What was said and decided</small></p><i></i></li>
+              <li><span class="tile tile--blue"><svg class="i"><use href="#i-users"/></svg></span><p><b>Team meeting</b><small>Decisions and who does what</small></p><i></i></li>
+              <li><span class="tile tile--orange"><svg class="i"><use href="#i-grid"/></svg></span><p><b>Lecture</b><small>Key ideas and further reading</small></p><i></i></li>
+              <li><span class="tile tile--green"><svg class="i"><use href="#i-spark"/></svg></span><p><b>Problem-solution</b><small>The problem, options and the fix</small></p><i></i></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <!-- Connect -->
+      <div class="mini rv" id="connect">
+        <div class="hub" aria-hidden="true">
+          <span class="hub__app"><svg viewBox="0 0 24 24"><path fill="#000" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg></span>
+          <i></i>
+          <span class="hub__app hub__app--larkin"><svg class="i"><use href="#i-mark"/></svg></span>
+          <i></i>
+          <span class="hub__app"><svg viewBox="0 0 24 24"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></span>
+        </div>
+        <h3>Bring your day into ChatGPT and Claude.</h3>
+        <p>Larkin connects to both over MCP.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compare -->
+  <section class="sec" id="compare" aria-labelledby="vs-title">
+    <div class="shell">
+      <header class="head rv">
+        <h2 id="vs-title">Forget pressing record. Just listen.</h2>
+      </header>
+      <div class="bento">
+        <article class="card card--vs rv" aria-labelledby="vs-them">
+          <p class="vs__n" id="vs-them">Recorders turn chats into meetings.<small>Plaud, Pocket and the like</small></p>
+          <div class="vs__fig">
+            <img class="vs__plaud" src="/media/vs-plaud.webp" alt="The Plaud recorder" width="386" height="600" loading="lazy" decoding="async">
+            <img class="vs__pocket" src="/media/vs-pocket.webp" alt="The Pocket recorder" width="760" height="497" loading="lazy" decoding="async">
+          </div>
+          <ul class="vs__l">
+            <li><span class="tile tile--grey"><svg class="i"><use href="#i-x"/></svg></span>Press record, every time</li>
+            <li><span class="tile tile--grey"><svg class="i"><use href="#i-x"/></svg></span>Sits on the table, between you</li>
+            <li><span class="tile tile--grey"><svg class="i"><use href="#i-x"/></svg></span>Made for business meetings</li>
+          </ul>
+        </article>
+        <article class="card card--vs card--night card--glow rv" aria-labelledby="vs-us">
+          <p class="vs__n" id="vs-us">Larkin keeps you in the moment.<small>Worn on your wrist</small></p>
+          <div class="vs__fig"><img class="vs__larkin" src="/media/vs-larkin.webp" alt="The Larkin band" width="1100" height="448" loading="lazy" decoding="async"></div>
+          <ul class="vs__l">
+            <li><span class="tile tile--green"><svg class="i"><use href="#i-check"/></svg></span>Always on, nothing to press</li>
+            <li><span class="tile tile--green"><svg class="i"><use href="#i-check"/></svg></span>Worn on your wrist</li>
+            <li><span class="tile tile--green"><svg class="i"><use href="#i-check"/></svg></span>Made for everyday conversations</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section class="sec" id="privacy" aria-labelledby="privacy-title">
+    <div class="shell">
+      <header class="head head--center rv">
+        <h2 class="h3" id="privacy-title">Private and secure by design.</h2>
+      </header>
+      <div class="more">
+        <div class="mcard rv"><span class="tile tile--white tile--lg"><svg class="i" style="color:#FF6B1A"><use href="#i-clock"/></svg></span><p><b>Audio is temporary.</b> After the phone imports completed text, it deletes the cloud recording and its local audio copy. Waiting imports and cleanup failures can delay deletion.</p></div>
+        <div class="mcard rv"><span class="tile tile--white tile--lg"><svg class="i" style="color:#FF3B30"><use href="#i-stop"/></svg></span><p><b>You control recording.</b> Use Stop on the Watch to stop new capture. Previously recorded pieces may still finish processing.</p></div>
+        <div class="mcard rv"><span class="tile tile--white tile--lg"><svg class="i"><use href="#i-lock"/></svg></span><p><b>Protected in transit.</b> Cloud transfers use HTTPS to encrypt data on the way. Account checks keep other users from reading your transcripts.</p></div>
+        <div class="mcard rv"><span class="tile tile--white tile--lg"><svg class="i" style="color:#6A35FF"><use href="#i-trash"/></svg></span><p><b>Clear about deletion.</b> Removing a note hides it from your journal. Account deletion removes Larkin’s stored account data and audio. Provider log retention is separate.</p></div>
+        <div class="mcard rv"><span class="tile tile--white tile--lg"><svg class="i" style="color:#1F7AFF"><use href="#i-cloud"/></svg></span><p><b>Cloud services, explained.</b> Supabase hosts your account, Deepgram transcribes audio, and OpenAI processes text for notes and insights.</p></div>
+        <div class="mcard rv"><span class="tile tile--white tile--lg"><svg class="i" style="color:#12A150"><use href="#i-eyeoff"/></svg></span><p><b>Private by default.</b> Your transcripts aren’t publicly browseable. Sharing selected notes is your choice, and you can revoke their link.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reserve -->
+  <section class="sec" id="reserve" aria-labelledby="reserve-title">
+    <div class="shell">
+      <header class="head rv">
+        <p class="chip"><i></i><span>Founder batch · <span data-reserved>734</span> of 1,000 reserved</span></p>
+        <h2 id="reserve-title">Reserve your Larkin</h2>
+        <p class="lead">Reserve a Founder Edition and join the Founding Circle: the people shaping Larkin before it ships.</p>
+      </header>
+      <div class="bento">
+        <figure class="card card--img rv">
+          <picture>
+            <source type="image/webp" srcset="/media/reserve-wrist-600.webp 600w, /media/reserve-wrist-862.webp 862w" sizes="(min-width: 900px) 484px, 92vw">
+            <img src="/media/reserve-wrist-600.jpg" alt="The black Larkin band with its lime ring on a wrist, a grey wool sleeve pulled back" width="862" height="1116" loading="lazy" decoding="async">
+          </picture>
+        </figure>
+        <div class="card card--offer rv">
+          <h3 class="offer__n">Founder Edition</h3>
+          <div class="offer__life">
+            <p><b>Transcription free for life</b></p>
+            <p>Up to 30 hours of conversation a month. Never pay&nbsp;the&nbsp;<s>$19/month</s>.</p>
+          </div>
+          <p class="offer__price"><b>$10</b><span>to reserve</span></p>
+          <p class="offer__then">$129 total · $119 due when it ships</p>
+          <ul class="offer__l">
+            <li><svg class="i"><use href="#i-check"/></svg>Candid updates every two weeks</li>
+            <li><svg class="i"><use href="#i-check"/></svg>A say in real decisions</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Numbered, refundable any time</li>
+          </ul>
+          <div class="offer__meter">
+            <p><span>Founder batch</span><b><span data-reserved>734</span> of 1,000 reserved</b></p>
+            <span class="offer__bar" role="progressbar" aria-label="Founder batch reserved" aria-valuenow="734" aria-valuemin="0" aria-valuemax="1000"><i data-reserved-bar style="width:73.4%"></i></span>
+          </div>
+          <a class="btn btn--wide" data-reserve href="https://buy.stripe.com/fZu8wP69373l4bx0uCfYY00?client_reference_id=v13">Reserve yours for $10</a>
+          <p class="offer__fine"><b>Changed your mind? Full refund.</b> Cancel any time before it ships and get your $10 back.</p>
+          <figure class="review">
+            <figcaption>
+              <picture>
+                <source type="image/webp" srcset="/media/founder-julien-192.webp">
+                <img src="/media/founder-julien-192.jpg" alt="" width="44" height="44" loading="lazy" decoding="async">
+              </picture>
+              <span><b>Julien Nérée</b><small>Founder of Larkin</small></span>
+            </figcaption>
+            <blockquote><p><b>Reserve and you join the journey.</b> I’ll share every decision and setback as we build Larkin.</p></blockquote>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Try the app -->
+  <section class="sec sec--tight" id="beta" aria-labelledby="beta-title">
+    <div class="shell">
+      <div class="mini mini--beta rv">
+        <div class="wrow" aria-hidden="true">
+          <span class="wrow__t"><svg class="i"><use href="#i-mic"/></svg></span>
+          <div class="wt"><div class="wt__s"><p class="wt__k">LARKIN</p><div class="bars bars--w"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="wt__t">Larkin is with you</p></div></div>
+          <span class="wrow__t"><svg class="i"><use href="#i-note"/></svg></span>
+        </div>
+        <h3 id="beta-title">Start today on your Apple Watch.</h3>
+        <p>The Larkin app is in beta on Apple Watch and iPhone, free for everyone.</p>
+        <form class="beta" data-beta-form data-endpoint="https://app.loops.so/api/newsletter-form/cmuwuct3g02c80j0l18k7sf6z" novalidate>
+          <label class="sr" for="beta-email">Your email</label>
+          <input id="beta-email" type="email" name="email" autocomplete="email" inputmode="email" placeholder="Your email" required>
+          <button class="btn" type="submit">Get your invite</button>
+          <p class="beta__msg" role="status" aria-live="polite" data-beta-msg></p>
+        </form>
+        <p class="mini__note">Needs an iPhone and an Apple Watch.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Specs -->
+  <section class="sec" id="specs" aria-labelledby="specs-title">
+    <div class="shell">
+      <header class="head rv">
+        <h2 id="specs-title">Simple, screen-free.</h2>
+      </header>
+      <div class="bento">
+        <article class="card card--full card--night card--specs rv">
+          <p class="board__h"><span><span class="tile tile--white"><svg class="i"><use href="#i-mark"/></svg></span>Larkin</span><b>Spec Sheet</b></p>
+          <ol class="nums">
+            <li><p class="nums__v"><span class="flap">7</span></p><p class="nums__u">days of battery</p><p class="nums__d">About 160 hours of listening on one charge.</p></li>
+            <li><p class="nums__v"><span class="flap">1</span><span class="flap">1</span><span class="flap flap--dim">G</span></p><p class="nums__u">module and band</p><p class="nums__d">Light enough to forget on your wrist.</p></li>
+            <li><p class="nums__v"><span class="flap">2</span></p><p class="nums__u">microphones</p><p class="nums__d">With noise filtering, for both sides of a conversation.</p></li>
+            <li><p class="nums__v"><span class="flap">3</span></p><p class="nums__u">days on its own</p><p class="nums__d">Stored on the band until your phone is nearby.</p></li>
+            <li><p class="nums__v"><span class="flap">4</span><span class="flap">0</span><span class="flap flap--dim">+</span></p><p class="nums__u">languages</p><p class="nums__d">Spoken, heard and read back in yours.</p></li>
+            <li><p class="nums__v"><span class="flap">9</span><span class="flap">0</span><span class="flap flap--dim">M</span></p><p class="nums__u">minutes to a full charge</p><p class="nums__d">On the magnetic USB-C charger.</p></li>
+          </ol>
+        </article>
+        <figure class="card card--img card--img-s rv">
+          <picture>
+            <source type="image/webp" srcset="/media/band-desk-v2-700.webp 700w, /media/band-desk-v2-1200.webp 1200w" sizes="(min-width: 900px) 484px, 92vw">
+            <img src="/media/band-desk-v2-700.jpg" alt="The black Larkin band on a white desk beside sticky notes and a pencil" loading="lazy" decoding="async" width="700" height="938">
+          </picture>
+        </figure>
+        <div class="card card--rows rv">
+          <dl class="rows">
+            <div><dt>Controls</dt><dd>One press. No screen</dd></div>
+            <div><dt>Band</dt><dd>Silicone, 140–200 mm</dd></div>
+            <div><dt>Water resistance</dt><dd>IPX5</dd></div>
+            <div><dt>Works with</dt><dd>iPhone &amp; Android, Bluetooth LE</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="faq" aria-labelledby="faq-title">
+    <div class="shell">
+      <header class="head head--center rv">
+        <h2 class="h3" id="faq-title">Good to know.</h2>
+      </header>
+      <div class="faq rv">
+        <details><summary>Does it record everything I say?<svg class="i"><use href="#i-plus"/></svg></summary><p>The current Watch beta records while it is running. Audio is removed after delivery and phone import, with delays possible while offline or if cleanup fails. <a href="/how-it-works/#audio">See what happens to the audio.</a></p></details>
+        <details><summary>How do I stop it listening?<svg class="i"><use href="#i-plus"/></svg></summary><p>In the current beta, use Stop on the Watch. This stops new capture; pieces already recorded may still finish processing.</p></details>
+        <details><summary>What about recording laws where I live?<svg class="i"><use href="#i-plus"/></svg></summary><p>Tell the people around you before recording, respect their requests to stop, and follow the rules where you are. The app does not determine everyone’s consent or the law for you.</p></details>
+        <details><summary>Do I need my phone with me?<svg class="i"><use href="#i-plus"/></svg></summary><p>No. The band holds about three days on its own and syncs when your phone is nearby.</p></details>
+        <details><summary>How long does the battery last?<svg class="i"><use href="#i-plus"/></svg></summary><p>Seven days of normal wear, around 160 hours of listening. Ninety minutes on the magnetic charger takes it back to full.</p></details>
+        <details><summary>Can I try Larkin before the bracelet ships?<svg class="i"><use href="#i-plus"/></svg></summary><p>Yes. The Larkin app is in beta on Apple Watch and iPhone, free for everyone. <a href="#beta">Get your invite</a> and your watch does the listening until your bracelet arrives. <a href="/watch/">More about the Watch app.</a></p></details>
+        <details><summary>What does free for life cover?<svg class="i"><use href="#i-plus"/></svg></summary><p>The app is free for everyone during the beta. When it becomes paid, everyone who reserved a Founder Edition keeps transcription free for life, for up to 30 hours of conversation a month. That is about an hour of talk every day. If you reserved before 29 November 2026, yours stays unlimited. If you cancel your reservation and take back your $10, the free transcription goes with it.</p></details>
+        <details><summary>What does it cost, and when does it ship?<svg class="i"><use href="#i-plus"/></svg></summary><p>The bracelet is $129 for everyone. Your refundable $10 reservation counts toward that price, leaving $119 due when it ships in Q1 2027. The Founder Edition includes free transcription for life, up to 30 hours a month.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="sec closing" aria-labelledby="closing-title">
+    <div class="shell">
+      <div class="mini rv">
+        <h3 id="closing-title">Think more.</h3>
+        <p>Most AI is built to think for you. Larkin is built to make you think.</p>
+        <a class="btn" data-reserve href="https://buy.stripe.com/fZu8wP69373l4bx0uCfYY00?client_reference_id=v13">Reserve yours for $10</a>
+        <p class="mini__note"><span data-reserved>734</span> of 1,000 reserved<span class="sep"> · </span><b>Transcription free for life, 30 hours a month</b></p>
+      </div>
+      <div class="lay rv" aria-hidden="true">
+        <div class="ph lay__a"><div class="ph__scr" data-scr="mir"></div><i class="ph__isl"></i></div>
+        <img class="lay__band" src="/media/vs-larkin.webp" alt="" width="1100" height="448" loading="lazy" decoding="async">
+        <div class="ph lay__b"><div class="ph__scr" data-scr="today"></div><i class="ph__isl"></i></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="shell foot__in">
+    <a class="logo" href="/" aria-label="Larkin, home"><span class="logo__t logo__t--lg"><svg class="i"><use href="#i-mark"/></svg></span></a>
+    <nav class="foot__cols" aria-label="Footer">
+      <div><b>Product</b><a href="#band">The band</a><a href="#app-tour">The app</a><a href="#compare">Compare</a><a href="#reserve">Reserve</a></div>
+      <div><b>Learn</b><a href="/how-it-works/">How it works</a><a href="/watch/">Apple Watch</a><a href="#faq">FAQ</a></div>
+      <div><b>Company</b><a href="https://larkin.discourse.group/">Community</a><a href="#privacy">Privacy</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms</a></div>
+    </nav>
+    <p class="foot__c">© 2026 Larkin. All rights reserved.</p>
+  </div>
+</footer>
+
+</body>
+</html>
