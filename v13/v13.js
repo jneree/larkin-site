@@ -1,10 +1,11 @@
 /* Larkin /v13/ draft. Small and plain: the pinned hero, the nav pill, clones of
-   the app screens, reveals, the beta form and reserve attribution. */
+   the app screens, motion inside the cards, the beta form and reserve attribution. */
 (function () {
   var root = document.documentElement;
   var segment = root.getAttribute('data-segment') || 'v13';
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return [].slice.call((el || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* App screens drawn once in the hero, reused in the cards */
   $$('[data-scr]').forEach(function (slot) {
@@ -16,30 +17,53 @@
     slot.appendChild(c);
   });
 
-  /* Hero: scroll walks through three stages */
+  /* Hero: the copy scrolls away as on any page, the phone comes to rest and
+     stays while the scroll walks through three stages */
   var hero = $('[data-hero]'), nav = $('[data-nav]'), seg = $('[data-seg]');
   var head = hero && $('.hero__head', hero), pin = hero && $('.hero__pin', hero), hand = hero && $('.hand', hero);
-  var stops = [0.02, 0.5, 0.92], stage = 0, darkSecs = 0, heroIn = true;
+  var stops = [0, 0.48, 0.86], cuts = [0.3, 0.66];
+  var stage = 0, darkSecs = 0, heroIn = true, y0 = 0, lit = 'a', litTimer = 0;
 
   function paintNav() {
     if (!nav) return;
     nav.classList.toggle('is-stuck', window.scrollY > 24);
     nav.classList.toggle('on-dark', (stage === 2 && heroIn) || darkSecs > 0);
   }
+  /* the yellow pill slides to the active item */
+  function placePill() {
+    if (!seg) return;
+    var on = $('.is-on', seg);
+    if (!on) return;
+    seg.style.setProperty('--sx', on.offsetLeft + 'px');
+    seg.style.setProperty('--sw', on.offsetWidth + 'px');
+    seg.classList.add('is-set');
+  }
+  /* cards around the phone take turns being lit */
+  function swapLit() {
+    clearInterval(litTimer);
+    if (reduce || !hero) return;
+    litTimer = setInterval(function () {
+      if (!heroIn || document.hidden) return;
+      lit = lit === 'a' ? 'b' : 'a';
+      hero.setAttribute('data-lit', lit);
+    }, 4200);
+  }
+  function setStage(s) {
+    stage = s;
+    hero.setAttribute('data-stage', s);
+    if (seg) $$('button', seg).forEach(function (b, i) { b.classList.toggle('is-on', i === s); });
+    placePill();
+    swapLit();
+  }
   function onScroll() {
     if (hero) {
       var r = hero.getBoundingClientRect(), total = r.height - window.innerHeight;
-      var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
-      var q = Math.min(1, p / 0.22);
-      hero.style.setProperty('--p', p.toFixed(4));
-      hero.style.setProperty('--q', q.toFixed(4));
-      var s = p < 0.36 ? 0 : p < 0.7 ? 1 : 2;
+      var sy = total > 0 ? Math.min(total, Math.max(0, -r.top)) : 0;
+      hero.style.setProperty('--sy', sy.toFixed(1) + 'px');
+      var t = total > y0 ? Math.max(0, (sy - y0) / (total - y0)) : 0;
+      var s = t < cuts[0] ? 0 : t < cuts[1] ? 1 : 2;
       heroIn = r.bottom > 80;
-      if (s !== stage) {
-        stage = s;
-        hero.setAttribute('data-stage', s);
-        if (seg) $$('button', seg).forEach(function (b, i) { b.classList.toggle('is-on', i === s); });
-      }
+      if (s !== stage) setStage(s);
     }
     paintNav();
   }
@@ -47,18 +71,44 @@
     if (hero) {
       var hw = hand.offsetWidth, ph = pin.offsetHeight, small = window.innerWidth <= 760;
       hero.style.setProperty('--k', (hw / 1120).toFixed(5));
-      /* where the phone's top sits at rest, and how far to push it under the copy */
+      /* where the phone's top sits at rest, and how far below the copy it starts */
       var restTop = ph * 0.44 - hw * 0.2226 + hw * 0.0552 - (small ? 62 * hw / 1306 : 0);
-      var y0 = Math.max(0, head.offsetTop + head.offsetHeight + (small ? 22 : 30) - restTop);
+      y0 = Math.max(0, head.offsetTop + head.offsetHeight + (small ? 22 : 30) - restTop);
       hero.style.setProperty('--y0', y0.toFixed(1) + 'px');
+      placePill();
     }
     onScroll();
+  }
+  if (hero) {
+    /* order and grouping of the cards: they leave the phone row by row */
+    $$('.notes', hero).forEach(function (g) {
+      ['l', 'r'].forEach(function (side, c) {
+        $$('.note.' + side, g).forEach(function (n, j) {
+          n.style.setProperty('--i', j * 2 + c);
+          n.classList.add((j + c) % 2 ? 'gb' : 'ga');
+        });
+      });
+    });
+    if (!reduce) hero.setAttribute('data-lit', lit);
+    var day = $('.hand__img--day', hero), shown = false;
+    var show = function () {
+      if (shown) return;
+      shown = true;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { hero.classList.add('is-ready'); swapLit(); });
+      });
+    };
+    if (day && !day.complete) {
+      day.addEventListener('load', show);
+      day.addEventListener('error', show);
+      setTimeout(show, 1500);
+    } else show();
   }
   if (seg && hero) {
     $$('button', seg).forEach(function (b) {
       b.addEventListener('click', function () {
         var r = hero.getBoundingClientRect(), total = r.height - window.innerHeight;
-        window.scrollTo({ top: window.scrollY + r.top + total * stops[+b.getAttribute('data-go')], behavior: 'smooth' });
+        window.scrollTo({ top: window.scrollY + r.top + y0 + (total - y0) * stops[+b.getAttribute('data-go')], behavior: 'smooth' });
       });
     });
   }
@@ -71,6 +121,66 @@
   var close = $('[data-bar-close]');
   if (close) close.addEventListener('click', function () { root.classList.add('no-bar'); measure(); });
 
+  /* Split-flap tiles: each one flips through a few characters and lands on its own */
+  function flipAll(scope) {
+    $$('.flap', scope).forEach(function (el, n) {
+      var target = el.textContent;
+      var pool = /\d/.test(target) ? '0123456789' : /[A-Z]/.test(target) ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '#%&*+';
+      var ti = pool.indexOf(target), steps = 7 + (n % 6) * 2, k = 0, cur = target;
+      if (ti < 0 || el._flip) return;
+      el._flip = true;
+      var leaf = document.createElement('i');
+      leaf.className = 'flap__leaf';
+      leaf.style.lineHeight = el.offsetHeight + 'px';
+      var tick = function () {
+        var next = pool.charAt((ti - (steps - 1 - k) + pool.length * 9) % pool.length);
+        leaf.textContent = cur;
+        el.firstChild.nodeValue = next;
+        if (!leaf.parentNode) el.appendChild(leaf);
+        cur = next;
+        k++;
+        var a = leaf.animate([
+          { transform: 'perspective(260px) rotateX(0deg)', filter: 'brightness(1)' },
+          { transform: 'perspective(260px) rotateX(-89deg)', filter: 'brightness(0.45)' }
+        ], { duration: 78, easing: 'ease-in', fill: 'forwards' });
+        a.onfinish = function () {
+          if (k < steps) tick();
+          else { el.removeChild(leaf); el._flip = false; }
+        };
+      };
+      setTimeout(tick, 120 + n * 70);
+    });
+  }
+
+  /* Blocks whose pieces move when they come on screen: [block, pieces, kind] */
+  var MOTION = [
+    ['.gl', null, 'pop'],
+    ['.viz--pad', '.goal, .goal__w i, .ask__q, .ask__a, .ask__in, .todo-c, .tpl li', 'pop'],
+    ['.viz--week', '.week__d i', 'pop'],
+    ['.viz--week', '.week__b i', 'grow'],
+    ['.more', '.mcard .tile', 'pop'],
+    ['.hub', '.hub__app', 'pop'],
+    ['.offer__bar', 'i', 'grow'],
+    ['.tilt', '.ph', 'rise'],
+    ['.viz--phone', '.ph', 'rise'],
+    ['.lay', '.ph, .lay__band', 'rise'],
+    ['.viz--board', null, null],
+    ['.nums', null, null]
+  ];
+  var blocks = [];
+  MOTION.forEach(function (m) {
+    $$(m[0]).forEach(function (block) {
+      block.classList.add('mo');
+      if (m[1]) $$(m[1], block).forEach(function (el, i) { el.classList.add(m[2]); el.style.setProperty('--i', i); });
+      else if (m[2]) block.classList.add(m[2]);
+      if (blocks.indexOf(block) < 0) blocks.push(block);
+    });
+  });
+  var enter = function (el) {
+    el.classList.add('in');
+    if (!reduce && el.animate && $('.flap', el)) flipAll(el);
+  };
+
   if ('IntersectionObserver' in window) {
     /* the nav pill turns dark over night sections */
     var dio = new IntersectionObserver(function (es) {
@@ -80,14 +190,14 @@
     }, { rootMargin: '-70px 0px -88% 0px' });
     $$('[data-dark]').forEach(function (el) { dio.observe(el); });
 
-    var rio = new IntersectionObserver(function (es) {
+    var mio = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); }
+        if (e.isIntersecting) { enter(e.target); mio.unobserve(e.target); }
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    $$('.rv').forEach(function (el) { rio.observe(el); });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.3 });
+    blocks.forEach(function (el) { mio.observe(el); });
   } else {
-    $$('.rv').forEach(function (el) { el.classList.add('in'); });
+    blocks.forEach(enter);
   }
 
   /* Beta invite (same Loops form as the homepage) */
