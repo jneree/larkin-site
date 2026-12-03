@@ -1024,7 +1024,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 /* ---------- Ads ---------- */
 
   // The range and the graph's grouping, remembered on this browser.
-  var ADS_RANGES = [['today', 'Today'], ['7d', '7D'], ['30d', '30D'], ['all', 'All time']];
+  var ADS_RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', '7D'], ['30d', '30D'], ['all', 'All time']];
   var ADS = { range: read('larkin-dash-ads-range') || '7d', group: read('larkin-dash-ads-group') || 'day', mgroup: read('larkin-dash-ads-split') || 'month' };
   if (!ADS_RANGES.some(function (r) { return r[0] === ADS.range; })) ADS.range = '7d';
   function roasText(v) { return v == null ? '–' : (Math.round(v * 100) / 100).toFixed(2); }
@@ -1136,6 +1136,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var today = all[all.length - 1].date, range = ADS.range;
     var size = range === '7d' ? 7 : range === '30d' ? 30 : range === 'today' ? 1 : all.length;
     var mine = range === 'all' ? all : every.slice(-size), prev = range === 'all' ? [] : every.slice(-2 * size, -size);
+    // Yesterday: the day before today, against the day before that.
+    if (range === 'yesterday') { size = 1; mine = every.slice(-2, -1); prev = every.slice(-3, -2); }
     var t = addUp(mine);
     var p = null, compare = '';
     if (range === 'today') {
@@ -1148,14 +1150,16 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     } else if (prev.length === size) {
       // Only against a stretch when the ads were already running.
       var q = addUp(prev);
-      if (q.spend > 0) { p = q; compare = 'the ' + size + ' days before (' + rangeText({ from: prev[0].date, to: prev[prev.length - 1].date }) + ')'; }
-      else compare = 'the ' + size + ' days before, when no ads ran';
+      var before = size === 1 ? 'the day before' : 'the ' + size + ' days before';
+      if (q.spend > 0) { p = q; compare = before + ' (' + rangeText({ from: prev[0].date, to: prev[prev.length - 1].date }) + ')'; }
+      else compare = before + ', when no ads ran';
     }
     var from = mine[0].date;
-    var label = range === 'today' ? longDate(today) : rangeText({ from: from, to: today });
+    var last = mine[mine.length - 1].date;
+    var label = size === 1 ? longDate(last) : rangeText({ from: from, to: last });
 
     // 1. The range, top right.
-    var bar = '<div class="adsbar"><div><b>' + esc(range === 'all' ? 'All time' : range === 'today' ? 'Today' : 'Last ' + size + ' days') + '</b>' +
+    var bar = '<div class="adsbar"><div><b>' + esc(range === 'all' ? 'All time' : range === 'today' ? 'Today' : range === 'yesterday' ? 'Yesterday' : 'Last ' + size + ' days') + '</b>' +
       '<span class="sub">' + esc(label) + '</span></div><div class="seg" role="group" aria-label="Date range">' + ADS_RANGES.map(function (r) {
         return '<button type="button" class="btn" data-range="' + r[0] + '" aria-pressed="' + (r[0] === range) + '">' + esc(r[1]) + '</button>';
       }).join('') + '</div></div>';
@@ -1192,9 +1196,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       }).join('<span class="farrow" aria-hidden="true">›</span>') + '</div></div>';
 
     // 4. Spend and ROAS over time: per hour today, else by day, week or month.
-    var rows, group = ADS.group, hourly = range === 'today';
+    var rows, group = ADS.group, hourly = range === 'today' || range === 'yesterday', dayName = range === 'today' ? 'Today' : 'Yesterday';
     if (hourly) {
-      rows = ((d.hourly && d.hourly.today) || []).map(function (h) { return { label: hourText(h.hour), tip: 'Today, ' + hourText(h.hour), spend: h.spend, revenue: h.revenue, extra: [['Reservations', null, num(h.reservations)]] }; });
+      rows = ((d.hourly && d.hourly[range]) || []).map(function (h) { return { label: hourText(h.hour), tip: dayName + ', ' + hourText(h.hour), spend: h.spend, revenue: h.revenue, extra: [['Reservations', null, num(h.reservations)]] }; });
     } else {
       var buckets = [], at = {};
       mine.forEach(function (r) {
@@ -1209,7 +1213,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         return { label: lbl, tip: tip, spend: s.spend, revenue: s.revenue, roas: s.roas, extra: [['Revenue', null, money(s.revenue)], ['Reservations', null, num(s.reservations)]] };
       });
     }
-    var graphHead = '<div class="sechead"><div><h2>ROAS performance</h2><p class="sub">' + (hourly ? 'Ad spend and revenue per hour today.' : 'Ad spend (bars) against ROAS (line). Above the green dashed line, the ads made back more than they cost.') + '</p></div>' +
+    var graphHead = '<div class="sechead"><div><h2>ROAS performance</h2><p class="sub">' + (hourly ? 'Ad spend and revenue per hour ' + dayName.toLowerCase() + '.' : 'Ad spend (bars) against ROAS (line). Above the green dashed line, the ads made back more than they cost.') + '</p></div>' +
       (hourly ? '' : '<div class="seg" role="group" aria-label="Group by">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(function (g) {
         return '<button type="button" class="btn" data-group="' + g[0] + '" aria-pressed="' + (g[0] === group) + '">' + g[1] + '</button>';
       }).join('') + '</div>') + '</div>' +
