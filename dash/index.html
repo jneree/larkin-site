@@ -279,6 +279,23 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .mtable th .dot { margin-right: 6px; vertical-align: 0; }
 .mtable td { color: var(--title); }
 
+/* Ads: range bar, four numbers, funnel, months table */
+.adsbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.adsbar > div:first-child { display: flex; flex-direction: column; }
+.adsbar b { font-size: 16px; line-height: 24px; color: var(--title); font-weight: 700; }
+.kpis .kpi .n { font-size: 24px; line-height: 32px; }
+.kpi .n.up { color: var(--up); }
+.kpi .n.down { color: var(--down); }
+.funnel { display: grid; grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr); align-items: stretch; }
+.fstep { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 18px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); min-width: 0; }
+.fstep.last { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime); }
+.fstep .l { color: var(--sub); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
+.fstep .n { font-size: 24px; line-height: 32px; color: var(--title); font-weight: 600; }
+.farrow { display: grid; place-items: center; color: var(--sub); font-size: 20px; }
+.adtable td.neg { color: var(--down); }
+.adtable td.pos { color: var(--up); }
+.adtable tr.total td { font-weight: 600; border-bottom: 0; border-top: 1px solid var(--ctl-hover); }
+
 /* Overview */
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 32px; }
 .trio .sechead { flex-wrap: nowrap; }
@@ -334,7 +351,7 @@ div.f { display: block; }
 div.f > textarea { margin-top: 4px; }
 .flabel { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 500; color: var(--title); }
 .flabel .btn { font-weight: 700; }
-textarea, input[type="text"], input[type="datetime-local"], input[type="password"] {
+textarea, select, input[type="text"], input[type="datetime-local"], input[type="date"], input[type="time"], input[type="password"] {
   width: 100%; background: var(--btn); border: 0; border-radius: 6px; padding: 6px 10px; color: var(--title); font-size: 14px; line-height: 20px;
   box-shadow: 0 0 0 1px var(--ctl), var(--shadow-btn); transition: box-shadow .15s, background-color .2s;
 }
@@ -429,12 +446,56 @@ dialog.wide { width: min(860px, calc(100vw - 24px)); }
 .steps li:last-child::after { display: none; }
 .steps li > p:first-child { color: var(--title); font-weight: 500; }
 .steps .btn { margin-top: 8px; }
+#newsletters, #workflows { scroll-margin-top: 16px; }
 .mstats { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--sub); margin-top: 2px; }
 .mstats b { color: var(--title); font-weight: 600; }
 .steps li.k-wait::before, .steps li.k-exit::before { width: 7px; height: 7px; left: 4px; top: 6px; background: var(--ctl); box-shadow: none; }
 .steps .paths { display: grid; gap: 12px; margin-top: 8px; }
 .steps .path { border-left: 2px solid var(--line); padding-left: 12px; }
 .steps .path .steps { margin: 6px 0 0; }
+/* Emails: calendar. Sent is grey, Scheduled in Loops lime, Planned a dashed outline. */
+.calhead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.calhead h3 { margin: 0 6px; min-width: 132px; text-align: center; }
+.calkey { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--sub); }
+.calkey > span { display: inline-flex; align-items: center; gap: 6px; }
+.calkey .chip { width: 14px; height: 10px; padding: 0; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.cal .wd { background: var(--subtle); color: var(--sub); font-weight: 500; font-size: 12px; line-height: 16px; padding: 6px 8px; }
+.cday { background: var(--panel); min-height: 108px; padding: 4px 6px 6px; display: flex; flex-direction: column; gap: 3px; min-width: 0; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+.cday:hover { background: var(--hover); }
+.cday.out { background: var(--subtle); }
+.cday.out .dnum, .cday.past .dnum { color: var(--sub); }
+.cday.drop { box-shadow: inset 0 0 0 2px var(--lime); }
+.cday .dnum { align-self: flex-start; min-width: 24px; height: 24px; border-radius: 12px; padding: 0 6px; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--title); }
+.cday .dnum:hover { background: var(--ctl); }
+.cday.today .dnum { background: var(--lime); color: var(--on-lime); }
+.chip { display: flex; gap: 4px; width: 100%; min-width: 0; text-align: left; font-size: 12px; line-height: 16px; padding: 2px 6px; border-radius: 4px; white-space: nowrap; overflow: hidden; border: 1px solid transparent; font-style: normal; }
+.chip .ct { flex: none; opacity: .75; }
+.chip .cn { overflow: hidden; text-overflow: ellipsis; }
+.chip.k-sent { background: var(--b-bg); color: var(--b-fg); }
+.chip.k-due { background: var(--b-warn-bg); color: var(--b-warn-fg); }
+.chip.k-scheduled { background: var(--lime); color: var(--on-lime); font-weight: 600; }
+.chip.k-planned { background: var(--panel); color: var(--title); border: 1px dashed var(--sub); font-weight: 500; }
+.chip.k-passed { background: transparent; color: var(--sub); border: 1px dashed var(--ctl-hover); }
+.chip[draggable="true"] { cursor: grab; }
+.chip:hover { filter: brightness(.96); }
+.agenda { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.arow { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; width: 100%; text-align: left; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+div.arow { grid-template-columns: minmax(0, 1fr) auto; }
+button.arow:hover { background: var(--hover); }
+.arow .adt, .arow .at { display: flex; flex-direction: column; min-width: 0; }
+.arow b { color: var(--title); font-weight: 600; }
+.arow .at .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#plan-dlg .pbody { padding: 16px 20px 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+#plan-dlg .pbody h3 { margin: 4px 0 0; }
+#plan-dlg .meta { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 12px; margin: 0; }
+#plan-dlg .meta dt { color: var(--sub); }
+#plan-dlg .meta dd { margin: 0; color: var(--text); }
+.pform { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.pform .full { grid-column: 1 / -1; }
+.pform select, .pform input, .pform textarea { margin-top: 4px; font-weight: 400; }
+.pform textarea { min-height: 64px; }
+select { height: 32px; padding: 0 8px; cursor: pointer; }
 .more-flows > summary { cursor: pointer; color: var(--sub); }
 .more-flows[open] > summary { margin-bottom: 12px; }
 .flow .prow h3 { margin: 0; }
@@ -520,6 +581,18 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   .post > .pic { max-width: 200px; }
   .flows { grid-template-columns: minmax(0, 1fr); }
   .duo, .trio { grid-template-columns: minmax(0, 1fr); }
+  .funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .farrow { display: none; }
+  .kpis .kpi .n, .fstep .n { font-size: 20px; line-height: 28px; }
+  /* On a phone each day shows a coloured bar per email; tap the day to see them. */
+  .cday { min-height: 58px; padding: 3px; gap: 2px; }
+  .cday .chip { height: 5px; padding: 0; border-radius: 3px; pointer-events: none; }
+  .cday .chip .ct, .cday .chip .cn { display: none; }
+  .cal .wd { padding: 6px 0; text-align: center; }
+  .calkey { margin-left: 0; width: 100%; }
+  .pform { grid-template-columns: minmax(0, 1fr); }
+  .arow { grid-template-columns: minmax(0, 1fr) auto; }
+  .arow .adt { grid-column: 1 / -1; flex-direction: row; gap: 6px; }
   .mrow .mpair { grid-column: 1 / -1; grid-row: 2; }
   .mrow { grid-template-columns: minmax(0, 1fr) auto; }
   .mrow .mbar { grid-column: 1 / -1; grid-row: 2; }
@@ -574,6 +647,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 <dialog id="draft-dlg" class="wide" aria-label="Email"></dialog>
 <dialog id="viewer" class="view" aria-label="Post"></dialog>
 <dialog id="post-dlg" class="wide" aria-label="Post details"></dialog>
+<dialog id="plan-dlg" aria-label="Plan an email"></dialog>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- Larkin's "l." monogram -->
@@ -588,7 +662,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   var F = 'fill="currentColor"';
   var PAGES = [
     { id: 'home', name: 'Overview', part: 'growth', icon: '<path ' + F + ' d="M2 13.2a.8.8 0 0 0 .8.8h10.4a.8.8 0 0 0 0-1.6H3.6V2.8a.8.8 0 0 0-1.6 0v10.4z"/><path ' + F + ' d="M13.700 4.300a.8.8 0 0 0-1.100-1.100L9.500 6.300 7.600 4.400a.8.8 0 0 0-1.100 0L4.300 6.600a.8.8 0 1 0 1.100 1.100L7 6.100l1.900 1.900a.8.8 0 0 0 1.100 0l3.700-3.700z"/>' },
-    { id: 'ads', name: 'Ads', part: 'ads', periods: true, icon: '<path ' + F + ' d="M12.6 2.1a.9.9 0 0 0-1.4-.8L6.4 4.4H3.6A1.6 1.6 0 0 0 2 6v2.9a1.6 1.6 0 0 0 1.6 1.6h.2l.6 3a1.1 1.1 0 0 0 1 .9h.9a1.1 1.1 0 0 0 1-1.3l-.5-2.4 4.4 2.8a.9.9 0 0 0 1.4-.8V2.1z"/><path ' + F + ' d="M13.9 5.6a.65.65 0 0 1 .9.2 3.2 3.2 0 0 1 0 3.3.65.65 0 1 1-1.1-.7 1.9 1.9 0 0 0 0-1.9.65.65 0 0 1 .2-.9z"/>' },
+    { id: 'ads', name: 'Ads', part: 'ads', icon: '<path ' + F + ' d="M12.6 2.1a.9.9 0 0 0-1.4-.8L6.4 4.4H3.6A1.6 1.6 0 0 0 2 6v2.9a1.6 1.6 0 0 0 1.6 1.6h.2l.6 3a1.1 1.1 0 0 0 1 .9h.9a1.1 1.1 0 0 0 1-1.3l-.5-2.4 4.4 2.8a.9.9 0 0 0 1.4-.8V2.1z"/><path ' + F + ' d="M13.9 5.6a.65.65 0 0 1 .9.2 3.2 3.2 0 0 1 0 3.3.65.65 0 1 1-1.1-.7 1.9 1.9 0 0 0 0-1.9.65.65 0 0 1 .2-.9z"/>' },
     { id: 'posts', name: 'Posts', part: 'posts', icon: '<path ' + F + ' fill-rule="evenodd" d="M3.6 2A1.6 1.6 0 0 0 2 3.6v8.8A1.6 1.6 0 0 0 3.6 14h8.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 12.4 2H3.6zm2 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-2.1 5.4 2.6-3 1.8 1.6 2.5-3.2 2.1 3v1.6h-9z"/>' },
     { id: 'website', name: 'Website', part: 'site', periods: true, icon: '<path ' + F + ' fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM3 7.4a5 5 0 0 1 2.900-3.800A9.300 9.300 0 0 0 5.200 7.400H3zm0 1.200h2.200a9.300 9.300 0 0 0 .700 3.800A5 5 0 0 1 3 8.600zm3.400 0h3.200c-.1 1.800-.7 3.300-1.600 4.300-.9-1-1.500-2.500-1.600-4.300zm3.200-1.200H6.400C6.500 5.600 7.100 4.100 8 3.100c.9 1 1.500 2.500 1.600 4.300zm1.200 1.200H13a5 5 0 0 1-2.900 3.800 9.300 9.300 0 0 0 .7-3.800zm2.200-1.200h-2.200a9.300 9.300 0 0 0-.7-3.800A5 5 0 0 1 13 7.400z"/>' },
     { id: 'app', name: 'App', part: 'site', periods: true, icon: '<path ' + F + ' fill-rule="evenodd" d="M5.600 1A1.600 1.600 0 0 0 4 2.600v10.800A1.600 1.600 0 0 0 5.600 15h4.800a1.600 1.600 0 0 0 1.600-1.600V2.600A1.600 1.600 0 0 0 10.400 1H5.600zM7 11.900a.65.65 0 1 0 0 1.300h2a.65.65 0 1 0 0-1.300H7z"/>' },
@@ -902,13 +976,14 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var drafts = cache.emails && cache.emails.drafts;
     if (drafts) {
       known++;
-      items.push([drafts.filter(function (x) { return x.status === 'review'; }).length, 'email to review', 'emails to review', 'emails']);
+      items.push([drafts.filter(function (x) { return x.status === 'review' && emailKind(x) === 'workflow'; }).length, 'workflow email to review', 'workflow emails to review', 'emails', 'workflows']);
+      items.push([drafts.filter(function (x) { return x.status === 'review' && emailKind(x) === 'newsletter'; }).length, 'newsletter to review', 'newsletters to review', 'emails', 'newsletters']);
     }
     var open = items.filter(function (i) { return i[0] > 0; });
     var body;
     if (open.length) {
       body = '<div class="todo">' + open.map(function (i) {
-        return '<a class="todo-item" href="#' + i[3] + '"><b>' + num(i[0]) + '</b> ' + esc(i[0] === 1 ? i[1] : i[2]) + '<span aria-hidden="true">→</span></a>';
+        return '<a class="todo-item" href="#' + i[3] + '"' + (i[4] ? ' data-emails-view="' + i[4] + '"' : '') + '><b>' + num(i[0]) + '</b> ' + esc(i[0] === 1 ? i[1] : i[2]) + '<span aria-hidden="true">→</span></a>';
       }).join('') + '</div>';
     } else if (known === HOME_ALSO.length) {
       body = '<p class="sub">Nothing waits on you: no posts or emails to review.</p>';
@@ -946,72 +1021,284 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
   /* ---------- Ads ---------- */
 
+/* ---------- Ads ---------- */
+
+  // The range and the graph's grouping, remembered on this browser.
+  var ADS_RANGES = [['today', 'Today'], ['7d', '7D'], ['30d', '30D'], ['all', 'All time']];
+  var ADS = { range: read('larkin-dash-ads-range') || '7d', group: read('larkin-dash-ads-group') || 'day', mgroup: read('larkin-dash-ads-split') || 'month' };
+  if (!ADS_RANGES.some(function (r) { return r[0] === ADS.range; })) ADS.range = '7d';
+  function roasText(v) { return v == null ? '–' : (Math.round(v * 100) / 100).toFixed(2); }
+  function addUp(rows) {
+    var t = { spend: 0, impressions: 0, linkClicks: 0, landingViews: 0, checkouts: 0, purchases: 0, reservations: 0, revenue: 0 };
+    rows.forEach(function (r) { for (var k in t) t[k] += r[k] || 0; });
+    t.spend = Math.round(t.spend * 100) / 100;
+    t.revenue = Math.round(t.revenue * 100) / 100;
+    t.roas = t.spend > 0 ? t.revenue / t.spend : null;
+    return t;
+  }
+  // Every day since the ads started. Older servers only send 30 days.
+  function adDays(d) {
+    var h = d.history || (d.daily || []).map(function (r) { return Object.assign({ impressions: 0, linkClicks: 0, landingViews: 0, checkouts: 0, purchases: 0 }, r); });
+    var first = -1;
+    h.forEach(function (r, i) { if (first < 0 && (r.spend || r.revenue || r.reservations)) first = i; });
+    return first < 0 ? h : h.slice(first);
+  }
+  function weekStart(day) { return addDays(day, -((dayOf(day).getUTCDay() + 6) % 7)); }
+
+  // Bars on the left axis ($) and, when given, a ROAS line on the right one.
+  function adsChart(host, rows, bars, line, animate) {
+    if (!host || !rows.length) return;
+    var W = Math.max(280, Math.round(host.clientWidth || 600)), H = W < 500 ? 220 : 280;
+    var L = 52, R = line ? 40 : 8, T = 10, B = 28, n = rows.length;
+    // A refund can make a day's ROAS negative; the line stops at zero, the tooltip keeps the number.
+    var clip = function (v) { return Math.max(0, v); };
+    var top = 1;
+    rows.forEach(function (r) { bars.forEach(function (b) { top = Math.max(top, b.get(r) || 0); }); });
+    var step = niceStep(top / 4, false), hi = Math.ceil(top / step) * step;
+    var rhi = 1;
+    if (line) rows.forEach(function (r) { var v = line.get(r); if (v != null) rhi = Math.max(rhi, v); });
+    var rstep = rhi <= 2 ? 0.5 : rhi <= 4 ? 1 : 2;
+    rhi = Math.ceil(rhi / rstep) * rstep;
+    var dx = (W - L - R) / n, x = function (i) { return L + dx / 2 + i * dx; };
+    var y = function (v) { return T + (H - T - B) * (hi - v) / hi; };
+    var ry = function (v) { return T + (H - T - B) * (rhi - v) / rhi; };
+    var cls = animate ? ' class="grow"' : '';
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Ad spend' + (line ? ' and ROAS' : ' and revenue') + '">';
+    out += '<rect id="chart-band" visibility="hidden" y="' + T + '" width="' + dx.toFixed(1) + '" height="' + (H - T - B) + '" rx="4" style="fill:var(--hover)"/>';
+    for (var v = 0; v <= hi + step / 2; v += step) {
+      var gy = y(v).toFixed(1);
+      out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" style="stroke:var(' + (v ? '--grid' : '--zero') + ')"' + (v ? ' stroke-dasharray="2 3"' : '') + '/>' +
+        '<text x="' + (L - 8) + '" y="' + (+gy + 4) + '" text-anchor="end">' + esc(v >= 1000 ? '$' + (v / 1000) + 'k' : '$' + v) + '</text>';
+    }
+    if (line) {
+      for (var u = 0; u <= rhi + rstep / 2; u += rstep) out += '<text x="' + (W - R + 8) + '" y="' + (ry(u) + 4).toFixed(1) + '" text-anchor="start">' + esc(String(u)) + '</text>';
+      // Break even: a dollar back for each dollar spent.
+      out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ry(1).toFixed(1) + '" y2="' + ry(1).toFixed(1) + '" style="stroke:var(--up)" stroke-dasharray="4 4" opacity=".7"/>';
+    }
+    var k = bars.length, gap = k > 1 ? 2 : 0;
+    var bw = Math.max(2, Math.min(k > 1 ? 22 : 40, (dx * 0.7 - gap * (k - 1)) / k)), group = bw * k + gap * (k - 1);
+    rows.forEach(function (r, i) {
+      bars.forEach(function (b, j) {
+        var val = b.get(r) || 0;
+        if (!val) return;
+        var h = Math.max(1.5, y(0) - y(val));
+        out += '<rect' + cls + ' x="' + (x(i) - group / 2 + j * (bw + gap)).toFixed(1) + '" y="' + (y(0) - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(3, bw / 2).toFixed(1) + '" style="fill:' + b.color + ';stroke:var(--c-bar-edge)"/>';
+      });
+    });
+    if (line) {
+      // A day without spend has no ROAS: the line breaks there.
+      var path = '', pen = false;
+      rows.forEach(function (r, i) {
+        var val = line.get(r);
+        if (val == null) { pen = false; return; }
+        path += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + ry(clip(val)).toFixed(1) + ' ';
+        pen = true;
+      });
+      out += '<path' + (animate ? ' class="draw" pathLength="1"' : '') + ' d="' + path + '" fill="none" style="stroke:' + line.color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+      rows.forEach(function (r, i) { var val = line.get(r); if (val != null) out += '<circle cx="' + x(i).toFixed(1) + '" cy="' + ry(clip(val)).toFixed(1) + '" r="' + (n > 40 ? 1.5 : 3) + '" style="fill:' + line.color + '"/>'; });
+    }
+    var every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 64))));
+    rows.forEach(function (r, i) { if (!(i % every)) out += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(r.label) + '</text>'; });
+    host.innerHTML = out + '</svg><div class="tip" id="chart-tip"></div>';
+    var svg = host.querySelector('svg'), band = host.querySelector('#chart-band'), tip = host.querySelector('#chart-tip');
+    var show = function (e) {
+      var box = svg.getBoundingClientRect(), scale = W / box.width;
+      var i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - box.left) * scale - L) / dx)));
+      var r = rows[i];
+      band.setAttribute('visibility', 'visible');
+      band.setAttribute('x', (x(i) - dx / 2).toFixed(1));
+      var items = bars.map(function (b) { return [b.label, b.color, money(b.get(r) || 0)]; });
+      if (line) items.push(['ROAS', line.color, roasText(line.get(r))]);
+      (r.extra || []).forEach(function (e2) { items.push(e2); });
+      tip.innerHTML = '<b>' + esc(r.tip) + '</b>' + items.map(function (t) {
+        return '<div><span>' + (t[1] ? '<i class="dot" style="background:' + t[1] + '"></i>' : '') + esc(t[0]) + '</span><span>' + esc(t[2]) + '</span></div>';
+      }).join('');
+      var px = x(i) / scale, tw = tip.offsetWidth, half = dx / scale / 2;
+      var left = px + half + 8 + tw > box.width ? px - half - 8 - tw : px + half + 8;
+      tip.style.transform = 'translate(' + Math.max(0, left).toFixed(0) + 'px, 8px)';
+      tip.classList.add('on');
+    };
+    host.onpointermove = show;
+    host.onpointerdown = show;
+    host.onpointerleave = function () { band.setAttribute('visibility', 'hidden'); tip.classList.remove('on'); };
+  }
+
   function renderAds(d, view, animate) {
     var notes = (d.warnings || []).slice();
     if (d.sources.meta !== 'ok') notes.push(d.sources.meta === 'not_connected' ? 'Meta isn’t connected, so ad numbers are missing.' : 'Meta didn’t answer: ' + d.sources.meta);
     if (d.sources.stripe !== 'ok') notes.push(d.sources.stripe === 'not_connected' ? 'Stripe isn’t connected, so reservations are missing.' : 'Stripe didn’t answer: ' + d.sources.stripe);
+    if (d.history && d.metaHistory && d.metaHistory !== 'ok') notes.push('Meta’s day-by-day numbers are missing, so ad spend before the last 30 days may show as $0.');
     alerts(notes);
 
-    var w = pick(d.periods);
-    if (!w) { view.replaceChildren(); return; }
-    var back = times(w.realReturn);
-    var spendLine = period === 'today' && d.budget ? 'of ' + money(d.budget) + ' budget' : (w.costPerReservation != null ? money(w.costPerReservation) + ' per reservation' : rangeText(w));
-    var revenueLine = plural(w.reservations, 'reservation', 'reservations') + (w.refunded ? ', ' + money(w.refunded) + ' refunded' : '');
-    var series = [
-      { label: 'Revenue', color: MAIN, area: true, swatch: 'line', get: function (r) { return r.revenue; }, text: money },
-      { label: 'Ad spend', color: ALT, dash: true, swatch: 'dash', get: function (r) { return r.spend; }, text: money },
-      { label: 'Profit', color: UP, bar: true, colorOf: function (v) { return v < 0 ? DOWN : UP; }, legend: [['Profit', UP], ['Loss', DOWN]], get: function (r) { return r.profit; }, text: money }
-    ];
-
-    var before = earlier(d, w);
-    var html = '<div class="sec"><div class="metrics">' +
-      metric('Ad spend', money(w.spend), spendLine, null, before && change(w.spend, before.spend, false, null)) +
-      metric('Revenue', money(w.net), revenueLine, null, before && change(w.net, before.net, false, 'up')) +
-      metric('Profit', money(w.profit), back ? back + ' back on ad spend' : 'No ad spend', w.profit < 0 ? 'down' : w.profit > 0 ? 'up' : null,
-        before && change(w.profit, before.net - before.spend, true, 'up')) +
-      '</div>' +
-      (before ? '<p class="sub small" style="margin-top:-8px">Changes compare with ' + esc(before.label) + '.</p>' : '') +
-      '<div class="sechead" style="margin-top:8px"><h3>Per ' + slotWord() + '</h3>' + legend(series) + '</div><div class="chart" id="chart"></div></div>';
-
-    var m = w.meta;
-    if (m) {
-      var steps = [[m.linkClicks, 'Ad clicks'], [m.landingViews, 'Site visits'], [m.checkouts, 'Reserve clicks'], [m.purchases, 'Reservations']];
-      html += '<div class="sec"><h2>From ad to reservation</h2><div class="cards">' + steps.map(function (s, i) {
-        var prev = i ? steps[i - 1][0] : null;
-        return card(s[1], num(s[0]), prev ? pct(s[0], prev) + ' of ' + steps[i - 1][1].toLowerCase() : rangeText(w));
-      }).join('') + '</div></div>';
+    // Every day the server sends; All time starts on the first day with a reservation or ad spend.
+    var every = d.history || adDays(d), all = adDays(d);
+    if (!all.length) { view.replaceChildren(); return; }
+    var today = all[all.length - 1].date, range = ADS.range;
+    var size = range === '7d' ? 7 : range === '30d' ? 30 : range === 'today' ? 1 : all.length;
+    var mine = range === 'all' ? all : every.slice(-size), prev = range === 'all' ? [] : every.slice(-2 * size, -size);
+    var t = addUp(mine);
+    var p = null, compare = '';
+    if (range === 'today') {
+      // Today so far against yesterday up to the same hour.
+      var y = (d.hourly && d.hourly.yesterday) || [], hr = +nowLocal(d.timeZone).slice(11, 13);
+      if (y.length) {
+        p = addUp(y.filter(function (r) { return r.hour <= hr; }));
+        compare = 'yesterday at the same time';
+      }
+    } else if (prev.length === size) {
+      // Only against a stretch when the ads were already running.
+      var q = addUp(prev);
+      if (q.spend > 0) { p = q; compare = 'the ' + size + ' days before (' + rangeText({ from: prev[0].date, to: prev[prev.length - 1].date }) + ')'; }
+      else compare = 'the ' + size + ' days before, when no ads ran';
     }
+    var from = mine[0].date;
+    var label = range === 'today' ? longDate(today) : rangeText({ from: from, to: today });
 
+    // 1. The range, top right.
+    var bar = '<div class="adsbar"><div><b>' + esc(range === 'all' ? 'All time' : range === 'today' ? 'Today' : 'Last ' + size + ' days') + '</b>' +
+      '<span class="sub">' + esc(label) + '</span></div><div class="seg" role="group" aria-label="Date range">' + ADS_RANGES.map(function (r) {
+        return '<button type="button" class="btn" data-range="' + r[0] + '" aria-pressed="' + (r[0] === range) + '">' + esc(r[1]) + '</button>';
+      }).join('') + '</div></div>';
+
+    // 2. Four numbers, each against the period before.
+    var big = function (lbl, value, delta, detail, tone) {
+      return '<div class="card kpi"><span class="l">' + esc(lbl) + '</span><div class="nrow"><span class="n' + (tone ? ' ' + tone : '') + '">' + esc(value) + '</span>' +
+        (delta ? '<span class="delta ' + delta.tone + '">' + esc(delta.text) + '</span>' : '') + '</div><span class="sub small">' + esc(detail) + '</span></div>';
+    };
+    var roasDelta = function () {
+      if (!p || t.roas == null || p.roas == null) return null;
+      var diff = t.roas - p.roas;
+      if (Math.abs(diff) < 0.005) return { text: 'No change', tone: '' };
+      return { text: (diff > 0 ? '+' : '−') + Math.abs(diff).toFixed(2), tone: diff > 0 ? 'up' : 'down' };
+    };
+    var profit = Math.round((t.revenue - t.spend) * 100) / 100;
+    var kpis = '<div class="cards kpis">' +
+      big('Total spend', money(t.spend), p && change(t.spend, p.spend, false, null), range === 'today' && d.budget ? 'of ' + money(d.budget) + ' daily budget' : (t.reservations ? money(t.spend / t.reservations) + ' per reservation' : 'No reservations yet')) +
+      big('Revenue', money(t.revenue), p && change(t.revenue, p.revenue, false, 'up'), (profit < 0 ? money(-profit) + ' loss' : money(profit) + ' profit') + ' after ad spend') +
+      big('ROAS', roasText(t.roas), roasDelta(), t.roas == null ? 'No ad spend' : money(t.roas) + ' back for each $1 spent', t.roas == null ? null : t.roas >= 1 ? 'up' : 'down') +
+      big('Reservations', num(t.reservations), p && (p.reservations ? change(t.reservations, p.reservations, false, 'up') : t.reservations ? { text: '+' + num(t.reservations), tone: 'up' } : null), num(t.purchases) + ' counted by Meta from the ads') +
+      '</div>' + (compare ? '<p class="sub small">' + (p ? 'Changes compare with ' : 'No changes shown: compared with ') + esc(compare) + '.</p>' : '');
+
+    // 3. From ad to reservation, Meta's own counts.
+    var steps = [
+      ['CTR', t.impressions ? pct(t.linkClicks, t.impressions) : '–', num(t.impressions) + ' impressions · ' + num(t.linkClicks) + ' clicks'],
+      ['Site visits', num(t.landingViews), t.linkClicks ? pct(t.landingViews, t.linkClicks) + ' of clicks' : '–'],
+      ['Reserve clicks', num(t.checkouts), t.landingViews ? pct(t.checkouts, t.landingViews) + ' of visitors' : '–'],
+      ['Reservations', num(t.purchases), t.checkouts ? pct(t.purchases, t.checkouts) + ' checkout rate' : '–']
+    ];
+    var funnel = '<div class="sec"><div><h2>Conversion funnel</h2><p class="sub">From seeing an ad to reserving, as Meta counts it (' + esc(label) + ').</p></div>' +
+      '<div class="funnel">' + steps.map(function (s, i) {
+        return '<div class="fstep' + (i === 3 ? ' last' : '') + '"><span class="l">' + esc(s[0]) + '</span><span class="n">' + esc(s[1]) + '</span><span class="sub small">' + esc(s[2]) + '</span></div>';
+      }).join('<span class="farrow" aria-hidden="true">›</span>') + '</div></div>';
+
+    // 4. Spend and ROAS over time: per hour today, else by day, week or month.
+    var rows, group = ADS.group, hourly = range === 'today';
+    if (hourly) {
+      rows = ((d.hourly && d.hourly.today) || []).map(function (h) { return { label: hourText(h.hour), tip: 'Today, ' + hourText(h.hour), spend: h.spend, revenue: h.revenue, extra: [['Reservations', null, num(h.reservations)]] }; });
+    } else {
+      var buckets = [], at = {};
+      mine.forEach(function (r) {
+        var key = group === 'week' ? weekStart(r.date) : group === 'month' ? r.date.slice(0, 7) : r.date;
+        if (!(key in at)) { at[key] = buckets.length; buckets.push({ key: key, days: [] }); }
+        buckets[at[key]].days.push(r);
+      });
+      rows = buckets.map(function (b) {
+        var s = addUp(b.days);
+        var lbl = group === 'month' ? monthName(b.key) : niceDate(b.key);
+        var tip = group === 'month' ? monthName(b.key, true) : group === 'week' ? 'Week of ' + longDate(b.key) : longDate(b.key);
+        return { label: lbl, tip: tip, spend: s.spend, revenue: s.revenue, roas: s.roas, extra: [['Revenue', null, money(s.revenue)], ['Reservations', null, num(s.reservations)]] };
+      });
+    }
+    var graphHead = '<div class="sechead"><div><h2>ROAS performance</h2><p class="sub">' + (hourly ? 'Ad spend and revenue per hour today.' : 'Ad spend (bars) against ROAS (line). Above the green dashed line, the ads made back more than they cost.') + '</p></div>' +
+      (hourly ? '' : '<div class="seg" role="group" aria-label="Group by">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(function (g) {
+        return '<button type="button" class="btn" data-group="' + g[0] + '" aria-pressed="' + (g[0] === group) + '">' + g[1] + '</button>';
+      }).join('') + '</div>') + '</div>' +
+      legend(hourly ? [{ label: 'Ad spend', color: ALT }, { label: 'Revenue', color: MAIN }] : [{ label: 'Ad spend', color: ALT }, { label: 'ROAS', color: MAIN, swatch: 'line' }]);
+    var perf = '<div class="sec">' + graphHead + '<div class="chart" id="chart"></div></div>';
+
+    // 5. Spending and revenue since the ads started, by day, week or month.
+    var mg = ADS.mgroup, mat = {}, groups = [];
+    all.forEach(function (r) {
+      var k = mg === 'week' ? weekStart(r.date) : mg === 'month' ? r.date.slice(0, 7) : r.date;
+      if (!(k in mat)) { mat[k] = groups.length; groups.push({ key: k, days: [] }); }
+      groups[mat[k]].days.push(r);
+    });
+    var thisWeek = weekStart(today);
+    groups = groups.map(function (g) {
+      var s = addUp(g.days);
+      s.key = g.key;
+      s.partial = mg === 'month' ? g.key === today.slice(0, 7) : mg === 'week' ? g.key === thisWeek : g.key === today;
+      s.name = mg === 'month' ? monthName(g.key, true) : mg === 'week' ? 'Week of ' + niceDate(g.key) : longDate(g.key);
+      return s;
+    });
+    var mrows = groups.map(function (m) {
+      return { label: mg === 'month' ? monthName(m.key) : niceDate(m.key), tip: m.name + (m.partial ? ', so far' : ''), spend: m.spend, revenue: m.revenue,
+        extra: [['Reservations', null, num(m.reservations)], ['ROAS', null, roasText(m.roas)]] };
+    });
+    var totalAll = addUp(all);
+    var table = '<div class="mtable-wrap"><table class="mtable adtable"><thead><tr><th>' + { day: 'Day', week: 'Week', month: 'Month' }[mg] + '</th><th>Spend</th><th>Revenue</th><th>Reservations</th><th>Cost per reservation</th><th>ROAS</th><th>Profit / loss</th></tr></thead><tbody>' +
+      groups.slice().reverse().concat([Object.assign({ total: true }, totalAll)]).map(function (m) {
+        var pl = Math.round((m.revenue - m.spend) * 100) / 100;
+        return '<tr' + (m.total ? ' class="total"' : '') + '><td>' + (m.total ? 'All time' : esc(m.name) + (m.partial ? ' <span class="sub small">so far</span>' : '')) + '</td>' +
+          '<td>' + esc(money(m.spend)) + '</td><td>' + esc(money(m.revenue)) + '</td><td>' + esc(num(m.reservations)) + '</td>' +
+          '<td>' + (m.reservations ? esc(money(m.spend / m.reservations)) : '–') + '</td>' +
+          '<td class="' + (m.roas == null ? '' : m.roas >= 1 ? 'pos' : 'neg') + '">' + esc(roasText(m.roas)) + '</td>' +
+          '<td class="' + (pl < 0 ? 'neg' : pl > 0 ? 'pos' : '') + '">' + esc(pl < 0 ? '−' + money(-pl) : money(pl)) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+    var monthly = '<div class="sec"><div class="sechead"><div><h2>Spending &amp; revenue</h2><p class="sub">Ad spend from Meta against revenue from Stripe, after refunds, since the first reservation or ad (' + esc(niceDate(all[0].date)) + ').</p></div>' +
+      '<div class="seg" role="group" aria-label="Split by">' + [['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(function (g) {
+        return '<button type="button" class="btn" data-mgroup="' + g[0] + '" aria-pressed="' + (g[0] === mg) + '">' + g[1] + '</button>';
+      }).join('') + '</div></div>' +
+      legend([{ label: 'Ad spend', color: ALT }, { label: 'Revenue', color: MAIN }]) + '<div class="chart" id="mchart"></div>' + table +
+      '<p class="sub small">Revenue counts every reservation in Stripe, including people who came without an ad; Meta’s own count is in the funnel. Profit here is revenue minus ad spend only; the Costs tab has every other cost.</p></div>';
+
+    // 6. The ads running now, for the range (All time shows the last 30 days).
+    var key = range === 'all' ? '30d' : range;
+    var win = (d.periods || []).filter(function (x) { return x.key === key; })[0] || { ads: [] };
     var info = {};
     (d.ads || []).forEach(function (a) { info[a.id] = a; });
     var safe = function (u) { return u && /^https:\/\//.test(u) ? u : null; };
-    // Only the ads running now; the totals above still count every ad.
-    var live = (w.ads || []).filter(function (n) { return info[n.id] && info[n.id].status === 'Active'; });
+    var live = (win.ads || []).filter(function (n) { return info[n.id] && info[n.id].status === 'Active'; });
     var structure = (d.campaigns || []).filter(function (c) { return c.status === 'Active'; }).map(function (c) {
       return c.name + ' · ' + c.status + (c.dailyBudget ? ' · ' + money(c.dailyBudget) + ' a day' : '');
     }).concat((d.adsets || []).filter(function (a) { return a.status === 'Active'; }).map(function (a) { return a.name + ' · ' + a.status; }));
-    html += '<div class="sec"><div><h2>Ads</h2><p class="sub" style="margin-top:2px">' + esc(structure.join('  /  ')) + '</p></div>' +
+    var adsHtml = '<div class="sec"><div><h2>Ads</h2><p class="sub" style="margin-top:2px">' + esc(structure.join('  /  ')) +
+      (range === 'all' ? ' · numbers for the last 30 days' : '') + '</p></div>' +
       '<div class="ads">' + (live.length ? live.map(function (n) {
         var a = info[n.id];
         var pic = safe(a.picture), link = safe(a.link);
         var img = (pic ? '<img src="' + esc(pic) + '" alt="' + esc(a.name) + '" loading="lazy" referrerpolicy="no-referrer">' : '') +
           (a.video ? '<span class="badge tag">Video</span>' : '');
-        var rows = [['Spent', money(n.spend)], ['Reservations', num(n.purchases)]];
-        if (n.costPerPurchase != null) rows.push(['Cost each', money(n.costPerPurchase)]);
-        rows.push(['Clicks', num(n.linkClicks)]);
-        var state = a.status && a.status !== 'Active' ? '<span class="badge" style="margin-top:8px">' + esc(a.status) + '</span>' : '';
+        var rows2 = [['Spent', money(n.spend)], ['Reservations', num(n.purchases)]];
+        if (n.costPerPurchase != null) rows2.push(['Cost each', money(n.costPerPurchase)]);
+        rows2.push(['ROAS (Meta)', roasText(n.roas)]);
+        rows2.push(['Clicks', num(n.linkClicks)]);
         return '<article class="ad">' +
           (link ? '<a class="pic" href="' + esc(link) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(a.name) + '">' + img + '</a>' : '<div class="pic">' + img + '</div>') +
-          '<div class="txt"><p class="name">' + esc(a.name) + '</p>' + rows.map(function (r) {
+          '<div class="txt"><p class="name">' + esc(a.name) + '</p>' + rows2.map(function (r) {
             return '<p class="row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></p>';
-          }).join('') + state + '</div></article>';
+          }).join('') + '</div></article>';
       }).join('') : '<p class="sub">No ads are live right now.</p>') + '</div></div>';
 
-    view.innerHTML = html;
-    var draw = function (a) { graph($('chart'), slots(d, w), series, function (v) { return (v < 0 ? '−$' : '$') + Math.abs(v); }, false, a); };
+    view.innerHTML = bar + '<div class="sec">' + kpis + '</div>' + funnel + perf + monthly + adsHtml;
+    Array.prototype.forEach.call(view.querySelectorAll('[data-range]'), function (b) {
+      b.onclick = function () { ADS.range = b.getAttribute('data-range'); write('larkin-dash-ads-range', ADS.range); render(); };
+    });
+    Array.prototype.forEach.call(view.querySelectorAll('[data-mgroup]'), function (b) {
+      b.onclick = function () { ADS.mgroup = b.getAttribute('data-mgroup'); write('larkin-dash-ads-split', ADS.mgroup); render(); };
+    });
+    Array.prototype.forEach.call(view.querySelectorAll('[data-group]'), function (b) {
+      b.onclick = function () { ADS.group = b.getAttribute('data-group'); write('larkin-dash-ads-group', ADS.group); render(); };
+    });
+    var draw = function (a) {
+      adsChart($('chart'), rows, hourly ? [{ label: 'Ad spend', color: ALT, get: function (r) { return r.spend; } }, { label: 'Revenue', color: MAIN, get: function (r) { return r.revenue; } }]
+        : [{ label: 'Ad spend', color: ALT, get: function (r) { return r.spend; } }], hourly ? null : { color: MAIN, get: function (r) { return r.roas; } }, a);
+      adsChart($('mchart'), mrows, [{ label: 'Ad spend', color: ALT, get: function (r) { return r.spend; } }, { label: 'Revenue', color: MAIN, get: function (r) { return r.revenue; } }], null, a);
+    };
     redraw = function () { draw(false); };
     draw(animate);
   }
+
 
   /* ---------- Website and App ---------- */
 
@@ -1880,7 +2167,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     // with the wait before each email.
     var byFlow = function (a, b) { return (a.flow === b.flow ? 0 : a.flow === 'reserved' ? -1 : 1) || a.position - b.position; };
     var byStep = function (a, b) { return ((a.loops || {}).workflow || '').localeCompare((b.loops || {}).workflow || '') || ((a.loops || {}).step || 0) - ((b.loops || {}).step || 0); };
-    var COLS = [['review', 'To review'], ['changes', 'Changes requested'], ['confirmed', 'Confirmed'], ['in_loops', 'In Loops']];
+    var mineOf = function (k) { return list.filter(function (x) { return emailKind(x) === k; }); };
     BOARD_ORDER = [];
     var ecard = function (x) {
       BOARD_ORDER.push(x.id);
@@ -1894,30 +2181,34 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         el('span', { class: 't', text: x.name }),
         el('span', { class: 's', text: x.subject }),
         x.status === 'in_loops' ? null : el('span', { class: 'w', text: x.when }),
+        emailKind(x) === 'newsletter' && x.who ? el('span', { class: 'w', text: 'To: ' + x.who }) : null,
         sends);
     };
-    var columns = COLS.map(function (c) {
-      var mine = list.filter(function (x) { return x.status === c[0]; });
-      var kids = [];
-      if (c[0] === 'in_loops') {
-        mine.sort(byStep);
-        var lane = null;
-        mine.forEach(function (x) {
-          var l = x.loops || {};
-          if (l.workflow && l.workflow !== lane) { lane = l.workflow; kids.push(el('div', { class: 'lane', text: lane + ' workflow' })); }
-          if (l.wait) kids.push(el('div', { class: 'wait', text: l.wait }));
-          kids.push(ecard(x));
-        });
-      } else {
-        mine.sort(byFlow).forEach(function (x) { kids.push(ecard(x)); });
-      }
-      if (!mine.length) kids.push(el('p', { class: 'empty', text: 'Nothing here' }));
-      return el('section', { class: 'col', 'aria-label': c[1] },
-        el('header', {}, el('b', { text: c[1] }), el('span', { text: String(mine.length) })), kids);
-    });
-    var draftNodes = [];
-    if (d.drafts == null) draftNodes.push(el('p', { class: 'sub', text: 'The drafts could not be loaded. Try Refresh.' }));
-    else draftNodes.push(el('div', { class: 'board' }, columns));
+    // One board per kind: newsletters, then workflow emails. Previous and next
+    // in an opened email follow the page from top to bottom.
+    var board = function (kind) {
+      if (d.drafts == null) return el('p', { class: 'sub', text: 'The drafts could not be loaded. Try Refresh.' });
+      var COLS = [['review', 'To review'], ['changes', 'Changes requested'], ['confirmed', 'Confirmed'], ['in_loops', kind === 'newsletter' ? 'Scheduled or sent' : 'In Loops']];
+      return el('div', { class: 'board' }, COLS.map(function (c) {
+        var mine = mineOf(kind).filter(function (x) { return x.status === c[0]; });
+        var kids = [];
+        if (c[0] === 'in_loops') {
+          mine.sort(byStep);
+          var lane = null;
+          mine.forEach(function (x) {
+            var l = x.loops || {};
+            if (l.workflow && l.workflow !== lane) { lane = l.workflow; kids.push(el('div', { class: 'lane', text: lane + ' workflow' })); }
+            if (l.wait) kids.push(el('div', { class: 'wait', text: l.wait }));
+            kids.push(ecard(x));
+          });
+        } else {
+          mine.sort(byFlow).forEach(function (x) { kids.push(ecard(x)); });
+        }
+        if (!mine.length) kids.push(el('p', { class: 'empty', text: 'Nothing here' }));
+        return el('section', { class: 'col', 'aria-label': c[1] },
+          el('header', {}, el('b', { text: c[1] }), el('span', { text: String(mine.length) })), kids);
+      }));
+    };
 
     var flows = (d.flows || []).map(function (f) {
       var edit = f.edit && /^https:\/\/app\.loops\.so\//.test(f.edit.url) ? f.edit : null;
@@ -1938,9 +2229,353 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         el('div', { class: 'flows' }, flows)),
       el('p', { class: 'sub small', text: 'People counts are live. Steps and email numbers were checked in Loops on ' + niceDate(d.checked) + '.' })
     ];
-    view.replaceChildren.apply(view, [
-      el('p', { class: 'sub', text: 'Open an email to read or edit it as people will see it, then confirm it or ask Claude for changes. Claude builds confirmed emails in Loops, and In Loops shows them in the order they go out.' })
-    ].concat(draftNodes, live.filter(Boolean)));
+    // Calendar first, then the newsletters to work on, then the workflows.
+    var newsletters = el('div', { class: 'sec', id: 'newsletters' }, el('h2', { text: 'Newsletters' }),
+      el('p', { class: 'sub', text: 'Sent to a whole list on a schedule. Open one to read or edit it as people will see it, then confirm it or ask Claude for changes. Claude schedules confirmed newsletters in Loops.' }),
+      board('newsletter'));
+    var workflows = el('div', { class: 'sec', id: 'workflows' }, el('h2', { text: 'Workflow emails' }),
+      el('p', { class: 'sub', text: 'Go out by themselves, step by step, after someone reserves or joins the beta. Claude builds confirmed emails in Loops, and In Loops shows them in the order they go out.' }),
+      board('workflow'));
+    view.replaceChildren.apply(view, calendarSection(d).concat([newsletters, workflows], live.filter(Boolean)));
+  }
+
+  // A newsletter goes to a whole list on a schedule ("Every second Tuesday",
+  // "Once a month") or was sent as a Loops campaign; anything else is a
+  // workflow step ("3 days after signing up").
+  function emailKind(x) {
+    var l = x.loops || {};
+    if (l.workflow) return 'workflow';
+    if ((l.sends || []).length) return 'newsletter';
+    return /^\s*(every|once a|each|monthly|weekly)\b/i.test(x.when || '') ? 'newsletter' : 'workflow';
+  }
+
+  /* ---------- Emails: calendar ---------- */
+
+  // Sent and Scheduled come from the sends recorded on each draft (`loops.sends`);
+  // Planned are the plans Julien adds here (`plans`). Days and times are in the
+  // dashboard's time zone. Workflow emails go out per person, so they have no day.
+  var CAL = { month: null };
+  var REPEAT_TEXT = { none: 'Once', week: 'Every week', '2w': 'Every 2 weeks', month: 'Every month' };
+  var CAL_KIND = { sent: ['Sent', ''], due: ['Was scheduled', 'warn'], scheduled: ['Scheduled in Loops', 'ok'], planned: ['Planned', 'info'], passed: ['Planned, date passed', 'warn'] };
+  var WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function zoneOf(d) { return (d && d.timeZone) || 'Asia/Singapore'; }
+  function zoneName(zone) { return zone === 'Asia/Singapore' ? 'Singapore time' : zone.replace(/^.*\//, '').replace(/_/g, ' ') + ' time'; }
+  function zoneParts(t, zone) {
+    var v = {};
+    new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(t).forEach(function (x) { v[x.type] = x.value; });
+    return { day: v.year + '-' + v.month + '-' + v.day, time: v.hour + ':' + v.minute };
+  }
+  function addDays(day, n) { var t = dayOf(day); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
+  // The same day n months later, or the month's last day when it is shorter.
+  function addMonths(day, n) {
+    var p = day.split('-'), m = +p[1] - 1 + n, y = +p[0] + Math.floor(m / 12);
+    m = ((m % 12) + 12) % 12;
+    var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return y + '-' + pad2(m + 1) + '-' + pad2(Math.min(+p[2], last));
+  }
+  function daysBetween(a, b) { return Math.round((dayOf(b) - dayOf(a)) / 864e5); }
+  function timeText(hm) {
+    var p = String(hm || '').split(':'), h = +p[0];
+    return isNaN(h) ? '' : (h % 12 === 0 ? 12 : h % 12) + (p[1] && p[1] !== '00' ? ':' + p[1] : '') + (h < 12 ? ' AM' : ' PM');
+  }
+  // Each day a plan falls on between from and to, counted from its first day.
+  function occurrences(p, from, to) {
+    var out = [];
+    for (var n = 0; n < 500; n++) {
+      var day = p.repeat === 'week' ? addDays(p.day, 7 * n) : p.repeat === '2w' ? addDays(p.day, 14 * n) : p.repeat === 'month' ? addMonths(p.day, n) : p.day;
+      if (day > to) break;
+      if (day >= from) out.push({ day: day, n: n });
+      if (p.repeat === 'none' || !REPEAT_TEXT[p.repeat]) break;
+    }
+    return out;
+  }
+  // A repeating "Founder letter #1" is #2, #3… on the next dates.
+  function numbered(title, n) {
+    var m = /^(.*#)(\d+)\s*$/.exec(title || '');
+    return m && n ? m[1] + (+m[2] + n) : title;
+  }
+
+  function calItems(d, from, to) {
+    var zone = zoneOf(d), today = nowLocal(zone).slice(0, 10), now = new Date(), out = [];
+    var drafts = d.drafts || [], byId = {};
+    drafts.forEach(function (x) { byId[x.id] = x; });
+    drafts.forEach(function (x) {
+      ((x.loops || {}).sends || []).forEach(function (s) {
+        var t = new Date(s.at);
+        if (isNaN(t)) return;
+        var z = zoneParts(t, zone);
+        if (z.day < from || z.day > to) return;
+        out.push({ kind: s.status === 'sent' ? 'sent' : t < now ? 'due' : 'scheduled', day: z.day, time: z.time, title: s.name || x.name,
+          list: s.list || '', people: s.people, draft: x, send: s });
+      });
+    });
+    (d.plans || []).forEach(function (p) {
+      var dr = p.draftId ? byId[p.draftId] || null : null;
+      occurrences(p, from, to).forEach(function (o) {
+        // Once Claude schedules it in Loops, the send shows instead of the plan.
+        if (dr && out.some(function (i) { return i.send && i.draft === dr && i.day === o.day; })) return;
+        out.push({ kind: o.day < today ? 'passed' : 'planned', day: o.day, time: p.time, title: numbered(p.title, o.n), list: p.list, draft: dr, plan: p, n: o.n });
+      });
+    });
+    return out.sort(function (a, b) { return (a.day + a.time).localeCompare(b.day + b.time); });
+  }
+
+  function nextOnCalendar(d) {
+    var today = nowLocal(zoneOf(d)).slice(0, 10);
+    return calItems(d, today, addDays(today, 366)).filter(function (i) { return i.kind === 'scheduled' || i.kind === 'planned'; })[0] || null;
+  }
+
+  // Ideas from a draft's own words: "Every second Tuesday, 9 AM" → every 2 weeks, on a Tuesday, at 09:00.
+  function guessRepeat(when) {
+    var w = String(when || '').toLowerCase();
+    if (/second|other|every 2 weeks|fortnight|biweekly/.test(w)) return '2w';
+    if (/month/.test(w)) return 'month';
+    if (/week/.test(w)) return 'week';
+    return 'none';
+  }
+  function guessTime(when) {
+    var m = /(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i.exec(String(when || ''));
+    if (!m) return '09:00';
+    var h = +m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0);
+    return pad2(h) + ':' + (m[2] || '00');
+  }
+  function guessDay(when, today) {
+    var names = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    var w = String(when || '').toLowerCase();
+    for (var i = 0; i < 7; i++) {
+      if (w.indexOf(names[i]) < 0) continue;
+      var dow = (dayOf(today).getUTCDay() + 6) % 7;
+      return addDays(today, ((i - dow + 7) % 7) || 7);
+    }
+    return addDays(today, 1);
+  }
+  function firstSentence(t) { return String(t || '').split(/\.\s/)[0].replace(/\.$/, ''); }
+
+  function savePlan(patch, msg, done) {
+    var code = read(KEY);
+    if (!code) { showLock(); return; }
+    msg.textContent = 'Saving…';
+    fetch(API + '?part=emails', { method: 'POST', headers: { 'x-dashboard-key': code, 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: patch }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || String(r.status)); return j; }); })
+      .then(function (json) {
+        cache.emails.plans = json.plans;
+        if (done) done(json.plan);
+        if (page === 'emails') render();
+      })
+      .catch(function (e) {
+        var why = { no_title: 'Give it a name first.', bad_day: 'Pick a date first.', bad_time: 'Pick a time.', not_found: 'This plan was removed meanwhile. Refresh the page.' }[e.message];
+        msg.textContent = why || 'Not saved. Try again in a moment.';
+      });
+  }
+
+  function closeBtn(dlg) {
+    var b = el('button', { type: 'button', class: 'x', 'aria-label': 'Close', onclick: function () { dlg.close(); } });
+    b.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.500 1.500l9 9m0-9l-9 9" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>';
+    return b;
+  }
+
+  // A plan's form: new (`p` without id) or saved. Picking a draft fills in the rest from its words.
+  function planForm(d, p, dlg) {
+    var drafts = d.drafts || [], zone = zoneOf(d);
+    var msg = el('span', { class: 'sub small', role: 'status' });
+    var byId = {};
+    drafts.forEach(function (x) { byId[x.id] = x; });
+    var pickDraft = el('select', { 'aria-label': 'Email' });
+    pickDraft.appendChild(el('option', { value: '', text: 'Something new, no draft yet' }));
+    [['newsletter', 'Newsletters'], ['workflow', 'Workflow emails, sent once to a list']].forEach(function (g) {
+      var mine = drafts.filter(function (x) { return emailKind(x) === g[0]; });
+      if (mine.length) pickDraft.appendChild(el('optgroup', { label: g[1] }, mine.map(function (x) { return el('option', { value: x.id, text: x.name }); })));
+    });
+    pickDraft.value = p.draftId || '';
+    var title = el('input', { type: 'text', 'aria-label': 'Name', placeholder: 'Founder letter #2, Holiday note…', maxlength: '120' });
+    title.value = p.title || '';
+    var day = el('input', { type: 'date', 'aria-label': 'Date', min: p.id ? null : nowLocal(zone).slice(0, 10) });
+    day.value = p.day || '';
+    var time = el('input', { type: 'time', 'aria-label': 'Time', step: '300' });
+    time.value = p.time || '09:00';
+    var list = el('input', { type: 'text', 'aria-label': 'Goes to', list: 'plan-lists', placeholder: 'A Loops list, or who it’s for', maxlength: '120' });
+    list.value = p.list || '';
+    var names = ((d.loops || {}).lists || []).slice();
+    drafts.forEach(function (x) { var s = firstSentence(x.who); if (s && names.indexOf(s) < 0 && emailKind(x) === 'newsletter') names.push(s); });
+    var lists = el('datalist', { id: 'plan-lists' }, names.map(function (n) { return el('option', { value: n }); }));
+    var repeat = el('select', { 'aria-label': 'Repeats' }, Object.keys(REPEAT_TEXT).map(function (k) { return el('option', { value: k, text: REPEAT_TEXT[k] }); }));
+    repeat.value = p.repeat || 'none';
+    var note = el('textarea', { placeholder: 'What it’s about, ideas, anything Claude should know', maxlength: '1000' });
+    note.value = p.note || '';
+    // Fill what's still empty, or still what the last draft filled in.
+    var filled = {};
+    var fill = function (input, key, v) { if (!input.value || input.value === filled[key]) { input.value = v; filled[key] = v; } };
+    pickDraft.addEventListener('change', function () {
+      var x = byId[pickDraft.value];
+      if (!x) return;
+      fill(title, 'title', x.name);
+      fill(list, 'list', firstSentence(x.who));
+      if (!p.id) { repeat.value = guessRepeat(x.when); time.value = guessTime(x.when); }
+    });
+    var save = function () {
+      var patch = { title: title.value, draftId: pickDraft.value || null, list: list.value, day: day.value, time: time.value || '09:00', repeat: repeat.value, note: note.value };
+      if (p.id) patch.id = p.id;
+      savePlan(patch, msg, function () { dlg.close(); });
+    };
+    var row = function (label, input, wide) { return el('label', { class: 'f' + (wide ? ' full' : '') }, document.createTextNode(label), input); };
+    var x = p.draftId ? byId[p.draftId] : null;
+    return el('form', { class: 'pform', onsubmit: function (e) { e.preventDefault(); save(); } },
+      row('Email', pickDraft, true),
+      row('Name', title, true),
+      row('Date', day), row('Time (' + zoneName(zone) + ')', time),
+      row('Goes to', list), row('Repeats', repeat),
+      row('Notes', note, true), lists,
+      el('div', { class: 'actions full' },
+        el('button', { type: 'submit', class: 'btn primary', text: p.id ? 'Save' : 'Add to the calendar' }),
+        p.id ? el('button', { type: 'button', class: 'btn', text: p.repeat && p.repeat !== 'none' ? 'Remove every date' : 'Remove', onclick: function () {
+          savePlan({ id: p.id, remove: true }, msg, function () { dlg.close(); });
+        } }) : null,
+        x ? el('button', { type: 'button', class: 'btn', text: 'Read the email', onclick: function () { dlg.close(); openDraft(x.id); } }) : null,
+        msg),
+      el('p', { class: 'sub small full', text: 'A plan sends nothing. Claude schedules it in Loops once the email is confirmed; then it shows as Scheduled.' }));
+  }
+
+  function itemRow(i, onOpen) {
+    var k = CAL_KIND[i.kind];
+    return el('button', { type: 'button', class: 'arow', onclick: onOpen },
+      el('span', { class: 'adt' }, el('b', { text: longDate(i.day) }), el('span', { class: 'sub', text: timeText(i.time) })),
+      el('span', { class: 'at' }, el('b', { text: i.title }),
+        el('span', { class: 'sub', text: [i.list ? 'To: ' + i.list : null, i.people != null ? plural(i.people, 'person', 'people') : null, i.plan && i.plan.repeat !== 'none' ? REPEAT_TEXT[i.plan.repeat] : null].filter(Boolean).join(' · ') || 'No list yet' })),
+      el('span', { class: 'badge ' + k[1], text: k[0] }));
+  }
+
+  function openItem(i) {
+    var d = cache.emails, dlg = $('plan-dlg'), zone = zoneOf(d);
+    if (i.plan) {
+      var head = i.plan.repeat !== 'none' ? 'Plan: ' + i.plan.title + ' · ' + REPEAT_TEXT[i.plan.repeat].toLowerCase() + ' from ' + niceDate(i.plan.day) : 'Plan: ' + i.plan.title;
+      dlg.replaceChildren(el('div', { class: 'modal' },
+        el('header', {}, el('b', { text: head }), closeBtn(dlg)),
+        el('div', { class: 'pbody' }, planForm(d, i.plan, dlg))));
+    } else {
+      var k = CAL_KIND[i.kind];
+      dlg.replaceChildren(el('div', { class: 'modal' },
+        el('header', {}, el('b', { text: i.title }), closeBtn(dlg)),
+        el('div', { class: 'pbody' },
+          el('dl', { class: 'meta' },
+            el('dt', { text: 'Status' }), el('dd', {}, el('span', { class: 'badge ' + k[1], text: k[0] })),
+            el('dt', { text: 'When' }), el('dd', { text: longDate(i.day) + ', ' + timeText(i.time) + ' (' + zoneName(zone) + ')' }),
+            el('dt', { text: 'To' }), el('dd', { text: [i.list || null, i.people != null ? plural(i.people, 'person', 'people') : null].filter(Boolean).join(' · ') || '–' }),
+            el('dt', { text: 'Email' }), el('dd', { text: i.draft.name + (i.draft.subject ? ': “' + i.draft.subject + '”' : '') })),
+          i.kind === 'due' ? el('p', { class: 'sub', text: 'This was scheduled and its time has passed, so it has most likely gone out. Check it in Loops; Claude then marks it Sent.' }) : null),
+        el('footer', {},
+          el('button', { type: 'button', class: 'btn', text: 'Read the email', onclick: function () { dlg.close(); openDraft(i.draft.id); } }),
+          el('button', { type: 'button', class: 'btn primary', text: 'Done', onclick: function () { dlg.close(); } }))));
+    }
+    if (!dlg.open) dlg.showModal();
+  }
+
+  // A day: what went out or is planned, and a form to plan one more.
+  function openDay(day, preset) {
+    var d = cache.emails, dlg = $('plan-dlg');
+    var items = day ? calItems(d, day, day) : [];
+    var p = Object.assign({ day: day }, preset || {});
+    dlg.replaceChildren(el('div', { class: 'modal' },
+      el('header', {}, el('b', { text: preset && preset.title ? 'Pick a date: ' + preset.title : longDate(day) }), closeBtn(dlg)),
+      el('div', { class: 'pbody' },
+        items.length ? el('div', { class: 'agenda' }, items.map(function (i) { return itemRow(i, function () { openItem(i); }); })) : null,
+        items.length ? el('h3', { text: 'Plan another email this day' }) : null,
+        planForm(d, p, dlg))));
+    if (!dlg.open) dlg.showModal();
+  }
+
+  function calendarSection(d) {
+    var zone = zoneOf(d), today = nowLocal(zone).slice(0, 10);
+    var month = CAL.month || today.slice(0, 7);
+    var first = month + '-01', after = addMonths(first, 1);
+    var start = addDays(first, -((dayOf(first).getUTCDay() + 6) % 7));
+    var end = addDays(after, (7 - (dayOf(after).getUTCDay() + 6) % 7) % 7 - 1);
+    var items = calItems(d, start, end), byDay = {};
+    items.forEach(function (i) { (byDay[i.day] = byDay[i.day] || []).push(i); });
+    var shift = function (n) { CAL.month = addMonths(first, n).slice(0, 7); render(); };
+
+    var dragged = null;
+    var cells = [];
+    for (var day = start; day <= end; day = addDays(day, 1)) {
+      (function (day) {
+        var mine = byDay[day] || [];
+        var cell = el('div', { class: 'cday' + (day.slice(0, 7) !== month ? ' out' : '') + (day === today ? ' today' : '') + (day < today ? ' past' : ''), role: 'gridcell',
+          'aria-label': longDate(day) + (mine.length ? ', ' + plural(mine.length, 'email', 'emails') : ''),
+          onclick: function (e) { if (e.target === cell || e.target.classList.contains('dnum')) openDay(day); } },
+          el('button', { type: 'button', class: 'dnum', text: String(+day.slice(8)), 'aria-label': 'Plan an email on ' + longDate(day), onclick: function () { openDay(day); } }),
+          mine.map(function (i) {
+            // A plan can be dragged to another day; a repeating one moves all its dates by as much.
+            var chip = el('button', { type: 'button', class: 'chip k-' + i.kind, draggable: i.plan ? 'true' : null,
+              title: CAL_KIND[i.kind][0] + ': ' + i.title + (i.list ? ', to ' + i.list : '') + (i.plan ? '. Drag to move it.' : ''),
+              onclick: function (e) { e.stopPropagation(); openItem(i); } },
+              el('span', { class: 'ct', text: timeText(i.time) }), el('span', { class: 'cn', text: i.title }));
+            if (i.plan) chip.addEventListener('dragstart', function (e) { dragged = i; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', i.title); });
+            return chip;
+          }));
+        cell.addEventListener('dragover', function (e) { if (dragged) { e.preventDefault(); cell.classList.add('drop'); } });
+        cell.addEventListener('dragleave', function () { cell.classList.remove('drop'); });
+        cell.addEventListener('drop', function (e) {
+          e.preventDefault();
+          cell.classList.remove('drop');
+          var i = dragged; dragged = null;
+          if (!i || i.day === day) return;
+          var moved = addDays(i.plan.day, daysBetween(i.day, day));
+          savePlan({ id: i.plan.id, day: moved }, note, null);
+        });
+        cells.push(cell);
+      })(day);
+    }
+    var note = el('span', { class: 'sub small', role: 'status' });
+
+    var head = el('div', { class: 'calhead' },
+      el('button', { type: 'button', class: 'btn', 'aria-label': 'Previous month', text: '‹', onclick: function () { shift(-1); } }),
+      el('h3', { text: monthName(month, true) }),
+      el('button', { type: 'button', class: 'btn', 'aria-label': 'Next month', text: '›', onclick: function () { shift(1); } }),
+      el('button', { type: 'button', class: 'btn', text: 'Today', disabled: month === today.slice(0, 7), onclick: function () { CAL.month = null; render(); } }),
+      el('button', { type: 'button', class: 'btn primary', text: 'Plan an email', onclick: function () { openDay(addDays(today, 1)); } }),
+      note,
+      el('span', { class: 'calkey' }, ['sent', 'scheduled', 'planned'].map(function (k) {
+        return el('span', {}, el('i', { class: 'chip k-' + k }), document.createTextNode(CAL_KIND[k][0]));
+      })));
+    var grid = el('div', { class: 'cal', role: 'grid', 'aria-label': monthName(month, true) },
+      WEEKDAYS.map(function (w) { return el('div', { class: 'wd', role: 'columnheader', text: w }); }), cells);
+
+    // Coming up: the next things on the calendar, whatever month is shown.
+    var soon = calItems(d, today, addDays(today, 120)).filter(function (i) { return i.kind === 'scheduled' || i.kind === 'planned'; }).slice(0, 8);
+    // Newsletters with nothing on the calendar yet.
+    var dated = {};
+    (d.plans || []).forEach(function (p) { if (p.draftId) dated[p.draftId] = true; });
+    (d.drafts || []).forEach(function (x) { ((x.loops || {}).sends || []).forEach(function (s) { if (s.status !== 'sent' && new Date(s.at) > new Date()) dated[x.id] = true; }); });
+    var undated = (d.drafts || []).filter(function (x) { return emailKind(x) === 'newsletter' && !dated[x.id]; });
+
+    // Workflow emails, for the record: how many each has sent so far.
+    var flowsSent = ((d.loops || {}).workflows || []).filter(function (w) { return w.status === 'Sending'; }).map(function (w) {
+      var n = 0, walk = function (steps) { steps.forEach(function (s) { if (s.kind === 'email' && s.numbers) n += s.numbers.sends; if (s.paths) s.paths.forEach(function (p) { walk(p.steps); }); }); };
+      walk(w.steps || []);
+      return w.name + ' (' + plural(n, 'email', 'emails') + ' sent)';
+    });
+
+    return [
+      el('div', { class: 'sec' }, el('h2', { text: 'Email calendar' }),
+        el('p', { class: 'sub', text: 'Pick a day to plan an email, or drag a planned one to move it. Write and confirm newsletters in the board below.' }),
+        d.plans === null ? el('div', { class: 'note' }, el('p', { text: 'The plans could not be loaded. Try Refresh.' })) : null,
+        head, grid),
+      el('div', { class: 'duo' },
+        el('div', { class: 'sec' }, el('h2', { text: 'Coming up' }),
+          soon.length ? el('div', { class: 'agenda' }, soon.map(function (i) { return itemRow(i, function () { openItem(i); }); }))
+            : el('p', { class: 'sub', text: 'Nothing scheduled or planned yet.' })),
+        el('div', { class: 'sec' }, el('h2', { text: 'Newsletters without a date' }),
+          undated.length ? el('div', { class: 'agenda' }, undated.map(function (x) {
+            return el('div', { class: 'arow' },
+              el('span', { class: 'at' }, el('b', { text: x.name }), el('span', { class: 'sub', text: x.when })),
+              el('button', { type: 'button', class: 'btn', text: 'Pick a date', onclick: function () {
+                openDay(guessDay(x.when, today), { draftId: x.id, title: x.name, list: firstSentence(x.who), repeat: guessRepeat(x.when), time: guessTime(x.when) });
+              } }));
+          })) : el('p', { class: 'sub', text: 'Every newsletter has a date.' }))),
+      el('p', { class: 'sub small', text: 'Times are in ' + zoneName(zone) + '. Sent and Scheduled are the Loops campaigns Claude recorded on each email (Loops’ API doesn’t list campaigns). ' +
+        'Workflow emails aren’t on the calendar: each goes out by itself, a set time after someone reserves or joins the beta' + (flowsSent.length ? '. So far: ' + flowsSent.join(', ') : '') + '.' })
+    ];
   }
 
   // Every workflow as Loops has it now: each step in order, each email with
@@ -2075,6 +2710,14 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (host && redraw && host.clientWidth !== lastW) { lastW = host.clientWidth; redraw(); }
   });
   window.addEventListener('hashchange', function () { go(location.hash.slice(1), true); });
+  // A link from the Overview to the Emails tab scrolls to that board once it is drawn.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-emails-view]');
+    if (!a) return;
+    var id = a.getAttribute('data-emails-view') === 'newsletters' ? 'newsletters' : 'workflows', tries = 0;
+    var jump = function () { var t = $(id); if (t) t.scrollIntoView({ block: 'start' }); else if (tries++ < 40) setTimeout(jump, 150); };
+    setTimeout(jump, 50);
+  });
   $('mail').addEventListener('click', function (e) { if (e.target === $('mail')) $('mail').close(); });
   $('lock-form').addEventListener('submit', function (e) {
     e.preventDefault();
