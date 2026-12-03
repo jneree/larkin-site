@@ -1,4 +1,40 @@
-/* Website analytics: PostHog, cookieless, loaded by every page.
+/* Loaded by every page: the invite code a friend arrives with, then
+   website analytics. */
+
+/* Invite two friends. Someone who reserved shares getlarkin.com/?ref=<code>.
+   A friend who opens it keeps the code for 30 days in this browser, and each
+   Reserve link carries it to Stripe after the page's own tag, as
+   client_reference_id "general_r_<code>". The tag is added when the link is
+   pressed, so the scripts that set the page's tag on load are left alone.
+   The code names the friend who invited, never the visitor. */
+(function () {
+  var code = null;
+  try {
+    var given = new URLSearchParams(location.search).get('ref');
+    if (given && /^[A-Za-z0-9]{8}$/.test(given)) {
+      code = given;
+      localStorage.setItem('larkin-ref', JSON.stringify({ c: given, t: Date.now() }));
+    } else {
+      var kept = JSON.parse(localStorage.getItem('larkin-ref') || 'null');
+      if (kept && /^[A-Za-z0-9]{8}$/.test(kept.c) && Date.now() - kept.t < 30 * 864e5) code = kept.c;
+    }
+  } catch (e) { /* storage refused: the code still counts on this page */ }
+  if (!code) return;
+  function tag(event) {
+    var link = event.target && event.target.closest && event.target.closest('a[data-reserve]');
+    if (!link || link.hostname !== 'buy.stripe.com') return;
+    var checkout = new URL(link.href);
+    var own = checkout.searchParams.get('client_reference_id') || 'general';
+    if (/_r_[A-Za-z0-9]{8}$/.test(own)) return;
+    checkout.searchParams.set('client_reference_id', own + '_r_' + code);
+    link.href = checkout.href;
+  }
+  ['pointerdown', 'touchstart', 'mousedown', 'keydown', 'click', 'auxclick', 'contextmenu'].forEach(function (name) {
+    document.addEventListener(name, tag, true);
+  });
+})();
+
+/* Website analytics: PostHog, cookieless.
    Counts visitors, pages and referrers without setting cookies or storing
    an analytics identifier in the browser. Unique visitors
    rely on "Cookieless server hash mode" being on in the PostHog project

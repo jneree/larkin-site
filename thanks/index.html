@@ -83,6 +83,67 @@
     .ty-beta { grid-template-columns: 1.3fr 1fr; }
   }
 
+  /* Two things to do now, side by side: invite two friends (light card,
+     two faces, the colour on the page) and the app beta (dark card, the
+     watch playing the app's own animation). */
+  .ty-do { margin-top: clamp(48px, 7vw, 88px); }
+  .ty-do__title { text-align: center; font-size: clamp(1.5rem, 2.8vw, 2.25rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+  .ty-do__grid { display: grid; gap: 16px; margin-top: clamp(24px, 3vw, 36px); }
+  @media (min-width: 900px) { .ty-do__grid { grid-template-columns: 1fr 1fr; gap: 20px; } }
+
+  .ty-card { display: grid; grid-template-rows: auto 1fr; overflow: hidden; border-radius: var(--r-xl); background: var(--card); }
+  .ty-card--dark { background: var(--feature); color: #fff; }
+  .ty-card__art { position: relative; display: flex; align-items: center; justify-content: center; height: clamp(250px, 27vw, 350px); }
+  .ty-card__copy { display: grid; gap: 14px; align-content: start; justify-items: start; padding: 0 clamp(24px, 3.2vw, 44px) clamp(28px, 3.2vw, 44px); }
+  .ty-card__copy .eyebrow { color: var(--ink-2); }
+  .ty-card--dark .eyebrow { color: var(--lime); }
+  .ty-card__title { font-size: clamp(1.75rem, 2.9vw, 2.625rem); font-weight: 700; line-height: 1.03; letter-spacing: -0.022em; text-wrap: balance; }
+  .ty-card__text { max-width: 40ch; color: var(--ink-2); font-size: 1.0625rem; }
+  .ty-card--dark .ty-card__text, .ty-card--dark .ty-card__note { color: var(--on-feature-2); }
+  .ty-card__note { color: var(--ink-2); font-size: 0.875rem; }
+  .ty-card .btn { margin-top: 4px; }
+  .ty-card .watch { --ww: clamp(124px, 13.5vw, 176px); order: 0; margin: 0; filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.55)); }
+
+  /* The two friends: two faces on coloured discs, soft colour behind. */
+  .ty-card--invite .ty-card__art {
+    background:
+      radial-gradient(42% 60% at 30% 46%, rgba(0, 166, 216, 0.26), transparent 70%),
+      radial-gradient(42% 60% at 70% 56%, rgba(255, 138, 76, 0.30), transparent 70%);
+  }
+  .duo { position: relative; display: flex; align-items: center; }
+  .face { position: relative; width: clamp(118px, 13vw, 168px); aspect-ratio: 1; }
+  .face::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--c); translate: var(--dx) 9px; }
+  .face img { position: relative; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 5px solid #fff; box-shadow: 0 18px 30px -18px rgba(21, 21, 21, 0.45); }
+  .face--a { --c: #00A6D8; --dx: -10px; z-index: 1; }
+  .face--b { --c: #FF8A4C; --dx: 10px; margin-left: clamp(-34px, -2.4vw, -22px); margin-top: 34px; }
+  .chip { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 17px; font-size: 0.875rem; font-weight: 700; white-space: nowrap; box-shadow: 0 12px 22px -12px rgba(21, 21, 21, 0.5); }
+  .chip svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .chip--off { top: -8px; right: -34px; background: var(--lime); color: var(--on-lime); rotate: 5deg; }
+  .chip--group { bottom: -18px; left: -40px; background: var(--ink); color: #fff; rotate: -4deg; }
+
+  .perks { display: grid; gap: 10px; }
+  .perks li { display: flex; align-items: flex-start; gap: 12px; max-width: 42ch; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.38; }
+  .perks b { color: var(--ink); font-weight: 700; }
+  .perks i { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; margin-top: -2px; border-radius: 10px; background: #fff; color: var(--c); }
+  .perks svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+  .invite { display: flex; align-items: center; gap: 6px; width: 100%; max-width: 420px; height: 56px; margin-top: 6px; padding: 0 6px 0 20px; border-radius: 28px; background: #fff; }
+  .invite[hidden] { display: none; }
+  .invite span { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font-size: 1rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  .invite button { height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--ink); color: #fff; font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
+  .invite button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .duo .face, .duo .chip { opacity: 0; scale: 0.5; transition: opacity 0.35s ease, scale 0.7s linear(0, 0.36 9%, 0.83 20%, 1.06 30%, 1.09 37%, 1.03 52%, 0.995 67%, 1); }
+    .duo.is-in .face, .duo.is-in .chip { opacity: 1; scale: 1; }
+    .duo.is-in .face--b { transition-delay: 0.12s; }
+    .duo.is-in .chip--off { transition-delay: 0.38s; }
+    .duo.is-in .chip--group { transition-delay: 0.5s; }
+    .duo.is-in .face--a { animation: ty-float 6s ease-in-out 1.2s infinite; }
+    .duo.is-in .face--b { animation: ty-float 6s ease-in-out 2.1s infinite reverse; }
+  }
+  @keyframes ty-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+
   /* What happens next: three rows, hairline above each. */
   .ty-next { display: grid; gap: 28px; margin-top: clamp(56px, 8vw, 104px); }
   .ty-next li { display: grid; justify-items: center; gap: 8px; padding-top: 20px; border-top: 1px solid var(--hair); text-align: center; }
@@ -157,22 +218,50 @@
       <p class="ty__lead">A receipt is on its way to your inbox. Your Larkin is held in the founder batch, numbered in the order you reserved. Your transcription is free for life, up to 120 hours of conversation a month.</p>
     </div>
 
-    <section class="ty-beta" aria-labelledby="ty-beta">
-      <div class="ty-beta__copy">
-        <p class="eyebrow">Start today</p>
-        <h2 class="ty-beta__title" id="ty-beta">Try Larkin now on your Apple Watch.</h2>
-        <p class="ty-beta__text">The Larkin app is in beta on Apple Watch and iPhone. As a founder, it stays free for you, for life.</p>
-        <a class="btn btn--lime" href="https://testflight.apple.com/join/z2xAFY9x" rel="noopener" data-testflight><span>Join the beta on TestFlight</span></a>
-        <p class="ty-beta__note">Open this on your iPhone. Needs an Apple Watch.</p>
-      </div>
-      <div class="ty-beta__watch" aria-hidden="true">
-        <div class="watch" data-watch>
-          <div class="watch__screen">
-            <img class="watch__still" src="/media/watch-record-still-520.webp" alt="" width="520" height="620" decoding="async">
-            <video class="watch__video" data-src="/media/watch-record-520.mp4" muted loop playsinline preload="none" tabindex="-1"></video>
+    <section class="ty-do" aria-labelledby="ty-do">
+      <h2 class="ty-do__title" id="ty-do">Two things you can do now.</h2>
+      <div class="ty-do__grid">
+
+        <article class="ty-card ty-card--invite">
+          <div class="ty-card__art" aria-hidden="true">
+            <div class="duo" data-duo>
+              <div class="face face--a"><img src="/media/thanks-friend-1.webp" alt="" width="360" height="360" decoding="async"></div>
+              <div class="face face--b"><img src="/media/thanks-friend-2.webp" alt="" width="360" height="360" decoding="async"></div>
+              <span class="chip chip--off">$20 off</span>
+              <span class="chip chip--group"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>Founder group</span>
+            </div>
           </div>
-          <img class="watch__bezel" src="/media/watch-bezel-560.webp" alt="" width="560" height="880" decoding="async">
-        </div>
+          <div class="ty-card__copy">
+            <p class="eyebrow">Bring two friends</p>
+            <h3 class="ty-card__title">Invite two friends. Get $20 off your Larkin.</h3>
+            <ul class="perks">
+              <li><i style="--c:#00A6D8"><svg viewBox="0 0 24 24"><path d="M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8z"/><circle cx="8.500" cy="8.500" r="1.200"/></svg></i><span><b>$20 off your bracelet</b> when two friends reserve with your link.</span></li>
+              <li><i style="--c:#FF8A4C"><svg viewBox="0 0 24 24"><path d="M5 6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-5l-4 4v-4H7a2 2 0 0 1-2-2z"/></svg></i><span><b>A place in the founder group.</b> A private list where you follow the build from the inside and tell the team what you think.</span></li>
+            </ul>
+            <div class="invite" data-invite hidden><span data-invite-link></span><button type="button" data-copy>Copy link</button></div>
+            <p class="ty-card__note" data-invite-later>Your personal link is in the email we just sent you.</p>
+          </div>
+        </article>
+
+        <article class="ty-card ty-card--dark">
+          <div class="ty-card__art" aria-hidden="true">
+            <div class="watch" data-watch>
+              <div class="watch__screen">
+                <img class="watch__still" src="/media/watch-record-still-520.webp" alt="" width="520" height="620" decoding="async">
+                <video class="watch__video" data-src="/media/watch-record-520.mp4" muted loop playsinline preload="none" tabindex="-1"></video>
+              </div>
+              <img class="watch__bezel" src="/media/watch-bezel-560.webp" alt="" width="560" height="880" decoding="async">
+            </div>
+          </div>
+          <div class="ty-card__copy">
+            <p class="eyebrow">Start today</p>
+            <h3 class="ty-card__title">Try Larkin now on your Apple Watch.</h3>
+            <p class="ty-card__text">The Larkin app is in beta on Apple Watch and iPhone. As a founder, it stays free for you, for life.</p>
+            <a class="btn btn--lime" href="https://testflight.apple.com/join/z2xAFY9x" rel="noopener" data-testflight><span>Join the beta on TestFlight</span></a>
+            <p class="ty-card__note">Open this on your iPhone. Needs an Apple Watch.</p>
+          </div>
+        </article>
+
       </div>
     </section>
 
@@ -233,6 +322,52 @@
         video.pause();
       }
     }, { threshold: 0.4 }).observe(watch);
+  })();
+
+  /* The two faces pop in when their card comes on screen. */
+  (function () {
+    var duo = document.querySelector('[data-duo]');
+    if (!duo) return;
+    if (!('IntersectionObserver' in window)) duo.classList.add('is-in');
+    else new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { duo.classList.add('is-in'); o.disconnect(); } }, { threshold: 0.5 }).observe(duo);
+  })();
+
+  /* The invite link. Its code is the last eight characters of the Stripe
+     Checkout Session id this page was opened with, the same code the server
+     gives this reservation. Opened without one, the page points to the
+     email instead. A local preview shows a sample link. */
+  (function () {
+    var box = document.querySelector('[data-invite]');
+    if (!box) return;
+    var id = new URLSearchParams(window.location.search).get('session_id') || '';
+    var code = /^cs_[A-Za-z0-9_]+$/.test(id) && /^[A-Za-z0-9]{8}$/.test(id.slice(-8)) ? id.slice(-8) : null;
+    if (!code && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) code = 'Ab12Cd34';
+    if (!code) return;
+    var link = 'https://www.getlarkin.com/?ref=' + code;
+    box.querySelector('[data-invite-link]').textContent = 'getlarkin.com/?ref=' + code;
+    box.hidden = false;
+    var later = document.querySelector('[data-invite-later]');
+    if (later) later.textContent = 'It is also in the email we just sent you.';
+    var button = box.querySelector('[data-copy]');
+    button.addEventListener('click', function () {
+      var done = function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = 'Copy link'; }, 1600);
+        if (window.posthog && window.posthog.capture) window.posthog.capture('invite_link_copied', { page: 'thanks' });
+      };
+      var old = function () {
+        var field = document.createElement('textarea');
+        field.value = link;
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(field);
+        field.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        field.remove();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, old);
+      else old();
+    });
   })();
 </script>
 </body>
