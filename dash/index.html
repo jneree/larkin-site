@@ -1029,7 +1029,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   if (!ADS_RANGES.some(function (r) { return r[0] === ADS.range; })) ADS.range = '7d';
   function roasText(v) { return v == null ? '–' : (Math.round(v * 100) / 100).toFixed(2); }
   function addUp(rows) {
-    var t = { spend: 0, impressions: 0, linkClicks: 0, landingViews: 0, checkouts: 0, purchases: 0, reservations: 0, revenue: 0 };
+    var t = { spend: 0, impressions: 0, linkClicks: 0, landingViews: 0, checkouts: 0, purchases: 0, reservations: 0, revenue: 0, refunds: 0, refunded: 0 };
     rows.forEach(function (r) { for (var k in t) t[k] += r[k] || 0; });
     t.spend = Math.round(t.spend * 100) / 100;
     t.revenue = Math.round(t.revenue * 100) / 100;
@@ -1178,9 +1178,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var profit = Math.round((t.revenue - t.spend) * 100) / 100;
     var kpis = '<div class="cards kpis">' +
       big('Total spend', money(t.spend), p && change(t.spend, p.spend, false, null), range === 'today' && d.budget ? 'of ' + money(d.budget) + ' daily budget' : (t.reservations ? money(t.spend / t.reservations) + ' per reservation' : 'No reservations yet')) +
-      big('Revenue', money(t.revenue), p && change(t.revenue, p.revenue, false, 'up'), (profit < 0 ? money(-profit) + ' loss' : money(profit) + ' profit') + ' after ad spend') +
+      big('Revenue', money(t.revenue), p && change(t.revenue, p.revenue, false, 'up'), t.refunded ? money(t.revenue + t.refunded) + ' paid − ' + money(t.refunded) + ' refunded' : (profit < 0 ? money(-profit) + ' loss' : money(profit) + ' profit') + ' after ad spend') +
       big('ROAS', roasText(t.roas), roasDelta(), t.roas == null ? 'No ad spend' : money(t.roas) + ' back for each $1 spent', t.roas == null ? null : t.roas >= 1 ? 'up' : 'down') +
-      big('Reservations', num(t.reservations), p && (p.reservations ? change(t.reservations, p.reservations, false, 'up') : t.reservations ? { text: '+' + num(t.reservations), tone: 'up' } : null), num(t.purchases) + ' counted by Meta from the ads') +
+      big('Reservations', num(t.reservations), p && (p.reservations ? change(t.reservations, p.reservations, false, 'up') : t.reservations ? { text: '+' + num(t.reservations), tone: 'up' } : null), (t.refunds ? plural(t.refunds, 'refund', 'refunds') + ' · ' : '') + num(t.purchases) + ' counted by Meta from the ads') +
       '</div>' + (compare ? '<p class="sub small">' + (p ? 'Changes compare with ' : 'No changes shown: compared with ') + esc(compare) + '.</p>' : '');
 
     // 3. From ad to reservation, Meta's own counts.
