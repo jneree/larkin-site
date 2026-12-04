@@ -1256,6 +1256,22 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       legend([{ label: 'Ad spend', color: ALT }, { label: 'Revenue', color: MAIN }]) + '<div class="chart" id="mchart"></div>' + table +
       '<p class="sub small">Revenue counts every reservation in Stripe, including people who came without an ad; Meta’s own count is in the funnel. Profit here is revenue minus ad spend only; the Costs tab has every other cost.</p></div>';
 
+    // 5b. Invite two friends: reservations that came through a friend's link.
+    var ref = d.referrals, refHtml = '';
+    if (ref) {
+      var inRange = 0, lo = mine[0].date, hi = mine[mine.length - 1].date;
+      (ref.days || []).forEach(function (x) { if (x.date >= lo && x.date <= hi) inRange += x.sales; });
+      refHtml = '<div class="sec"><div><h2>Referrals</h2><p class="sub">Invite two friends: reservations that came through someone’s personal link, and how close inviters are to their $20 off.</p></div>' +
+        '<div class="cards">' +
+        card('Referral sales', num(inRange), t.reservations ? pct(inRange, t.reservations) + ' of ' + plural(t.reservations, 'reservation', 'reservations') + ' (' + label + ')' : label) +
+        card('All time', num(ref.sales), ref.refunded ? num(ref.refunded) + ' refunded since' : 'Since the links went out') +
+        card('One friend in', num(ref.inviters.one), 'One more and they get $20 off') +
+        card('Two friends in', num(ref.inviters.two), '$20 off and the founder group') +
+        '</div>' +
+        (ref.sales ? '' : '<p class="sub small">No reservation has come through a friend’s link yet. Each person gets their link by email a day after reserving.</p>') +
+        '<p class="sub small">A friend counts once and only from the browser where they opened the link; nobody counts as their own friend. Refunded friends still count until launch, when the $20 is checked.</p></div>';
+    }
+
     // 6. The ads running now, for the range (All time shows the last 30 days).
     var key = range === 'all' ? '30d' : range;
     var win = (d.periods || []).filter(function (x) { return x.key === key; })[0] || { ads: [] };
@@ -1284,7 +1300,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
           }).join('') + '</div></article>';
       }).join('') : '<p class="sub">No ads are live right now.</p>') + '</div></div>';
 
-    view.innerHTML = bar + '<div class="sec">' + kpis + '</div>' + funnel + perf + monthly + adsHtml;
+    view.innerHTML = bar + '<div class="sec">' + kpis + '</div>' + funnel + perf + monthly + refHtml + adsHtml;
     Array.prototype.forEach.call(view.querySelectorAll('[data-range]'), function (b) {
       b.onclick = function () { ADS.range = b.getAttribute('data-range'); write('larkin-dash-ads-range', ADS.range); render(); };
     });
