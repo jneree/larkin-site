@@ -304,6 +304,15 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .todo-item:hover { border-color: var(--ctl-hover); box-shadow: var(--shadow-btn); }
 .todo-item b { color: var(--title); font-weight: 600; }
 .todo-item span { color: var(--sub); }
+.todo-item.urgent { border-color: var(--down); }
+.todo-item.urgent b { color: var(--down); }
+/* Credits */
+.cards.credits3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cform { display: grid; gap: 6px; max-width: 520px; }
+.cform label { font-weight: 500; color: var(--title); }
+.crow { display: flex; gap: 8px; }
+.crow input { max-width: 200px; }
+@media (max-width: 760px) { .cards.credits3 { grid-template-columns: minmax(0, 1fr); } }
 .mpair { display: flex; flex-direction: column; gap: 4px; }
 .mpair .mbar { height: 12px; }
 .mtotal .neg { color: var(--down); }
@@ -668,6 +677,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     { id: 'app', name: 'App', part: 'site', periods: true, icon: '<path ' + F + ' fill-rule="evenodd" d="M5.600 1A1.600 1.600 0 0 0 4 2.600v10.800A1.600 1.600 0 0 0 5.600 15h4.800a1.600 1.600 0 0 0 1.600-1.600V2.600A1.600 1.600 0 0 0 10.400 1H5.600zM7 11.900a.65.65 0 1 0 0 1.300h2a.65.65 0 1 0 0-1.300H7z"/>' },
     { id: 'emails', name: 'Emails', part: 'emails', icon: '<path ' + F + ' d="M3.600 2.500A1.600 1.600 0 0 0 2 4.100v.4l6 3.700 6-3.700v-.4a1.600 1.600 0 0 0-1.600-1.600H3.600z"/><path ' + F + ' d="M14 6 8.400 9.500a.75.75 0 0 1-.8 0L2 6v5.900a1.600 1.600 0 0 0 1.600 1.600h8.800a1.600 1.600 0 0 0 1.600-1.600V6z"/>' },
     { id: 'costs', name: 'Costs', part: 'costs', icon: '<path ' + F + ' fill-rule="evenodd" d="M3.600 1.500A1.600 1.600 0 0 0 2 3.100v10.600a.8.8 0 0 0 1.200.7l1.300-.8 1.300.8a.8.8 0 0 0 .8 0L8 13.600l1.400.8a.8.8 0 0 0 .8 0l1.300-.8 1.300.8a.8.8 0 0 0 1.200-.7V3.100a1.600 1.600 0 0 0-1.600-1.600H3.600zM5 5.100a.65.65 0 0 0 0 1.300h6a.65.65 0 1 0 0-1.300H5zm0 2.800a.65.65 0 0 0 0 1.300h6a.65.65 0 1 0 0-1.300H5z"/>' }
+    ,{ id: 'credits', name: 'Credits', part: 'credits', icon: '<path ' + F + ' fill-rule="evenodd" d="M3 2.500A1.500 1.500 0 0 0 1.500 4v8A1.500 1.500 0 0 0 3 13.500h9.500A1.500 1.500 0 0 0 14 12v-1.300h-3a2.700 2.700 0 0 1 0-5.400h3V4a1.500 1.500 0 0 0-1.500-1.500H3zm8 4.100a1.400 1.400 0 0 0 0 2.800h3.500V6.600H11zm.2 2.050a.65.65 0 1 0 0-1.300.65.65 0 0 0 0 1.300z"/>' }
   ];
   var PERIODS = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days'], ['14d', 'Last 14 days'], ['30d', 'Last 30 days']];
   var MAIN = 'var(--c-main)', ALT = 'var(--c-alt)', UP = 'var(--up)', DOWN = 'var(--down)';
@@ -811,6 +821,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     else if (page === 'app') renderSite(d, view, true, animate);
     else if (page === 'posts') renderPosts(d, view);
     else if (page === 'costs') renderCosts(d, view);
+    else if (page === 'credits') renderCredits(d, view, animate);
     else renderEmails(d, view);
     if (animate) {
       view.classList.remove('enter');
@@ -882,7 +893,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   /* ---------- Overview ---------- */
 
   // Parts the Overview reads besides its own, for what waits on Julien.
-  var HOME_ALSO = ['posts', 'emails'];
+  var HOME_ALSO = ['posts', 'emails', 'credits'];
 
   function renderHome(d, view, animate) {
     var src = d.sources || {};
@@ -979,16 +990,27 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       items.push([drafts.filter(function (x) { return x.status === 'review' && emailKind(x) === 'workflow'; }).length, 'workflow email to review', 'workflow emails to review', 'emails', 'workflows']);
       items.push([drafts.filter(function (x) { return x.status === 'review' && emailKind(x) === 'newsletter'; }).length, 'newsletter to review', 'newsletters to review', 'emails', 'newsletters']);
     }
+    // Credits that run out within CREDIT_WARN_DAYS come first.
+    var refills = [], cr = cache.credits;
+    if (cr) {
+      known++;
+      [['Deepgram', cr.deepgram], ['OpenAI', cr.openai]].forEach(function (s) {
+        var c = s[1];
+        if (c && c.daysLeft != null && c.daysLeft <= CREDIT_WARN_DAYS) {
+          refills.push('<a class="todo-item' + (c.daysLeft <= 7 ? ' urgent' : '') + '" href="#credits"><b>Refill ' + esc(s[0]) + '</b> ' + esc(money(c.balance) + ' left, runs out ' + niceDate(c.runsOut)) + '<span aria-hidden="true">→</span></a>');
+        }
+      });
+    }
     var open = items.filter(function (i) { return i[0] > 0; });
     var body;
-    if (open.length) {
-      body = '<div class="todo">' + open.map(function (i) {
+    if (open.length || refills.length) {
+      body = '<div class="todo">' + refills.join('') + open.map(function (i) {
         return '<a class="todo-item" href="#' + i[3] + '"' + (i[4] ? ' data-emails-view="' + i[4] + '"' : '') + '><b>' + num(i[0]) + '</b> ' + esc(i[0] === 1 ? i[1] : i[2]) + '<span aria-hidden="true">→</span></a>';
       }).join('') + '</div>';
     } else if (known === HOME_ALSO.length) {
-      body = '<p class="sub">Nothing waits on you: no posts or emails to review.</p>';
+      body = '<p class="sub">Nothing waits on you: no posts or emails to review, and credits last more than ' + CREDIT_WARN_DAYS + ' days.</p>';
     } else {
-      body = '<p class="sub">Checking posts and emails…</p>';
+      body = '<p class="sub">Checking posts, emails and credits…</p>';
     }
     return '<div class="sec"><h2>Waiting on you</h2>' + body + '</div>';
   }
@@ -1470,6 +1492,189 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var unknown = t.unknown.length ? ' Not counted because the price isn’t known: ' + t.unknown.join(', ') + '.' : '';
     html += '<p class="sub small">Prices come from the receipts in Gmail. Singapore dollars count at US$' + d.rates.SGD + '.' + esc(unknown) + '</p>';
     view.innerHTML = html;
+  }
+
+  /* ---------- Credits: Deepgram and OpenAI, prepaid ---------- */
+
+  // Warn on the Overview when credits last this many days or fewer.
+  var CREDIT_WARN_DAYS = 14;
+  var OPENAI_BILLING = 'https://platform.openai.com/account/billing';
+  var DEEPGRAM_BILLING = 'https://console.deepgram.com/';
+
+  // Bars for each day's cost (left axis), the balance as a line (right axis),
+  // dashed where it's the forecast at the last 7 days' pace.
+  function creditChart(host, rows, animate, color) {
+    color = color || 'var(--k-talk)';
+    if (!host || !rows.length) return;
+    var W = Math.max(280, Math.round(host.clientWidth || 600)), H = W < 500 ? 220 : 260;
+    var hasLine = rows.some(function (r) { return r.balance != null; });
+    var L = 48, R = hasLine ? 52 : 8, T = 10, B = 28, n = rows.length;
+    var top = 0.5, btop = 1;
+    rows.forEach(function (r) { top = Math.max(top, r.cost || 0); if (r.balance != null) btop = Math.max(btop, r.balance); });
+    var step = niceStep(top / 4, false), hi = Math.ceil(top / step) * step;
+    var bstep = niceStep(btop / 4, false), bhi = Math.ceil(btop / bstep) * bstep;
+    var dx = (W - L - R) / n, x = function (i) { return L + dx / 2 + i * dx; };
+    var y = function (v) { return T + (H - T - B) * (hi - v) / hi; };
+    var by = function (v) { return T + (H - T - B) * (bhi - Math.max(0, v)) / bhi; };
+    var axis = function (v) { return v >= 1000 ? '$' + (v / 1000) + 'k' : '$' + (Math.round(v * 100) / 100); };
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cost per day and credits left">';
+    out += '<rect id="chart-band" visibility="hidden" y="' + T + '" width="' + dx.toFixed(1) + '" height="' + (H - T - B) + '" rx="4" style="fill:var(--hover)"/>';
+    for (var v = 0; v <= hi + step / 2; v += step) {
+      var gy = y(v).toFixed(1);
+      out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" style="stroke:var(' + (v ? '--grid' : '--zero') + ')"' + (v ? ' stroke-dasharray="2 3"' : '') + '/>' +
+        '<text x="' + (L - 8) + '" y="' + (+gy + 4) + '" text-anchor="end">' + esc(axis(v)) + '</text>';
+    }
+    if (hasLine) for (var u = 0; u <= bhi + bstep / 2; u += bstep) out += '<text x="' + (W - R + 8) + '" y="' + (by(u) + 4).toFixed(1) + '" text-anchor="start">' + esc(axis(u)) + '</text>';
+    // Where today ends and the forecast starts.
+    var last = -1;
+    rows.forEach(function (r, i) { if (!r.future) last = i; });
+    if (last >= 0 && last < n - 1) {
+      var fx = (x(last) + dx / 2).toFixed(1);
+      out += '<line x1="' + fx + '" x2="' + fx + '" y1="' + T + '" y2="' + (H - B) + '" style="stroke:var(--ctl-hover)" stroke-dasharray="3 3"/>' +
+        '<text x="' + (+fx + 6) + '" y="' + (T + 12) + '" text-anchor="start">Forecast</text>';
+    }
+    var bw = Math.max(2, Math.min(22, dx * 0.7));
+    rows.forEach(function (r, i) {
+      if (!r.cost || r.future) return;
+      var h = Math.max(1.5, y(0) - y(r.cost));
+      out += '<rect' + (animate ? ' class="grow"' : '') + ' x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + (y(0) - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(3, bw / 2).toFixed(1) + '" style="fill:' + color + ';stroke:var(--c-bar-edge)"/>';
+    });
+    if (hasLine) {
+      var path = function (from, to) {
+        var d = '', pen = false;
+        for (var i = from; i <= to; i++) {
+          var b = rows[i] && rows[i].balance;
+          if (b == null) { pen = false; continue; }
+          d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + by(b).toFixed(1) + ' ';
+          pen = true;
+        }
+        return d;
+      };
+      out += '<path' + (animate ? ' class="draw" pathLength="1"' : '') + ' d="' + path(0, last) + '" fill="none" style="stroke:var(--title)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+      if (last < n - 1) out += '<path d="' + path(last, n - 1) + '" fill="none" style="stroke:var(--down)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>';
+    }
+    var every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((W - L - R) / 64))));
+    rows.forEach(function (r, i) { if (!(i % every)) out += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(niceDate(r.date)) + '</text>'; });
+    host.innerHTML = out + '</svg><div class="tip" id="chart-tip"></div>';
+    var svg = host.querySelector('svg'), band = host.querySelector('#chart-band'), tip = host.querySelector('#chart-tip');
+    var show = function (e) {
+      var box = svg.getBoundingClientRect(), scale = W / box.width;
+      var i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - box.left) * scale - L) / dx)));
+      var r = rows[i];
+      band.setAttribute('visibility', 'visible');
+      band.setAttribute('x', (x(i) - dx / 2).toFixed(1));
+      var items = [];
+      if (!r.future) items.push(['Cost', color, money(r.cost || 0)]);
+      if (r.hours != null && !r.future) items.push(['Audio transcribed', '', num(r.hours) + ' h']);
+      if (r.balance != null) items.push([r.future ? 'Left (forecast)' : 'Left at day’s end', r.future ? 'var(--down)' : 'var(--title)', money(r.balance)]);
+      tip.innerHTML = '<b>' + esc(longDate(r.date)) + '</b>' + items.map(function (t) {
+        return '<div><span>' + (t[1] ? '<i class="dot" style="background:' + t[1] + '"></i>' : '') + esc(t[0]) + '</span><span>' + esc(t[2]) + '</span></div>';
+      }).join('');
+      var px = x(i) / scale, tw = tip.offsetWidth, half = dx / scale / 2;
+      var left = px + half + 8 + tw > box.width ? px - half - 8 - tw : px + half + 8;
+      tip.style.transform = 'translate(' + Math.max(0, left).toFixed(0) + 'px, 8px)';
+      tip.classList.add('on');
+    };
+    host.onpointermove = show;
+    host.onpointerdown = show;
+    host.onpointerleave = function () { band.setAttribute('visibility', 'hidden'); tip.classList.remove('on'); };
+  }
+
+  // The last 30 days, then the forecast until the balance reaches zero (at most 30 days on).
+  function creditRows(c) {
+    var rows = (c.days || []).slice(-30).map(function (r) { return Object.assign({}, r); });
+    if (!rows.length || c.balance == null || !(c.perDay > 0)) return rows;
+    var b = c.balance, day = rows[rows.length - 1].date;
+    for (var k = 1; k <= 30 && b > 0; k++) {
+      b = Math.max(0, Math.round((b - c.perDay) * 100) / 100);
+      day = addDays(day, 1);
+      rows.push({ date: day, cost: null, balance: b, future: true });
+    }
+    return rows;
+  }
+
+  function daysText(n) { return n == null ? '–' : n < 1 ? 'less than a day' : 'about ' + plural(Math.floor(n), 'day', 'days'); }
+  function runsOutTone(c) { return c.daysLeft == null ? '' : c.daysLeft <= 7 ? 'down' : c.daysLeft <= CREDIT_WARN_DAYS ? '' : 'up'; }
+
+  function creditKpis(c, perDayDetail) {
+    var big = function (lbl, value, detail, tone) {
+      return '<div class="card kpi"><span class="l">' + esc(lbl) + '</span><div class="nrow"><span class="n' + (tone ? ' ' + tone : '') + '">' + esc(value) + '</span></div><span class="sub small">' + esc(detail) + '</span></div>';
+    };
+    return '<div class="cards kpis credits3">' +
+      big('Credits left', money(c.balance), c.balance == null ? 'Type your balance below' : 'Right now') +
+      big('Spent per day', money(c.perDay), perDayDetail) +
+      big('Runs out', c.runsOut ? niceDate(c.runsOut) : '–', c.daysLeft == null ? (c.balance == null ? 'Needs your balance' : 'Nothing spent lately') : 'In ' + daysText(c.daysLeft) + ' at this pace', runsOutTone(c)) +
+      '</div>';
+  }
+
+  function creditNote(name, c, link) {
+    if (c.daysLeft == null) return '';
+    if (c.daysLeft > CREDIT_WARN_DAYS) return '';
+    return '<div class="note"><p><b>Refill ' + esc(name) + ' before ' + esc(niceDate(c.runsOut)) + '.</b> At ' + esc(money(c.perDay)) + ' a day, the ' + esc(money(c.balance)) +
+      ' left lasts ' + esc(daysText(c.daysLeft)) + '. <a href="' + link + '" target="_blank" rel="noopener">Open ' + esc(name) + (name === 'Deepgram' ? ' console' : ' billing') + ' ↗</a></p></div>';
+  }
+
+  function openaiForm(o) {
+    var typed = o.typed;
+    return '<form class="cform" id="openai-form">' +
+      '<label for="openai-balance">OpenAI credit balance</label>' +
+      '<div class="crow"><input type="text" inputmode="decimal" id="openai-balance" placeholder="e.g. 25.00" autocomplete="off"><button class="btn primary" type="submit">Save</button></div>' +
+      '<p class="sub small" id="openai-msg">' + (typed
+        ? 'You typed ' + esc(money(typed.amount)) + ' on ' + esc(longDate(typed.at.slice(0, 10))) + '; the page takes off what OpenAI says was spent since. After each refill, type the new balance here.'
+        : 'OpenAI doesn’t let other apps read your balance, so the page needs it once: open <a href="' + OPENAI_BILLING + '" target="_blank" rel="noopener">OpenAI billing ↗</a>, copy the dollar amount shown as your credit balance, type it here and click Save. Do it again after each refill.') +
+      '</p></form>';
+  }
+
+  function saveOpenaiBalance(value, msg) {
+    var code = read(KEY);
+    msg.textContent = 'Saving…';
+    fetch(API + '?part=credits', { method: 'POST', headers: { 'x-dashboard-key': code, 'Content-Type': 'application/json' }, body: JSON.stringify({ openaiBalance: value }) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status === 400 ? 'bad' : 'status ' + r.status); return r.json(); })
+      .then(function () { load('credits', true); })
+      .catch(function (e) { msg.textContent = e.message === 'bad' ? 'That isn’t a dollar amount. Type a number such as 25 or 25.50.' : 'Couldn’t save. Try again in a moment.'; });
+  }
+
+  function renderCredits(d, view, animate) {
+    var src = d.sources || {}, notes = [];
+    var say = function (name, s, key) {
+      if (s === 'ok') return;
+      notes.push(s === 'not_connected' ? name + ' isn’t connected: the server is missing ' + key + '.' : name + ' didn’t answer (' + s + '). Showing what it said earlier.');
+    };
+    say('Deepgram', src.deepgram, 'DEEPGRAM_ADMIN_KEY');
+    say('OpenAI', src.openai, 'OPENAI_ADMIN_KEY');
+    alerts(notes);
+    var readAt = function (iso) { return iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''; };
+    var html = '', draws = [];
+    var dg = d.deepgram, ai = d.openai;
+    if (dg) {
+      html += '<div class="sec"><div class="sechead"><div><h2>Deepgram · transcription</h2><p class="sub">Read from Deepgram at ' + esc(readAt(d.readAt && d.readAt.deepgram)) + '. Asked again every 10 minutes.</p></div>' +
+        legend([{ label: 'Cost per day', color: 'var(--k-talk)' }, { label: 'Credits left', color: 'var(--title)' }, { label: 'Forecast', color: 'var(--down)' }]) + '</div>' +
+        creditNote('Deepgram', dg, DEEPGRAM_BILLING) +
+        creditKpis(dg, 'Last 7 days · ' + num(dg.hoursPerDay) + ' hours of audio a day') +
+        '<div class="chart" id="chart-deepgram"></div>' +
+        '<p class="sub small">Deepgram reports hours, not dollars, so each day’s cost is its hours at your average price so far: ' +
+        (dg.perHour == null ? 'not known yet' : esc(money(dg.perHour)) + ' an hour (' + esc(money(dg.bought - dg.balance)) + ' used of ' + esc(money(dg.bought)) + ' in credits)') +
+        '. The forecast assumes the last 7 days’ pace.</p></div>';
+      draws.push(function (a) { creditChart($('chart-deepgram'), creditRows(dg), a); });
+    }
+    if (ai) {
+      html += '<div class="sec"><div class="sechead"><div><h2>OpenAI</h2><p class="sub">Spend read from OpenAI at ' + esc(readAt(d.readAt && d.readAt.openai)) + '. Asked again every 10 minutes.</p></div>' +
+        legend([{ label: 'Cost per day', color: 'var(--k-ai)' }].concat(ai.balance == null ? [] : [{ label: 'Credits left', color: 'var(--title)' }, { label: 'Forecast', color: 'var(--down)' }])) + '</div>' +
+        creditNote('OpenAI', ai, OPENAI_BILLING) +
+        creditKpis(ai, 'Last 7 days, all projects') +
+        '<div class="chart" id="chart-openai"></div>' + openaiForm(ai) + '</div>';
+      draws.push(function (a) { creditChart($('chart-openai'), creditRows(ai), a, 'var(--k-ai)'); });
+    }
+    if (!dg && !ai) html = '<p class="sub">Nothing to show yet.</p>';
+    view.innerHTML = html;
+    var form = $('openai-form');
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = $('openai-balance').value.trim();
+      if (v) saveOpenaiBalance(v, $('openai-msg'));
+    });
+    redraw = function () { draws.forEach(function (f) { f(false); }); };
+    draws.forEach(function (f) { f(animate); });
   }
 
   /* ---------- Costs month by month ---------- */
@@ -2726,7 +2931,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   paintTheme();
   var lastW = 0;
   window.addEventListener('resize', function () {
-    var host = $('chart');
+    var host = $('chart') || document.querySelector('.chart');
     if (host && redraw && host.clientWidth !== lastW) { lastW = host.clientWidth; redraw(); }
   });
   window.addEventListener('hashchange', function () { go(location.hash.slice(1), true); });
