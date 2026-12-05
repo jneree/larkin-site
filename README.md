@@ -2,15 +2,13 @@
 
 Static landing site for **Larkin**, the AI memory wristband. Served by GitHub Pages from `main` at **https://getlarkin.com**.
 
-## Homepage v13 test
+## The homepage is v13 (5 December 2026)
 
-The homepage assigns each browser with storage available to A (original homepage) or B (the full `/v13/` page), with equal probability. Return visits keep the same assignment. The homepage redirects B with campaign parameters intact, while direct `/v13/` visits stay outside the experiment. `/?homepage_preview=a` and `/?homepage_preview=b` preview either version without adding test data.
+`index.html` is the v13 design (`/v13/v13.css`, `/v13/v13.js`), with the homepage's sharing tags, `Organization` JSON-LD, Meta pixel (`homepage-meta.js` + noscript) and PostHog. Its checkout links carry `client_reference_id=home_v13`; `data-segment="general"`, so beta signups reach Loops as `site-general` and `reserve_clicked` / `InitiateCheckout` carry `general`. The previous homepage (the V5 design below) is in Git history: revert the commit that made this change to bring it back. `/v13/` stays up as before (noindex), so old links keep working.
 
-For each version, divide paid Stripe Checkout Sessions on the bracelet payment link (`client_reference_id=general_v13_v1_a` or `general_v13_v1_b`) by matching `home_v13_v1_exposed` events in PostHog, counted once per enrolled browser with analytics available. Exclude internal QA visits tagged `utm_source=larkin_internal_qa`. Use `home_v13_v1_reserve_clicked` for Reserve clicks. Count sessions only when `payment_status=paid` and review refunds separately.
+The homepage test that led here ran from 2 to 5 December 2026: each browser got A (the V5 homepage) or B (`/v13/`) with equal probability. Paid Stripe sessions by `client_reference_id`: `general_v13_v1_a` 5 of 101 exposed browsers, `general_v13_v1_b` 10 of 117, plus 4 paid with the plain `v13` reference, most likely B visitors whose stored assignment was lost. `homepage-test.js` is no longer loaded by the homepage; its events (`home_v13_v1_exposed`, `home_v13_v1_reserve_clicked`) and references stay reportable for that period. The retired hero test remains reportable under `home_hero_v1_exposed` and `general_hero_v1_a` / `general_hero_v1_b`.
 
-The retired hero test remains reportable under its original `home_hero_v1_exposed` event and `general_hero_v1_a` / `general_hero_v1_b` Stripe references. Keep its results separate from v13.
-
-## The homepage is the V5 design (live since 7 October 2026)
+## The V5 design (the homepage from 7 October to 5 December 2026)
 
 `index.html` now links `v5.css` and `v5.js` at the root; `larkin.css`/`larkin.js` stay for `/how-it-works/` and `/v4/`. The same design is kept at `v5/` (`index.html`, `v5.css`, `v5.js`), sharing the root `/media/` and `/fonts/`. Same copy, headline and brand system as `/`; the finish is turned up: an ink curtain with the wordmark that lifts off the hero film (once per visit), the headline rising line by line, the film shrinking into a card as you scroll, the read-along statement on ink with the key phrase turning lime, a pinned close-up of the module scrubbed by scroll (39 frames cut from the hero film's 4K master into `media/ring/`, landscape plus a portrait crop for phones), hairline section rules with their index, spec numbers that count themselves in, grain on the dark surfaces, and the wordmark as a full-width signature in the footer. `noindex`, disallowed in `robots.txt`; its checkout links carry `client_reference_id=v5`.
 
