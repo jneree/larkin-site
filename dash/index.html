@@ -1371,6 +1371,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       var diff = now - was;
       if (Math.abs(diff) < 0.005) return { text: 'No change', tone: '' };
       var share = was > 0 ? Math.round(100 * Math.abs(diff) / was) : null;
+      if (share === 0) return { text: 'No change', tone: '' };
       var text = (diff > 0 ? '+' : '−') + (share == null || share > 999 ? fmt(Math.abs(diff)) : share + '%');
       return { text: text, tone: good === 'up' ? (diff > 0 ? 'up' : 'down') : '' };
     };
