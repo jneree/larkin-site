@@ -221,6 +221,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 
 .cards { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .cards.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cards.c6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card { border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; background: var(--panel); transition: background-color .2s, border-color .2s; }
 .card .l { font-weight: 600; color: var(--title); }
 .card .n { display: block; font-size: 20px; line-height: 28px; color: var(--title); margin: 8px 0 2px; white-space: nowrap; }
@@ -583,7 +584,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   .btn.icon { width: 32px; }
   .tabs { gap: 20px; margin-left: -16px; margin-right: -16px; padding: 0 16px; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
-  .cards, .cards.c5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cards, .cards.c5, .cards.c6 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ads { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ad:hover { transform: none; box-shadow: none; }
   .post { grid-template-columns: minmax(0, 1fr); }
@@ -1359,6 +1360,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       card('Active app users', num(w.activeUsers), rangeText(w)),
       card('Users transcribing', num(w.transcribers), rangeText(w)),
       card('Hours transcribed', hoursText(w.minutes / 60), num(w.minutes) + ' minutes'),
+      card('Time per user', userTime(w.transcribers ? w.minutes / 60 / w.transcribers : null), 'Average for each user transcribing'),
       card('Transcription cost', money(w.cost), w.minutes ? money(w.cost / (w.minutes / 60)) + ' an hour · estimate' : 'Estimate')
     ] : [
       card('Website visitors', num(w.visitors), rangeText(w)),
@@ -1366,13 +1368,17 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       card('Beta signups', num(w.betaSignups), share(w.betaSignups)),
       card('Reservations paid', num(w.reservationsPaid), share(w.reservationsPaid))
     ];
+    // Per hour PostHog only gives active users; per day also who transcribed.
     var series = app ? [
-      { label: 'Active app users', color: 'var(--lime)', get: function (r) { return r.activeUsers; }, text: num }
-    ] : [
+      { label: 'Active app users', color: 'var(--lime)', get: function (r) { return r.activeUsers; }, text: num, line: true }
+    ].concat(slotWord() === 'day' && (d.daily || []).some(function (r) { return r.transcribers != null; }) ? [
+      { label: 'Users transcribing', color: 'var(--c-alt)', get: function (r) { return r.transcribers || 0; }, text: num, line: true }
+    ] : []) : [
       { label: 'Website visitors', color: 'var(--lime)', get: function (r) { return r.visitors; }, text: num }
     ];
     var html = '<div class="cards c' + tiles.length + '">' + tiles.join('') + '</div>' +
-      '<div class="sec"><div class="sechead"><h3>' + esc(series[0].label) + ' per ' + slotWord() + '</h3><span class="sub small">' + esc(rangeText(w)) + '</span></div><div class="chart" id="chart"></div></div>';
+      '<div class="sec"><div class="sechead"><h3>' + esc(series.length > 1 ? 'App users per ' + slotWord() : series[0].label + ' per ' + slotWord()) + '</h3>' +
+      (series.length > 1 ? legend(series) : '<span class="sub small">' + esc(rangeText(w)) + '</span>') + '</div><div class="chart" id="chart"></div></div>';
     var draws = [function (a) { graph($('chart'), slots(d, w), series, num, true, a); }];
     if (app) html += appHistory(d, w, draws);
     view.innerHTML = html + '<p class="sub small">The same counts as the Morning dashboard in PostHog, on whole days in Singapore time.' +
@@ -1381,13 +1387,16 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     draws.forEach(function (f) { f(animate); });
   }
 
+  // Time per user: minutes under an hour, else hours to one decimal.
+  function userTime(h) { return h == null || isNaN(h) ? '–' : h < 1 ? Math.round(h * 60) + ' min' : num(Math.round(h * 10) / 10) + ' h'; }
   function hoursText(h) { return h == null || isNaN(h) ? '–' : num(Math.round(h * 10) / 10) + ' h'; }
 
   /// The App tab below the main graph: transcription per day, then growth
   /// week by week. Adds a draw function per graph to `draws`.
   function appHistory(d, w, draws) {
-    var HOURS = { label: 'Hours transcribed', color: 'var(--lime)', get: function (r) { return r.hours; }, text: hoursText };
-    var COST = { label: 'Transcription cost', color: 'var(--c-alt)', get: function (r) { return r.cost; }, text: money };
+    var HOURS = { label: 'Hours transcribed', color: 'var(--lime)', get: function (r) { return r.hours; }, text: hoursText, line: true };
+    var COST = { label: 'Transcription cost', color: 'var(--c-alt)', get: function (r) { return r.cost; }, text: money, line: true };
+    var PER_USER = { label: 'Time per user', color: 'var(--lime)', get: function (r) { return r.perUser; }, text: userTime, line: true, area: true };
     var dollars = function (v) { return '$' + v; }, h = function (v) { return v + ' h'; };
     var chartBox = function (id, title, side) {
       return '<div class="sec"><div class="sechead"><h3>' + esc(title) + '</h3>' + (side ? '<span class="sub small">' + esc(side) + '</span>' : '') + '</div><div class="chart" id="' + id + '"></div></div>';
@@ -1400,8 +1409,16 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (daily.length) {
       var span = slotWord() === 'hour' ? { from: daily[Math.max(0, daily.length - 14)].date, to: daily[daily.length - 1].date } : w;
       var days = daily.filter(function (r) { return r.date >= span.from && r.date <= span.to; }).map(function (r) {
-        return { label: niceDate(r.date), tip: longDate(r.date), hours: (r.minutes || 0) / 60, cost: r.cost || 0 };
+        var hrs = (r.minutes || 0) / 60;
+        return { label: niceDate(r.date), tip: longDate(r.date), hours: hrs, cost: r.cost || 0, perUser: r.transcribers ? hrs / r.transcribers : 0 };
       });
+      // Hours per user transcribing: the day's hours over the people who transcribed that day.
+      if (daily.some(function (r) { return r.transcribers != null; })) {
+        out += '<div class="sec"><div class="sechead"><div><h2>Time transcribed per user, per day</h2><p class="sub">Each day’s hours divided by the people who transcribed that day.</p></div>' +
+          '<span class="sub small">' + esc(rangeText(span)) + (w.transcribers ? ' · ' + userTime(w.minutes / 60 / w.transcribers) + ' per user over the period' : '') + '</span></div>' +
+          '<div class="chart" id="chart-per-user"></div></div>';
+        draws.push(function (a) { graph($('chart-per-user'), days, [PER_USER], userTime, false, a); });
+      }
       out += '<div class="sec"><h2>Transcription</h2><div class="duo">' +
         chartBox('chart-day-hours', 'Hours transcribed per day', rangeText(span)) +
         chartBox('chart-day-cost', 'Cost per day', rangeText(span)) + '</div></div>';
@@ -1440,8 +1457,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         '</div><p class="sub small">Weeks start on Monday. The last week is still going.</p></div>';
       draws.push(function (a) { graph($('chart-wk-hours'), rows, [HOURS], h, false, a); });
       draws.push(function (a) { graph($('chart-wk-cost'), rows, [COST], dollars, false, a); });
-      draws.push(function (a) { graph($('chart-wk-users'), rows, [{ label: 'Active app users', color: 'var(--lime)', get: function (r) { return r.activeUsers; }, text: num }], num, true, a); });
-      draws.push(function (a) { graph($('chart-wk-installs'), rows, [{ label: 'Installs', color: 'var(--lime)', get: function (r) { return r.installs; }, text: num }], num, true, a); });
+      draws.push(function (a) { graph($('chart-wk-users'), rows, [{ label: 'Active app users', color: 'var(--lime)', get: function (r) { return r.activeUsers; }, text: num, line: true }], num, true, a); });
+      draws.push(function (a) { graph($('chart-wk-installs'), rows, [{ label: 'Installs', color: 'var(--lime)', get: function (r) { return r.installs; }, text: num, line: true }], num, true, a); });
     }
     return out;
   }
@@ -1533,12 +1550,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       out += '<line x1="' + fx + '" x2="' + fx + '" y1="' + T + '" y2="' + (H - B) + '" style="stroke:var(--ctl-hover)" stroke-dasharray="3 3"/>' +
         '<text x="' + (+fx + 6) + '" y="' + (T + 12) + '" text-anchor="start">Forecast</text>';
     }
-    var bw = Math.max(2, Math.min(22, dx * 0.7));
-    rows.forEach(function (r, i) {
-      if (!r.cost || r.future) return;
-      var h = Math.max(1.5, y(0) - y(r.cost));
-      out += '<rect' + (animate ? ' class="grow"' : '') + ' x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + (y(0) - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(3, bw / 2).toFixed(1) + '" style="fill:' + color + ';stroke:var(--c-bar-edge)"/>';
-    });
+    // Each day's cost as a line, up to today.
+    var cpath = '';
+    rows.forEach(function (r, i) { if (!r.future) cpath += (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r.cost || 0).toFixed(1) + ' '; });
+    out += '<path' + (animate ? ' class="draw" pathLength="1"' : '') + ' d="' + cpath + '" fill="none" style="stroke:' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
     if (hasLine) {
       var path = function (from, to) {
         var d = '', pen = false;
@@ -1775,7 +1790,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     // revenue and spend and only profit stays a column, at every width. Per
     // hour, sales are single events that a line would turn into spikes, so
     // the hours stay side-by-side columns when there is room.
-    var columns = series.length === 1 || (slotWord() === 'hour' && dx >= 30);
+    // A series with `line` is always drawn as a line (the App tab's graphs).
+    var columns = !series.some(function (s) { return s.line; }) && (series.length === 1 || (slotWord() === 'hour' && dx >= 30));
     if (host.parentNode) host.parentNode.classList.toggle('cols', columns);
     var cls = animate ? ' class="grow"' : '';
 
