@@ -1163,25 +1163,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (!all.length) { view.replaceChildren(); return; }
     var today = all[all.length - 1].date, range = ADS.range;
     var size = range === '7d' ? 7 : range === '30d' ? 30 : range === 'today' ? 1 : all.length;
-    var mine = range === 'all' ? all : every.slice(-size), prev = range === 'all' ? [] : every.slice(-2 * size, -size);
-    // Yesterday: the day before today, against the day before that.
-    if (range === 'yesterday') { size = 1; mine = every.slice(-2, -1); prev = every.slice(-3, -2); }
+    var mine = range === 'all' ? all : every.slice(-size);
+    if (range === 'yesterday') { size = 1; mine = every.slice(-2, -1); }
     var t = addUp(mine);
-    var p = null, compare = '';
-    if (range === 'today') {
-      // Today so far against yesterday up to the same hour.
-      var y = (d.hourly && d.hourly.yesterday) || [], hr = +nowLocal(d.timeZone).slice(11, 13);
-      if (y.length) {
-        p = addUp(y.filter(function (r) { return r.hour <= hr; }));
-        compare = 'yesterday at the same time';
-      }
-    } else if (prev.length === size) {
-      // Only against a stretch when the ads were already running.
-      var q = addUp(prev);
-      var before = size === 1 ? 'the day before' : 'the ' + size + ' days before';
-      if (q.spend > 0) { p = q; compare = before + ' (' + rangeText({ from: prev[0].date, to: prev[prev.length - 1].date }) + ')'; }
-      else compare = before + ', when no ads ran';
-    }
     var from = mine[0].date;
     var last = mine[mine.length - 1].date;
     var label = size === 1 ? longDate(last) : rangeText({ from: from, to: last });
@@ -1192,24 +1176,19 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         return '<button type="button" class="btn" data-range="' + r[0] + '" aria-pressed="' + (r[0] === range) + '">' + esc(r[1]) + '</button>';
       }).join('') + '</div></div>';
 
-    // 2. Four numbers, each against the period before.
-    var big = function (lbl, value, delta, detail, tone) {
-      return '<div class="card kpi"><span class="l">' + esc(lbl) + '</span><div class="nrow"><span class="n' + (tone ? ' ' + tone : '') + '">' + esc(value) + '</span>' +
-        (delta ? '<span class="delta ' + delta.tone + '">' + esc(delta.text) + '</span>' : '') + '</div><span class="sub small">' + esc(detail) + '</span></div>';
-    };
-    var roasDelta = function () {
-      if (!p || t.roas == null || p.roas == null) return null;
-      var diff = t.roas - p.roas;
-      if (Math.abs(diff) < 0.005) return { text: 'No change', tone: '' };
-      return { text: (diff > 0 ? '+' : '−') + Math.abs(diff).toFixed(2), tone: diff > 0 ? 'up' : 'down' };
+    // 2. Four numbers for the range.
+    var big = function (lbl, value, detail, tone) {
+      return '<div class="card kpi"><span class="l">' + esc(lbl) + '</span><div class="nrow"><span class="n' + (tone ? ' ' + tone : '') + '">' + esc(value) + '</span></div>' +
+        '<span class="sub small">' + esc(detail) + '</span></div>';
     };
     var profit = Math.round((t.revenue - t.spend) * 100) / 100;
+    // No change pills on these four: only ROAS is coloured, green above 1 (each $1 of ads brings back more than $1), red otherwise.
     var kpis = '<div class="cards kpis">' +
-      big('Total spend', money(t.spend), p && change(t.spend, p.spend, false, null), range === 'today' && d.budget ? 'of ' + money(d.budget) + ' daily budget' : (t.reservations ? money(t.spend / t.reservations) + ' per reservation' : 'No reservations yet')) +
-      big('Revenue', money(t.revenue), p && change(t.revenue, p.revenue, false, 'up'), t.refunded ? money(t.revenue + t.refunded) + ' paid − ' + money(t.refunded) + ' refunded' : (profit < 0 ? money(-profit) + ' loss' : money(profit) + ' profit') + ' after ad spend') +
-      big('ROAS', roasText(t.roas), roasDelta(), t.roas == null ? 'No ad spend' : money(t.roas) + ' back for each $1 spent', t.roas == null ? null : t.roas >= 1 ? 'up' : 'down') +
-      big('Reservations', num(t.reservations), p && (p.reservations ? change(t.reservations, p.reservations, false, 'up') : t.reservations ? { text: '+' + num(t.reservations), tone: 'up' } : null), (t.refunds ? plural(t.refunds, 'refund', 'refunds') + ' · ' : '') + num(t.purchases) + ' counted by Meta from the ads') +
-      '</div>' + (compare ? '<p class="sub small">' + (p ? 'Changes compare with ' : 'No changes shown: compared with ') + esc(compare) + '.</p>' : '');
+      big('Total spend', money(t.spend), range === 'today' && d.budget ? 'of ' + money(d.budget) + ' daily budget' : (t.reservations ? money(t.spend / t.reservations) + ' per reservation' : 'No reservations yet')) +
+      big('Revenue', money(t.revenue), t.refunded ? money(t.revenue + t.refunded) + ' paid − ' + money(t.refunded) + ' refunded' : (profit < 0 ? money(-profit) + ' loss' : money(profit) + ' profit') + ' after ad spend') +
+      big('ROAS', roasText(t.roas), t.roas == null ? 'No ad spend' : money(t.roas) + ' back for each $1 spent', t.roas == null ? null : t.roas > 1 ? 'up' : 'down') +
+      big('Reservations', num(t.reservations), (t.refunds ? plural(t.refunds, 'refund', 'refunds') + ' · ' : '') + num(t.purchases) + ' counted by Meta from the ads') +
+      '</div>';
 
     // 3. From ad to reservation, Meta's own counts.
     var steps = [
