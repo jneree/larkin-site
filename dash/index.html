@@ -2423,6 +2423,32 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       actions);
   }
 
+  function emailLibrarySection(d) {
+    var library = d.library || [];
+    var studio = d.emailStudioUrl && /^https:\/\/(www\.)?notion\.so\//.test(d.emailStudioUrl) ? d.emailStudioUrl : null;
+    var parts = [
+      el('div', { class: 'sechead' }, el('h2', { text: 'Email library' }),
+        studio ? el('a', { class: 'btn primary', href: studio, target: '_blank', rel: 'noopener', text: 'Write and review in Notion' }) : null),
+      el('p', { class: 'sub', text: library.length + ' emails copied from Loops' + (d.libraryChecked ? ', checked ' + niceDate(d.libraryChecked) : '') + '. Open an email to read it. Use Notion for ideas, drafts, the calendar, and workflow approvals. These copies do not sync or send automatically.' })
+    ];
+    ['Workflow email', 'Campaign', 'Transactional'].forEach(function (kind) {
+      var mine = library.filter(function (x) { return x.type === kind; });
+      if (!mine.length) return;
+      parts.push(el('h3', { text: kind === 'Workflow email' ? 'Workflow messages' : kind === 'Campaign' ? 'Campaigns' : 'Transactional drafts' }));
+      parts.push(el('div', { class: 'agenda' }, mine.map(function (x) {
+        var links = [];
+        links.push(el('button', { type: 'button', class: 'btn', text: 'Read email', 'aria-label': 'Read ' + x.name,
+          onclick: function () { openMail(x.email, { label: 'Open in Loops', url: x.loopsUrl }); } }));
+        if (/^https:\/\/app\.notion\.com\//.test(x.notionUrl || '')) links.push(el('a', { class: 'btn', href: x.notionUrl, target: '_blank', rel: 'noopener', text: 'Notion' }));
+        return el('div', { class: 'arow' },
+          el('span', { class: 'at' }, el('b', { text: x.name }),
+            el('span', { class: 'sub', text: [x.state, x.workflow, x.timing].filter(Boolean).join(' · ') })),
+          el('span', { class: 'tools' }, links));
+      })));
+    });
+    return el('div', { class: 'sec', id: 'email-library' }, parts);
+  }
+
   function renderEmails(d, view) {
     alerts([]);
     var sender = d.sender || {};
@@ -2501,7 +2527,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var workflows = el('div', { class: 'sec', id: 'workflows' }, el('h2', { text: 'Workflow emails' }),
       el('p', { class: 'sub', text: 'Go out by themselves, step by step, after someone reserves or joins the beta. Claude builds confirmed emails in Loops, and In Loops shows them in the order they go out.' }),
       board('workflow'));
-    view.replaceChildren.apply(view, calendarSection(d).concat([newsletters, workflows], live.filter(Boolean)));
+    view.replaceChildren.apply(view, [emailLibrarySection(d)].concat(calendarSection(d), [newsletters, workflows], live.filter(Boolean)));
   }
 
   // A newsletter goes to a whole list on a schedule ("Every second Tuesday",
