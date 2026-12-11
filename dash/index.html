@@ -1208,7 +1208,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       rows = ((d.hourly && d.hourly[range]) || []).map(function (h) { return { label: hourText(h.hour), tip: dayName + ', ' + hourText(h.hour), spend: h.spend, revenue: h.revenue, extra: [['Reservations', null, num(h.reservations)]] }; });
     } else {
       var buckets = [], at = {};
-      mine.forEach(function (r) {
+      // Day by day, leave today out: a day still going looks like a drop.
+      mine.filter(function (r) { return group !== 'day' || r.date < today; }).forEach(function (r) {
         var key = group === 'week' ? weekStart(r.date) : group === 'month' ? r.date.slice(0, 7) : r.date;
         if (!(key in at)) { at[key] = buckets.length; buckets.push({ key: key, days: [] }); }
         buckets[at[key]].days.push(r);
@@ -1242,7 +1243,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       s.name = mg === 'month' ? monthName(g.key, true) : mg === 'week' ? 'Week of ' + niceDate(g.key) : longDate(g.key);
       return s;
     });
-    var mrows = groups.map(function (m) {
+    var mrows = groups.filter(function (m) { return mg !== 'day' || m.key < today; }).map(function (m) {
       return { label: mg === 'month' ? monthName(m.key) : niceDate(m.key), tip: m.name + (m.partial ? ', so far' : ''), spend: m.spend, revenue: m.revenue,
         extra: [['Reservations', null, num(m.reservations)], ['ROAS', null, roasText(m.roas)]] };
     });
@@ -1423,7 +1424,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var daily = d.daily || [];
     if (daily.length) {
       var span = slotWord() === 'hour' ? { from: daily[Math.max(0, daily.length - 14)].date, to: daily[daily.length - 1].date } : w;
-      var inSpan = fromFirstUse(daily.filter(function (r) { return r.date >= span.from && r.date <= span.to; }));
+      var now = dayNow(d);
+      var inSpan = fromFirstUse(daily.filter(function (r) { return r.date >= span.from && r.date <= span.to && r.date < now; }));
       if (inSpan.length) span = { from: inSpan[0].date, to: span.to };
       var days = inSpan.map(function (r) {
         var hrs = (r.minutes || 0) / 60;
@@ -1614,7 +1616,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
   // The last 30 days, then the forecast until the balance reaches zero (at most 30 days on).
   function creditRows(c) {
-    var rows = (c.days || []).slice(-30).map(function (r) { return Object.assign({}, r); });
+    // Leave today out (a day still going looks like a drop): the forecast starts there.
+    var utcToday = new Date().toISOString().slice(0, 10);
+    var rows = (c.days || []).filter(function (r) { return r.date < utcToday; }).slice(-30).map(function (r) { return Object.assign({}, r); });
     if (!rows.length || c.balance == null || !(c.perDay > 0)) return rows;
     var b = c.balance, day = rows[rows.length - 1].date;
     for (var k = 1; k <= 30 && b > 0; k++) {
@@ -1782,13 +1786,17 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         return row;
       });
     }
-    return fromFirstUse((d.daily || []).filter(function (r) { return r.date >= w.from && r.date <= w.to; })).map(function (r) {
+    var now = dayNow(d);
+    return fromFirstUse((d.daily || []).filter(function (r) { return r.date >= w.from && r.date <= w.to && r.date < now; })).map(function (r) {
       var row = Object.assign({}, r);
       row.label = niceDate(r.date);
       row.tip = longDate(r.date);
       return row;
     });
   }
+  // Today's date where the numbers are counted. Day-by-day graphs stop at
+  // yesterday: a day still going looks like a drop.
+  function dayNow(d) { return nowLocal(zoneOf(d)).slice(0, 10); }
   function slotWord() { var k = curPeriod(); return k === 'today' || k === 'yesterday' ? 'hour' : 'day'; }
   // All time starts in October: leave out the days before the app was first used.
   function fromFirstUse(rows) {
