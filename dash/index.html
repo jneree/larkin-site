@@ -1362,7 +1362,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     // All time is shown from the first day the app was used.
     var firstUse = app && appRange === 'all' ? fromFirstUse((d.daily || []).filter(function (r) { return r.date >= w.from; }))[0] : null;
     var shown = firstUse ? { from: firstUse.date, to: w.to } : w;
-    var perUser = function (x) { return x && x.transcribers ? x.minutes / 60 / x.transcribers : null; };
+    // The median person transcribing, in hours, Larkin's own account left out (from the server).
+    var perUser = function (x) { return x && x.medianMinutes != null ? x.medianMinutes / 60 : null; };
     // The change in percent, or in the number's own unit when it's new or above 999%.
     var moved = function (now, was, fmt, good) {
       var diff = now - was;
@@ -1382,7 +1383,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       big('Active app users', num(w.activeUsers), w.activeUsers, p && p.activeUsers, p ? num(p.activeUsers) + ' before' : rangeText(shown), 'up'),
       big('Users transcribing', num(w.transcribers), w.transcribers, p && p.transcribers, p ? num(p.transcribers) + ' before' : rangeText(shown), 'up'),
       big('Hours transcribed', hoursText(w.minutes / 60), w.minutes / 60, p && p.minutes / 60, p ? hoursText(p.minutes / 60) + ' before' : num(w.minutes) + ' minutes', 'up', hoursText),
-      big('Time per user', userTime(perUser(w)), perUser(w), p && perUser(p), p ? userTime(perUser(p)) + ' before' : 'Average for each user transcribing', 'up', userTime),
+      big('Time per user', userTime(perUser(w)), perUser(w), p && perUser(p), p ? userTime(perUser(p)) + ' before · median' : 'Median, our own account left out', 'up', userTime),
       big('Transcription cost', money(w.cost), w.cost, p && p.cost, p ? money(p.cost) + ' before' : (w.minutes ? money(w.cost / (w.minutes / 60)) + ' an hour · estimate' : 'Estimate'), null, money)
     ] : [
       card('Website visitors', num(w.visitors), rangeText(w)),
@@ -1451,7 +1452,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       // Hours per user transcribing: the day's hours over the people who transcribed that day.
       if (daily.some(function (r) { return r.transcribers != null; })) {
         out += '<div class="sec"><div class="sechead"><div><h2>Time transcribed per user, per day</h2><p class="sub">Each day’s hours divided by the people who transcribed that day.</p></div>' +
-          '<span class="sub small">' + esc(rangeText(span)) + (w.transcribers ? ' · ' + userTime(w.minutes / 60 / w.transcribers) + ' per user over the period' : '') + '</span></div>' +
+          '<span class="sub small">' + esc(rangeText(span)) + (w.medianMinutes != null ? ' · median ' + userTime(w.medianMinutes / 60) + ' per user over the period' : '') + '</span></div>' +
           '<div class="chart" id="chart-per-user"></div></div>';
         draws.push(function (a) { graph($('chart-per-user'), days, [PER_USER], userTime, false, a); });
       }
