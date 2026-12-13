@@ -271,6 +271,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .mbar span + span { box-shadow: inset 1px 0 0 var(--bg); }
 .mbar .pace { background: transparent; border: 1.5px dashed var(--ctl-hover); border-left: 0; border-radius: 0 4px 4px 0; box-shadow: none; }
 .mtotal { text-align: right; color: var(--title); font-weight: 600; white-space: nowrap; }
+/* Usage: longer names on the left. */
+.months.wide .mrow { grid-template-columns: 230px minmax(0, 1fr) 150px; }
+@media (max-width: 760px) { .months.wide .mrow { grid-template-columns: minmax(0, 1fr) auto; } }
 .mtotal .sub { display: block; font-weight: 400; }
 .mtable-wrap { overflow-x: auto; }
 .mtable { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -676,6 +679,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     { id: 'posts', name: 'Posts', part: 'posts', icon: '<path ' + F + ' fill-rule="evenodd" d="M3.6 2A1.6 1.6 0 0 0 2 3.6v8.8A1.6 1.6 0 0 0 3.6 14h8.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 12.4 2H3.6zm2 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-2.1 5.4 2.6-3 1.8 1.6 2.5-3.2 2.1 3v1.6h-9z"/>' },
     { id: 'website', name: 'Website', part: 'site', periods: true, icon: '<path ' + F + ' fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM3 7.4a5 5 0 0 1 2.900-3.800A9.300 9.300 0 0 0 5.200 7.400H3zm0 1.200h2.200a9.300 9.300 0 0 0 .700 3.800A5 5 0 0 1 3 8.600zm3.400 0h3.200c-.1 1.800-.7 3.300-1.600 4.300-.9-1-1.500-2.500-1.600-4.300zm3.200-1.200H6.400C6.500 5.600 7.100 4.100 8 3.100c.9 1 1.500 2.500 1.600 4.300zm1.200 1.200H13a5 5 0 0 1-2.900 3.800 9.300 9.300 0 0 0 .7-3.800zm2.200-1.200h-2.200a9.300 9.300 0 0 0-.7-3.800A5 5 0 0 1 13 7.400z"/>' },
     { id: 'app', name: 'App', part: 'site', icon: '<path ' + F + ' fill-rule="evenodd" d="M5.600 1A1.600 1.600 0 0 0 4 2.600v10.800A1.600 1.600 0 0 0 5.600 15h4.800a1.600 1.600 0 0 0 1.600-1.600V2.600A1.600 1.600 0 0 0 10.400 1H5.600zM7 11.900a.65.65 0 1 0 0 1.300h2a.65.65 0 1 0 0-1.300H7z"/>' },
+    { id: 'usage', name: 'Usage', part: 'usage', icon: '<path ' + F + ' d="M8 1.800a2.900 2.900 0 1 0 0 5.800 2.900 2.900 0 0 0 0-5.800z"/><path ' + F + ' d="M2.600 13.300c0-2.600 2.400-4.500 5.400-4.500s5.400 1.900 5.400 4.500a.9.9 0 0 1-.9.9H3.500a.9.9 0 0 1-.9-.9z"/>' },
     { id: 'emails', name: 'Emails', part: 'emails', icon: '<path ' + F + ' d="M3.600 2.500A1.600 1.600 0 0 0 2 4.100v.4l6 3.700 6-3.700v-.4a1.600 1.600 0 0 0-1.600-1.600H3.600z"/><path ' + F + ' d="M14 6 8.400 9.500a.75.75 0 0 1-.8 0L2 6v5.900a1.600 1.600 0 0 0 1.600 1.600h8.800a1.600 1.600 0 0 0 1.600-1.600V6z"/>' },
     { id: 'costs', name: 'Costs', part: 'costs', icon: '<path ' + F + ' fill-rule="evenodd" d="M3.600 1.500A1.600 1.600 0 0 0 2 3.100v10.600a.8.8 0 0 0 1.200.7l1.300-.8 1.300.8a.8.8 0 0 0 .8 0L8 13.600l1.400.8a.8.8 0 0 0 .8 0l1.300-.8 1.300.8a.8.8 0 0 0 1.200-.7V3.100a1.600 1.600 0 0 0-1.600-1.600H3.600zM5 5.100a.65.65 0 0 0 0 1.300h6a.65.65 0 1 0 0-1.300H5zm0 2.800a.65.65 0 0 0 0 1.300h6a.65.65 0 1 0 0-1.300H5z"/>' }
     ,{ id: 'credits', name: 'Credits', part: 'credits', icon: '<path ' + F + ' fill-rule="evenodd" d="M3 2.500A1.500 1.500 0 0 0 1.500 4v8A1.500 1.500 0 0 0 3 13.500h9.500A1.500 1.500 0 0 0 14 12v-1.300h-3a2.700 2.700 0 0 1 0-5.400h3V4a1.500 1.500 0 0 0-1.500-1.500H3zm8 4.100a1.400 1.400 0 0 0 0 2.800h3.500V6.600H11zm.2 2.050a.65.65 0 1 0 0-1.300.65.65 0 0 0 0 1.300z"/>' }
@@ -716,7 +720,12 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   var APP_RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', '7D'], ['30d', '30D'], ['all', 'All time']];
   var appRange = read('larkin-dash-app-range') || '7d';
   if (!APP_RANGES.some(function (r) { return r[0] === appRange; })) appRange = '7d';
-  function curPeriod() { return page === 'app' ? appRange : period; }
+  // The Usage tab asks the server for one range at a time.
+  var USAGE_RANGES = [['7d', '7D'], ['30d', '30D'], ['all', 'All time']];
+  var usageRange = read('larkin-dash-usage-range') || '30d';
+  if (!USAGE_RANGES.some(function (r) { return r[0] === usageRange; })) usageRange = '30d';
+  var usageByRange = {};
+  function curPeriod() { return page === 'app' ? appRange : page === 'usage' ? usageRange : period; }
   function pick(list, key) { key = key || curPeriod(); return (list || []).filter(function (p) { return p.key === key; })[0] || null; }
   function el(tag, attrs) {
     var n = document.createElement(tag);
@@ -752,7 +761,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (have && !force && Date.now() - new Date(have.updatedAt).getTime() < 60000) return;
     loading[part] = true;
     if (current().part === part && !have) render(); else frame();
-    fetch(API + '?part=' + part, { headers: { 'x-dashboard-key': code }, cache: 'no-store' })
+    var asked = part === 'usage' ? usageRange : null;
+    fetch(API + '?part=' + part + (asked ? '&range=' + asked : ''), { headers: { 'x-dashboard-key': code }, cache: 'no-store' })
       .then(function (r) {
         if (r.status === 401) { write(KEY, null); showLock('That passcode didn’t work.'); throw null; }
         if (!r.ok) throw new Error('status ' + r.status);
@@ -760,6 +770,11 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       })
       .then(function (json) {
         var first = !cache[part];
+        if (asked) {
+          usageByRange[asked] = json;
+          // The range changed while this was on its way: keep it for later, show the one chosen.
+          if (asked !== usageRange) { json = usageByRange[usageRange]; first = false; }
+        }
         cache[part] = json;
         failed[part] = false;
         $('lock').classList.add('hide');
@@ -769,6 +784,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       .catch(function (err) { if (err !== null) failed[part] = true; return false; })
       .then(function (first) {
         loading[part] = false;
+        if (asked && asked !== usageRange) { load(part, false); return; }
         if ($('shell').classList.contains('hide')) return;
         // The Overview also shows what waits on the Posts and Emails tabs.
         if (current().part === part || (page === 'home' && HOME_ALSO.indexOf(part) >= 0)) render(first && current().part === part); else frame();
@@ -828,6 +844,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     else if (page === 'posts') renderPosts(d, view);
     else if (page === 'costs') renderCosts(d, view);
     else if (page === 'credits') renderCredits(d, view, animate);
+    else if (page === 'usage') renderUsage(d, view, animate);
     else renderEmails(d, view);
     if (animate) {
       view.classList.remove('enter');
@@ -1711,6 +1728,148 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     });
     redraw = function () { draws.forEach(function (f) { f(false); }); };
     draws.forEach(function (f) { f(animate); });
+  }
+
+  /* ---------- Usage: how people use the app, from PostHog ---------- */
+
+  // Each screen's colour; the conversation page carries the lime.
+  var SCREEN_COLORS = { conversation: 'var(--c-main)', home: 'var(--k-talk)', mirror: 'var(--k-ai)', day: 'var(--k-subs)', chronicles: 'var(--k-subs)', settings: 'var(--k-subs)', ask: 'var(--k-subs)' };
+  // Minutes as people say them: 40 sec, 4.8 min, 1 h 5 min.
+  function mins(m) {
+    if (m == null) return '–';
+    if (m < 1) return m < 5 / 60 ? 'a few sec' : Math.round(m * 60) + ' sec';
+    if (m < 60) return num(Math.round(m * 10) / 10) + ' min';
+    var h = Math.floor(m / 60), r = Math.round(m - h * 60);
+    return h + ' h' + (r ? ' ' + r + ' min' : '');
+  }
+
+  function renderUsage(d, view, animate) {
+    if (d.source === 'not_connected') { alerts(['PostHog isn’t connected: the server is missing POSTHOG_QUERY_KEY.']); view.innerHTML = ''; return; }
+    alerts(d.source && d.source !== 'ok' ? [d.source] : []);
+    if (!d.onboarding) { view.innerHTML = '<p class="sub">Nothing to show yet.</p>'; return; }
+    var active = d.active || 0, ob = d.onboarding, sh = d.sharing || {}, conv = d.conversation || {};
+    var span = rangeText({ from: d.from, to: d.to });
+
+    // 1. The range.
+    var title = usageRange === 'all' ? 'All time' : 'Last ' + (usageRange === '7d' ? 7 : 30) + ' days';
+    var bar = '<div class="adsbar"><div><b>' + esc(title) + '</b><span class="sub">' + esc(span) + ' · ' + esc(plural(active, 'person', 'people')) + ' opened the app</span></div>' +
+      '<div class="seg" role="group" aria-label="Date range">' + USAGE_RANGES.map(function (r) {
+        return '<button type="button" class="btn" data-usage-range="' + r[0] + '" aria-pressed="' + (r[0] === usageRange) + '">' + esc(r[1]) + '</button>';
+      }).join('') + '</div></div>';
+
+    // 2. Four numbers.
+    var big = function (lbl, value, detail) {
+      return '<div class="card kpi"><span class="l">' + esc(lbl) + '</span><div class="nrow"><span class="n">' + esc(value) + '</span></div><span class="sub small">' + esc(detail) + '</span></div>';
+    };
+    var kpis = '<div class="cards kpis">' +
+      big('Time in the app', d.appMinutesPerWeek == null ? '–' : mins(d.appMinutesPerWeek), 'a week per person · ' + mins(d.minutesPerDay) + ' a day') +
+      big('Onboarding', mins(ob.medianMinutes), ob.started ? num(ob.finished) + ' of ' + num(ob.started) + ' finished (' + pct(ob.finished, ob.started) + ') · median time' : 'Nobody started in this range') +
+      big('Conversation page', num(conv.people), pct(conv.people, active) + ' of active people · ' + plural(conv.views, 'visit', 'visits')) +
+      big('Shared a link', num(sh.people), plural(sh.links == null ? sh.newLinks : sh.links, 'link', 'links') + (sh.opens == null ? '' : ' · opened ' + plural(sh.opens, 'time', 'times'))) +
+      '</div>';
+
+    // 3. Onboarding step by step: who reached each step, and how long it took.
+    var steps = ob.steps || [], start = ob.started || 0, worst = -1, worstLoss = 0;
+    // People who reached a step but not the next one left on that step.
+    var left = function (i) { return i < steps.length - 1 ? steps[i].people - steps[i + 1].people : 0; };
+    steps.forEach(function (s, i) { if (left(i) > worstLoss) { worstLoss = left(i); worst = i; } });
+    var obRows = steps.map(function (s, i) {
+      var lost = left(i);
+      return '<div class="mrow"><div class="mname"><b>' + esc(s.label) + '</b>' + (lost > 0 ? '<span class="delta' + (i === worst ? ' down' : '') + '">' + esc(num(lost)) + ' left here</span>' : '') + '</div>' +
+        '<div class="mbar" role="img" aria-label="' + esc(s.label + ': ' + s.people + ' people') + '"><span style="width:' + (start ? (100 * s.people / start).toFixed(1) : 0) + '%;background:' + (s.stage === 'complete' ? 'var(--lime)' : 'var(--c-alt)') + '"></span></div>' +
+        '<div class="mtotal">' + esc(plural(s.people, 'person', 'people')) + '<span class="sub small">' + esc(pct(s.people, start) + (s.medianMinutes == null ? '' : ' · ' + mins(s.medianMinutes) + ' here')) + '</span></div></div>';
+    }).join('');
+    var onboarding = '<div class="sec"><div><h2>Onboarding</h2><p class="sub">People who started onboarding in this range, step by step. The time is the median spent on each step. ' +
+      (ob.finished ? esc(num(ob.within10) + ' of ' + num(ob.finished) + ' who finished did it within 10 minutes.') : '') +
+      (worst >= 0 ? ' The most people leave on <b>' + esc(steps[worst].label) + '</b> (' + esc(plural(worstLoss, 'person', 'people')) + ').' : '') + '</p></div>' +
+      (start ? '<div class="months">' + obRows + '</div>' : '<p class="sub">Nobody started onboarding in this range.</p>') + '</div>';
+
+    // 4. Where the time goes: minutes per person a week on each screen.
+    var screens = (d.screens || []).slice().sort(function (a, b) { return b.minutes - a.minutes; });
+    var topScreen = Math.max.apply(null, screens.map(function (s) { return s.perWeek || 0; }).concat([0.1]));
+    var timeRows = screens.map(function (s) {
+      return '<div class="mrow"><div class="mname"><b>' + esc(s.label) + '</b></div>' +
+        '<div class="mbar" role="img" aria-label="' + esc(s.label + ': ' + mins(s.perWeek) + ' per person a week') + '"><span style="width:' + (100 * (s.perWeek || 0) / topScreen).toFixed(1) + '%;background:' + SCREEN_COLORS[s.screen] + '"></span></div>' +
+        '<div class="mtotal">' + esc(mins(s.perWeek)) + '<span class="sub small">' + esc(plural(s.people, 'person', 'people') + ' · ' + pct(s.minutes, d.appMinutes) + ' of all time') + '</span></div></div>';
+    }).join('');
+    var time = '<div class="sec"><div><h2>Where the time goes</h2><p class="sub">Minutes per person a week on each screen, counting the weeks they opened the app. A visit lasts until the next screen or until the app closes, at most 30 minutes.</p></div>' +
+      '<div class="months">' + timeRows + '</div></div>';
+
+    // 5. Week by week, the last 12 weeks; the week still going is left out.
+    var thisWeek = weekStart(dayNow(d));
+    // Weeks with fewer than 5 people swing too much to read.
+    var weeks = (d.weekly || []).filter(function (w) { return w.week < thisWeek && w.active >= 5; }).map(function (w) {
+      var r = Object.assign({}, w);
+      r.label = niceDate(w.week);
+      r.tip = 'Week of ' + longDate(w.week) + ' · ' + plural(w.active, 'person', 'people');
+      return r;
+    });
+    var perPerson = function (k) { return function (r) { return (r.perPerson && r.perPerson[k]) || 0; }; };
+    var share = function (k) { return function (r) { return r.active ? Math.round(100 * r[k] / r.active) : 0; }; };
+    var pctText = function (v) { return Math.round(v) + '%'; };
+    var timeSeries = [
+      { label: 'Conversation page', color: SCREEN_COLORS.conversation, get: perPerson('conversation'), text: mins, line: true },
+      { label: 'Home', color: SCREEN_COLORS.home, get: perPerson('home'), text: mins, line: true },
+      { label: 'Mirror', color: SCREEN_COLORS.mirror, get: perPerson('mirror'), text: mins, line: true }
+    ];
+    var useSeries = [
+      { label: 'Opened a conversation', color: MAIN, get: share('conv'), text: pctText, line: true },
+      { label: 'Opened Mirror', color: 'var(--k-ai)', get: share('mirror'), text: pctText, line: true },
+      { label: 'Asked a question', color: 'var(--k-talk)', get: share('ask'), text: pctText, line: true },
+      { label: 'Shared a link', color: ALT, get: share('shared'), text: pctText, line: true }
+    ];
+    var mirrorSeries = [
+      { label: 'People in Mirror', color: 'var(--k-ai)', get: function (r) { return r.mirror || 0; }, text: num, line: true, area: false },
+      { label: 'Minutes per visitor', color: ALT, get: function (r) { return r.mirror ? Math.round(10 * (r.mirrorMinutes || 0) / r.mirror) / 10 : 0; }, text: mins, line: true, dash: true }
+    ];
+    var weekly = weeks.length < 2 ? '' :
+      '<div class="duo"><div class="sec"><div class="sechead"><div><h2>Minutes per person, week by week</h2><p class="sub">Per active person, on the three main screens. Weeks with at least 5 people.</p></div></div>' + legend(timeSeries.map(function (s) { return { label: s.label, color: s.color, swatch: 'line' }; })) + '<div class="chart" id="chart-usage-time"></div></div>' +
+      '<div class="sec"><div class="sechead"><div><h2>What people do, week by week</h2><p class="sub">Share of that week’s active people.</p></div></div>' + legend(useSeries.map(function (s) { return { label: s.label, color: s.color, swatch: 'line' }; })) + '<div class="chart" id="chart-usage-share"></div></div></div>' +
+      '<div class="sec"><div class="sechead"><div><h2>Mirror, week by week</h2><p class="sub">How many people opened Mirror, and how long each stayed in all that week.</p></div>' +
+      legend([{ label: 'People in Mirror', color: 'var(--k-ai)', swatch: 'line' }, { label: 'Minutes per visitor', color: ALT, swatch: 'dash' }]) + '</div><div class="chart" id="chart-usage-mirror"></div></div>';
+
+    // 6. Sharing as a funnel.
+    var linkCount = sh.links == null ? sh.newLinks : sh.links;
+    var fsteps = [
+      ['Active people', num(active), 'opened the app'],
+      ['Shared', num(sh.people), pct(sh.people, active) + ' of active people'],
+      ['Links made', num(linkCount), sh.people ? num(Math.round(10 * linkCount / sh.people) / 10) + ' per person who shared' : '–'],
+      ['Links opened', sh.opened == null ? '–' : num(sh.opened), sh.opened == null ? 'not known' : pct(sh.opened, linkCount) + ' of links · ' + plural(sh.opens, 'open', 'opens')]
+    ];
+    var sharing = '<div class="sec"><div><h2>Sharing</h2><p class="sub">From opening the app to a shared link being opened (' + esc(span) + '). Opens include link previews and the sharer opening their own link. Whether a link was actually sent isn’t tracked.</p></div>' +
+      '<div class="funnel">' + fsteps.map(function (s, i) {
+        return '<div class="fstep' + (i === 3 ? ' last' : '') + '"><span class="l">' + esc(s[0]) + '</span><span class="n">' + esc(s[1]) + '</span><span class="sub small">' + esc(s[2]) + '</span></div>';
+      }).join('<span class="farrow" aria-hidden="true">›</span>') + '</div></div>';
+
+    // 7. Features: who used what.
+    var feats = (d.features || []).slice().sort(function (a, b) { return b.people - a.people; });
+    var features = '<div class="sec"><div><h2>Features</h2><p class="sub">How many of the ' + esc(num(active)) + ' active people used each one.</p></div>' +
+      '<div class="months wide">' + feats.map(function (f) {
+        return '<div class="mrow"><div class="mname"><b>' + esc(f.label) + '</b></div>' +
+          '<div class="mbar"><span style="width:' + (active ? (100 * f.people / active).toFixed(1) : 0) + '%;background:' + (f.key === 'conversation' ? 'var(--lime)' : 'var(--c-alt)') + '"></span></div>' +
+          '<div class="mtotal">' + esc(pct(f.people, active)) + '<span class="sub small">' + esc(plural(f.people, 'person', 'people') + (f.uses ? ' · ' + num(f.uses) + ' times' : '')) + '</span></div></div>';
+      }).join('') + '</div></div>';
+
+    var missing = '<div class="note"><p><b>Not tracked yet in the app:</b> the four pills on the conversation page, insights opened and “Not accurate?” taps, notifications opened, and whether a shared link was sent. They need new events in the iPhone app before they can show here.</p></div>';
+
+    view.innerHTML = bar + kpis + onboarding + time + weekly + sharing + features + missing;
+    Array.prototype.forEach.call(view.querySelectorAll('[data-usage-range]'), function (b) {
+      b.addEventListener('click', function () {
+        usageRange = b.getAttribute('data-usage-range');
+        write('larkin-dash-usage-range', usageRange);
+        cache.usage = usageByRange[usageRange];
+        render(true);
+        load('usage', false);
+      });
+    });
+    var draw = function (a) {
+      if (weeks.length < 2) return;
+      graph($('chart-usage-time'), weeks, timeSeries, function (v) { return v + 'm'; }, false, a);
+      graph($('chart-usage-share'), weeks, useSeries, function (v) { return v + '%'; }, true, a);
+      graph($('chart-usage-mirror'), weeks, mirrorSeries, num, true, a);
+    };
+    redraw = function () { draw(false); };
+    draw(animate);
   }
 
   /* ---------- Costs month by month ---------- */
