@@ -33,17 +33,17 @@
   <p class="eyebrow">Legal</p>
   <h1>Privacy policy.</h1>
   <p>Larkin turns your conversations into notes and insights. That means it handles some of the most personal things you say. This page explains what we collect, where it goes, how long we keep it, and what you control.</p>
-  <p class="legal__meta">Last updated <time datetime="2026-10-21">21 October 2026</time>. Applies to the Larkin beta app for iPhone and Apple Watch, and to getlarkin.com.</p>
+  <p class="legal__meta">Last updated <time datetime="2026-12-14">14 December 2026</time>. Applies to the Larkin app for iPhone and Apple Watch, and to getlarkin.com.</p>
 </div>
 
 <div class="legal__summary">
   <h2>The short version</h2>
   <ul>
     <li>Larkin records only when you start it on your Watch, and you can stop it any time.</li>
-    <li>Audio is used to make a transcript, then deleted. We keep the words, not the recordings.</li>
+    <li>Audio is used to make a transcript, then deleted. We keep the words, not the recordings. The one exception is a highlight: when you touch and hold your Watch’s screen, we keep a short clip of that moment until you delete it.</li>
     <li>Your transcripts, notes and insights are private to your account. We don’t sell them, advertise with them, or use them to train AI models.</li>
     <li>We use a few service providers to run Larkin: Supabase (storage), Deepgram (transcription), OpenAI (notes and insights) and PostHog (usage counts, never conversation content).</li>
-    <li>You can delete your account in the app. That removes your account, transcripts, notes and stored audio from our servers.</li>
+    <li>You can delete your account in the app. That removes your account, transcripts, notes, highlight clips and stored audio from our servers.</li>
     <li>The people around you may be recorded too. Tell them, and stop when they ask.</li>
     <li>If you connect ChatGPT, Claude or another app to Larkin, it can read your Larkin data, and that company handles what it reads. You can disconnect it in the app.</li>
   </ul>
@@ -52,7 +52,7 @@
 <section id="who">
   <h2>Who we are</h2>
   <p>Larkin is operated by Julien Nérée, its founder (“Larkin”, “we”, “us”), ahead of forming a company. When a company takes over, we’ll update this page and tell you before anything changes. For anything about this policy or your data, write to <a href="mailto:support@getlarkin.com">support@getlarkin.com</a>.</p>
-  <p>Larkin is in beta. The app, and this policy, will change as we learn. We’ll tell you about important changes before they apply.</p>
+  <p>Larkin is new. The app, and this policy, will change as we learn. We’ll tell you about important changes before they apply.</p>
 </section>
 
 <section id="collect">
@@ -62,6 +62,7 @@
   <h3>Your conversations</h3>
   <ul>
     <li><strong>Audio.</strong> While you’re recording, your Apple Watch captures audio in one-minute pieces. Pieces with no speech may be skipped on the Watch. The rest are sent to our servers, through your iPhone or directly from the Watch, to be transcribed.</li>
+    <li><strong>Highlights.</strong> When you touch and hold your Watch’s screen while recording, Larkin saves that moment: a short audio clip and its transcript. Only you can play or read them.</li>
     <li><strong>Transcripts.</strong> The text of what was said, with times. Transcripts stay in your account.</li>
     <li><strong>What Larkin writes from them.</strong> Conversation notes, day summaries, to-dos, insights about how you communicate, your communication report and focus, and suggested facts about you.</li>
     <li><strong>What you add.</strong> Facts you confirm or correct, questions you ask Larkin, and feedback on insights.</li>
@@ -70,7 +71,7 @@
   <ul>
     <li><strong>Usage counts.</strong> Which screens and features are used, onboarding steps, and counts and durations such as minutes captured or conversations in a day. These go to PostHog, linked to your account identifier. They never include audio, transcripts, notes, titles, quotes, chat messages or names.</li>
     <li><strong>App and device details</strong> needed to deliver recordings, such as app version, delivery status and error states.</li>
-    <li><strong>Diagnostics you choose to send.</strong> Settings › Diagnostics can export a report about how your recordings reached Larkin. It’s only sent if you share it.</li>
+    <li><strong>Problem reports you choose to send.</strong> Settings › Report a problem prepares a short report on how your recordings reached Larkin, with times and states only, never what was said. It’s only sent if you share it.</li>
   </ul>
   <h3>When you contact us</h3>
   <p>If you write to us by email, WhatsApp or Telegram, we receive your message and contact details. WhatsApp and Telegram handle those messages under their own privacy policies.</p>
@@ -104,7 +105,7 @@
   <div class="table-wrap"><table>
     <thead><tr><th>Provider</th><th>What for</th><th>What they receive</th><th>Where</th></tr></thead>
     <tbody>
-      <tr><td>Supabase</td><td>Accounts, database and temporary audio storage</td><td>Your account, audio until it’s transcribed, transcripts, the backup of your insights, facts and chats, and shared notes</td><td>Singapore</td></tr>
+      <tr><td>Supabase</td><td>Accounts, database and audio storage</td><td>Your account, audio until it’s transcribed, highlight clips, transcripts, the backup of your insights, facts and chats, and shared notes</td><td>Singapore</td></tr>
       <tr><td>Deepgram</td><td>Speech to text</td><td>Audio, one minute at a time</td><td>United States</td></tr>
       <tr><td>OpenAI</td><td>Writing notes, summaries, insights and answers</td><td>Transcripts and the context needed for each request</td><td>United States</td></tr>
       <tr><td>PostHog</td><td>Usage counts in the app, visit counts on getlarkin.com</td><td>Your account identifier and usage events, never conversation content; on the website, pages viewed, referrer, rough location and device type</td><td>United States</td></tr>
@@ -123,6 +124,7 @@
     <tbody>
       <tr><td>Audio on your Watch</td><td>Until it’s confirmed delivered, then deleted.</td></tr>
       <tr><td>Audio on our servers</td><td>Until its transcript has reached your phone, then deleted. Being offline or a failed cleanup can delay this; we’re adding a server-side deadline.</td></tr>
+      <tr><td>Highlight clips</td><td>In your account until you delete the highlight or your account.</td></tr>
       <tr><td>Transcripts</td><td>In your account until you delete your account.</td></tr>
       <tr><td>Daily recaps and topic summaries</td><td>In your account until you delete your account.</td></tr>
       <tr><td>Conversation notes, insights, facts, your communication report and goal, and Ask Larkin chats</td><td>On your iPhone, with a backup copy in your account so you get them back if you delete the app or change phones. Kept until you delete your account.</td></tr>
@@ -132,7 +134,7 @@
       <tr><td>Messages to support</td><td>As long as needed to help you, then deleted.</td></tr>
     </tbody>
   </table></div>
-  <p>In the current beta, removing a single conversation from your journal hides it but doesn’t erase its transcript from our servers. Deleting your account erases everything listed above that we hold.</p>
+  <p>Deleting a single conversation in the app removes its notes, insights and chats and stops its shared page, but its transcript stays on our servers until you delete your account. Deleting your account erases everything listed above that we hold.</p>
 </section>
 
 <section id="sharing">
@@ -153,8 +155,9 @@
     <li><strong>Stop recording</strong> any time from the Watch.</li>
     <li><strong>Review facts</strong> Larkin suggests about you, and confirm, correct or reject them.</li>
     <li><strong>Stop sharing</strong> any shared note.</li>
+    <li><strong>Delete a highlight</strong> in the app, and its clip goes with it.</li>
     <li><strong>Disconnect</strong> ChatGPT, Claude or any other connected app in Settings › Connected apps.</li>
-    <li><strong>Delete your account</strong> in Settings › Account. This deletes your account, transcripts, the backup of your insights, facts and chats, shared notes and stored audio from our servers straight away, and clears Larkin’s data from your iPhone the next time you open the app. Audio still waiting on your Watch is no longer uploaded.</li>
+    <li><strong>Delete your account</strong> in the app: open Mirror, tap “…” at the top right, then tap Delete account. This deletes your account, transcripts, highlight clips, the backup of your insights, facts and chats, shared notes and stored audio from our servers straight away, and clears Larkin’s data from your iPhone the next time you open the app. Audio still waiting on your Watch is no longer uploaded.</li>
     <li><strong>Ask us</strong> for a copy of your data, to correct it, to delete your usage counts, or to stop a particular use, by writing to <a href="mailto:support@getlarkin.com">support@getlarkin.com</a>. Depending on where you live, you may have further rights under laws such as the GDPR or Singapore’s PDPA, including the right to complain to your data protection authority.</li>
   </ul>
   <p>We’ll answer within 30 days.</p>
