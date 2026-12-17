@@ -188,9 +188,9 @@
   })();
 
   document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('a[data-testflight]').forEach(function (a) {
+    document.querySelectorAll('a[data-app-store]').forEach(function (a) {
       a.addEventListener('click', function () {
-        if (window.posthog && window.posthog.capture) window.posthog.capture('testflight_clicked', { page: 'thanks' });
+        if (window.posthog && window.posthog.capture) window.posthog.capture('app_store_clicked', { page: 'thanks' });
       });
     });
   });
@@ -215,7 +215,7 @@
       <svg class="ty__mark" viewBox="185 300 76 164" aria-hidden="true" focusable="false"><rect class="bar" x="189" y="336" width="23.91" height="124"/><circle class="dot" cx="241.5" cy="446.5" r="15"/></svg>
       <p class="eyebrow">Founder Edition</p>
       <h1 class="ty__title">You’re in. <span>Your Larkin is rese<span class="kern">r</span>ved.</span></h1>
-      <p class="ty__lead">Your receipt is on its way. Your Larkin is held in the founder batch, and your transcription is free for life, up to 120 hours a month.</p>
+      <p class="ty__lead">Your receipt is on its way. Your Larkin is held in the founder batch, and with your bracelet, transcription is free for life, up to 100 hours a month.</p>
     </div>
 
     <section class="ty-do" aria-labelledby="ty-do">
@@ -256,8 +256,8 @@
           <div class="ty-card__copy">
             <p class="eyebrow">Start today</p>
             <h3 class="ty-card__title">Try Larkin now on your Apple Watch.</h3>
-            <p class="ty-card__text">The Larkin app is in beta on Apple Watch and iPhone. As a founder, it stays free for you, for life.</p>
-            <a class="btn btn--lime" href="https://testflight.apple.com/join/z2xAFY9x" rel="noopener" data-testflight><span>Join the beta on TestFlight</span></a>
+            <p class="ty-card__text">The Larkin app is on the App Store for Apple Watch and iPhone, with 8 free hours a month.</p>
+            <a class="btn btn--lime" href="https://apps.apple.com/app/id6814566995" rel="noopener" data-app-store><span>Download on the App Store</span></a>
             <p class="ty-card__note">Open this on your iPhone. Needs an Apple Watch.</p>
           </div>
         </article>
