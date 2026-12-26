@@ -330,7 +330,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 /* Posts */
 .ig { max-width: 420px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; border-radius: 8px; overflow: hidden; }
 .ig button, .ig div { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: var(--subtle); display: block; border-radius: 0; }
-.ig img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s var(--ease), opacity .2s; }
+.ig img, .ig video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s var(--ease), opacity .2s; }
 .ig button:hover img { transform: scale(1.03); }
 .ig .pending img { opacity: .45; }
 .ig .d { position: absolute; left: 6px; bottom: 6px; background: #FFFFFF; color: #1A1B25; border-radius: 4px; font-size: 11px; line-height: 16px; font-weight: 600; padding: 1px 6px; }
@@ -338,11 +338,22 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .toggle input { width: 14px; height: 14px; accent-color: var(--lime); margin: 0; }
 .post { border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 20px; align-items: start; scroll-margin-top: 16px; background: var(--panel); transition: background-color .2s, border-color .2s; }
 .post > .pic { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--subtle); cursor: zoom-in; }
-.post > .pic img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; transition: transform .3s var(--ease); }
+.post > .pic img, .post > .pic video { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; transition: transform .3s var(--ease); }
 .post > .pic:hover img { transform: scale(1.03); }
 .post > .pic.reel { cursor: pointer; }
 .post > .pic .play { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #FFFFFF; display: grid; place-items: center; box-shadow: var(--shadow-lift); }
 .post > .pic .play svg { width: 16px; height: 16px; margin-left: 2px; fill: #1A1B25; }
+.post > .pic.none { aspect-ratio: 4 / 5; display: grid; place-items: center; color: var(--sub); cursor: default; }
+.shots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.shots button { aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: var(--subtle); cursor: zoom-in; }
+.shots img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.view header .nav { display: flex; align-items: center; gap: 8px; color: var(--sub); }
+.record { display: flex; flex-direction: column; gap: 12px; }
+.files { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.files li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.files img, .files video { width: 32px; height: 40px; object-fit: cover; border-radius: 4px; background: var(--subtle); display: block; }
+.files .fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files .actions { gap: 4px; flex-wrap: nowrap; }
 dialog.view { width: fit-content; max-width: calc(100vw - 24px); }
 .view .stage { background: #000000; display: flex; justify-content: center; }
 .view .stage video, .view .stage img { display: block; height: min(calc(100vh - 88px), 860px); width: auto; max-width: calc(100vw - 24px); object-fit: contain; }
@@ -404,7 +415,7 @@ textarea:disabled, input:disabled { background: var(--subtle); color: var(--sub)
 .pcard { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; transition: border-color .15s, box-shadow .15s, background-color .2s; }
 .pcard:hover { border-color: var(--ctl-hover); box-shadow: var(--shadow-btn); }
 .pcard .thumb { position: relative; width: 48px; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: var(--subtle); }
-.pcard .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pcard .thumb img, .pcard .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pcard .thumb .play { position: absolute; right: 3px; bottom: 3px; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; display: grid; place-items: center; }
 .pcard .thumb .play svg { width: 7px; height: 7px; margin-left: 1px; fill: #1A1B25; }
 .pcard .txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -492,7 +503,7 @@ button.arow:hover { background: var(--hover); }
 .arow .adt, .arow .at { display: flex; flex-direction: column; min-width: 0; }
 .arow b { color: var(--title); font-weight: 600; }
 .arow .at .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#plan-dlg .pbody { padding: 16px 20px 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+#plan-dlg .pbody, #add-dlg .pbody { padding: 16px 20px 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
 #plan-dlg .pbody h3 { margin: 4px 0 0; }
 #plan-dlg .meta { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 12px; margin: 0; }
 #plan-dlg .meta dt { color: var(--sub); }
@@ -501,6 +512,7 @@ button.arow:hover { background: var(--hover); }
 .pform .full { grid-column: 1 / -1; }
 .pform select, .pform input, .pform textarea { margin-top: 4px; font-weight: 400; }
 .pform textarea { min-height: 64px; }
+.pform .toggle input { margin-top: 0; }
 select { height: 32px; padding: 0 8px; cursor: pointer; }
 .more-flows > summary { cursor: pointer; color: var(--sub); }
 .more-flows[open] > summary { margin-bottom: 12px; }
@@ -653,6 +665,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 <dialog id="viewer" class="view" aria-label="Post"></dialog>
 <dialog id="post-dlg" class="wide" aria-label="Post details"></dialog>
 <dialog id="plan-dlg" aria-label="Plan an email"></dialog>
+<dialog id="add-dlg" aria-label="Add post"></dialog>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- Larkin's "l." monogram -->
@@ -1807,7 +1820,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   // A TikTok post is its own row, scheduled in TikTok Studio instead of Meta.
   var STATE_TIKTOK = { approved: ['Approved, not in TikTok yet', 'warn'], scheduled: ['Scheduled in TikTok', 'info'] };
   function isTikTok(p) { return (p.platforms || []).indexOf('tiktok') >= 0; }
-  function stateOf(p) { var s = shownStatus(p); return (isTikTok(p) && STATE_TIKTOK[s]) || STATE[s] || STATE.review; }
+  function stateOf(p) { var s = p.status; return (isTikTok(p) && STATE_TIKTOK[s]) || STATE[s] || STATE.review; }
   function toolOf(p) { return isTikTok(p) ? 'TikTok' : 'Meta'; }
   var POST_COLS = [
     ['review', 'To review', 'Nothing to review'],
@@ -1826,9 +1839,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   }
   var NOW = nowLocal();
   function isPast(p) { return !!p.when && p.when <= NOW; }
-  // A scheduled post whose time has passed has gone out from Meta.
-  function shownStatus(p) { return p.status === 'scheduled' && isPast(p) ? 'posted' : p.status; }
-  function groupOf(p) { var s = shownStatus(p); return s === 'approved' || s === 'scheduled' || s === 'posted' ? s : 'review'; }
+  // The clock never marks a post as posted: once its time has passed, a
+  // scheduled post waits here until someone checks it and records it.
+  function toConfirm(p) { return p.status === 'scheduled' && isPast(p); }
+  function groupOf(p) { var s = p.status; return s === 'approved' || s === 'scheduled' || s === 'posted' ? s : 'review'; }
   function whenText(v) {
     if (!v) return 'No date yet';
     var parts = v.split('T');
@@ -1856,10 +1870,24 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       .catch(function () { msg.textContent = 'Not saved. Try again in a moment.'; });
   }
 
+  // A post's images in the order they are swiped. Older posts have one.
+  function imagesOf(p) { return p.images && p.images.length ? p.images : p.image ? [p.image] : []; }
+  // The small picture: the first image or cover, else the video's first frame.
+  function thumbOf(p, alt) {
+    var src = p.image || imagesOf(p)[0];
+    if (src) return el('img', { src: src, alt: alt, loading: 'lazy' });
+    if (!p.video) return null;
+    var v = el('video', { src: p.video + '#t=0.1', preload: 'metadata', playsinline: true, 'aria-label': alt });
+    v.muted = true;
+    return v;
+  }
+
   // The post's picture: opens the reel to play, or the photo at full size.
   function postPicture(p) {
+    var thumb = thumbOf(p, p.alt || p.name || 'Post image');
+    if (!thumb) return el('div', { class: 'pic none', text: 'No media' });
     var pic = el('button', { type: 'button', class: 'pic' + (p.video ? ' reel' : ''), 'aria-label': (p.video ? 'Play ' : 'Open ') + (p.name || 'post'), onclick: function () { openPost(p); } },
-      el('img', { src: p.image || '', alt: p.alt || p.name || 'Post image', loading: 'lazy' }));
+      thumb);
     if (p.video) {
       var play = el('span', { class: 'play' });
       play.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
@@ -1868,15 +1896,30 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     return pic;
   }
 
-  function openPost(p) {
-    var dlg = $('viewer');
+  function openPost(p, at) {
+    var dlg = $('viewer'), shots = p.video ? [] : imagesOf(p), i = at || 0;
     var close = el('button', { type: 'button', class: 'x', 'aria-label': 'Close', onclick: function () { dlg.close(); } });
     close.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.500 1.500l9 9m0-9l-9 9" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>';
     var media = p.video
-      ? el('video', { src: p.video, poster: p.image || false, controls: true, autoplay: true, playsinline: true, preload: 'auto' })
-      : el('img', { src: p.image || '', alt: p.alt || p.name || 'Post image' });
+      ? el('video', { src: p.video, poster: p.image || imagesOf(p)[0] || false, controls: true, autoplay: true, playsinline: true, preload: 'auto' })
+      : el('img', { src: shots[i] || '', alt: p.alt || p.name || 'Post image' });
+    var count = el('span', { role: 'status' });
+    var prev = el('button', { type: 'button', class: 'btn', text: '‹ Previous', onclick: function () { step(-1); } });
+    var next = el('button', { type: 'button', class: 'btn', text: 'Next ›', onclick: function () { step(1); } });
+    var step = function (n) {
+      if (!shots[i + n]) return;
+      i += n;
+      media.src = shots[i];
+      paint();
+    };
+    var paint = function () { count.textContent = (i + 1) + ' of ' + shots.length; prev.disabled = i === 0; next.disabled = i === shots.length - 1; };
+    paint();
+    dlg.onkeydown = shots.length > 1 ? function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    } : null;
     dlg.replaceChildren(el('div', { class: 'modal' },
-      el('header', {}, el('b', { text: p.name || 'Post' }), close),
+      el('header', {}, el('b', { text: p.name || 'Post' }), el('span', { class: 'nav' }, shots.length > 1 ? [prev, count, next] : null, close)),
       el('div', { class: 'stage' }, media)));
     if (!dlg.dataset.ready) {
       dlg.dataset.ready = '1';
@@ -1894,7 +1937,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
     var cap = el('textarea', { disabled: locked });
     cap.value = p.caption || '';
-    var limit = isTikTok(p) ? ' / 4,000 characters' : ' / 2,200 characters';
+    var limit = ' / 2,200 characters';
     var chars = el('span', { class: 'sub small', text: cap.value.length + limit });
     cap.addEventListener('input', function () { chars.textContent = cap.value.length + limit; });
     cap.addEventListener('change', function () { if (cap.value !== (p.caption || '')) savePost(p.id, { caption: cap.value }, msg); });
@@ -1917,8 +1960,16 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         el('button', { type: 'button', class: 'btn', text: 'Request changes', onclick: function () { noteBox.classList.remove('hide'); note.focus(); } }),
         msg);
     } else if (g === 'approved') {
-      actions.append(el('button', { type: 'button', class: 'btn', text: 'Move back to review', onclick: function () { savePost(p.id, { status: 'review' }, msg); } }), msg);
+      actions.append(el('button', { type: 'button', class: 'btn', text: 'Move back to review', onclick: function () { savePost(p.id, { status: 'review' }, msg); } }));
     }
+    // Recording says what is already true in Meta or TikTok. It approves and publishes nothing.
+    var record = el('div', {});
+    var recordBtn = function (status, text) {
+      actions.append(el('button', { type: 'button', class: 'btn', text: text, onclick: function () { record.replaceChildren(recordForm(p, status, record)); record.querySelector('input').focus(); } }));
+    };
+    if (g === 'approved') recordBtn('scheduled', 'Record as scheduled');
+    if (g === 'approved' || g === 'scheduled') { recordBtn('posted', 'Record as posted'); actions.append(msg); }
+    var shots = p.video ? [] : imagesOf(p);
 
     // Where it goes: at least one of Instagram and Facebook stays ticked.
     // A TikTok post has its own date and caption, so it only says TikTok.
@@ -1937,7 +1988,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       picks.appendChild(el('label', { class: 'toggle' }, box, document.createTextNode(pl[1])));
     });
 
-    var state = g === 'approved' && isPast(p) ? ['Missed: never scheduled in ' + toolOf(p), 'warn'] : stateOf(p);
+    var state = g === 'approved' && isPast(p) ? ['Missed: never scheduled in ' + toolOf(p), 'warn'] : toConfirm(p) ? ['Time passed, check it posted', 'warn'] : stateOf(p);
     return el('article', { class: 'post', id: 'post-' + p.id },
       postPicture(p),
       el('div', { class: 'pbody' },
@@ -1945,11 +1996,235 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
           el('span', { class: 'name', text: p.name || 'Post' }),
           el('span', { class: 'state' }, el('span', { class: 'badge ' + state[1], text: state[0] }), el('span', { class: 'sub', text: whenText(p.when) }))),
         el('div', { class: 'f' }, el('span', { class: 'flabel' }, el('span', { text: 'Goes to' })), picks),
-        el('label', { class: 'f' }, document.createTextNode('Goes out (Singapore time)'), when),
+        shots.length > 1 ? el('div', { class: 'f' }, el('span', { class: 'flabel', text: 'Images in order' }),
+          el('div', { class: 'shots' }, shots.map(function (src, i) {
+            return el('button', { type: 'button', 'aria-label': 'Open image ' + (i + 1) + ' of ' + shots.length, onclick: function () { openPost(p, i); } }, el('img', { src: src, alt: '', loading: 'lazy' }));
+          }))) : null,
+        el('label', { class: 'f' }, document.createTextNode('Goes out (Shanghai time)'), when),
         el('div', {}, el('label', { class: 'f' }, document.createTextNode('Caption'), cap), chars),
         p.note ? el('p', { class: 'sub', text: (p.status === 'changes' ? 'Changes requested: ' : 'Note: ') + p.note }) : null,
         noteBox,
-        actions.childNodes.length ? actions : null));
+        actions.childNodes.length ? actions : g === 'posted' ? msg : null,
+        record));
+  }
+
+  /* Adding a post, and recording what was checked in Meta or TikTok. */
+
+  // POST ?part=post-sync, with a form (files) or JSON. Resolves to the saved post.
+  function syncPost(body) {
+    var headers = { 'x-dashboard-key': read(KEY) || '' };
+    if (!(body instanceof FormData)) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
+    return fetch(API + '?part=post-sync', { method: 'POST', headers: headers, body: body })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || !j.post || !j.post.id) { var e = new Error(j.error || String(r.status)); e.status = r.status; throw e; }
+        return j.post;
+      }); })
+      .then(function (post) {
+        var d = cache.posts;
+        if (d) d.posts = (d.posts || []).filter(function (x) { return x.id !== post.id; }).concat(post);
+        if (page === 'posts') render();
+        return post;
+      });
+  }
+  function syncError(e) {
+    if (e.status === 401) {
+      write(KEY, null);
+      ['add-dlg', 'post-dlg'].forEach(function (id) { if ($(id).open) $(id).close(); });
+      showLock('That passcode didn’t work.');
+      return '';
+    }
+    if (e.message === 'check_existing_post') return 'Not added: a post with this caption and time is already on the board.';
+    if (e.message === 'source_exists') return 'An earlier version of this post was already added. Refresh the page and check it on the board.';
+    if (e.status === 409) return 'Not saved: this post changed meanwhile. Refresh the page and check it first.';
+    if (e.status === 413) return 'Not saved: the files are too large.';
+    if (e.status >= 400 && e.status < 500) return 'Not saved. The server refused it: ' + e.message.replace(/_/g, ' ') + '.';
+    return 'No confirmation that it was saved. Try again in a moment.';
+  }
+  function shanghaiNow() { return nowLocal('Asia/Shanghai'); }
+  function whenProblem(status, when) {
+    if (!when) return 'Pick a date and time.';
+    if (status === 'scheduled' && when <= shanghaiNow()) return 'That time has passed. Pick a later one, or record it as posted.';
+    if (status === 'posted' && when > shanghaiNow()) return 'That time is still to come, so it can’t be posted yet.';
+    return '';
+  }
+  function checkedText(status, tiktok) {
+    if (status === 'scheduled') return 'I checked that it’s scheduled for this time in ' + (tiktok ? 'TikTok Studio' : 'Meta Business Suite') + '.';
+    return 'I checked that it’s live everywhere it goes.';
+  }
+
+  function recordForm(p, status, host) {
+    var msg = el('span', { class: 'sub small', role: 'status' });
+    var when = el('input', { type: 'datetime-local', required: true });
+    when.value = p.when || '';
+    var note = el('textarea', { maxlength: '2000' });
+    note.value = p.note || '';
+    var ok = el('input', { type: 'checkbox', required: true });
+    var form = el('form', { class: 'record', onsubmit: function (e) {
+      e.preventDefault();
+      var at = when.value.slice(0, 16), problem = whenProblem(status, at);
+      if (problem || !ok.checked) { msg.textContent = problem || 'Tick the box once you’ve checked it.'; return; }
+      // The card may have saved a caption since it was drawn, so take the latest version.
+      var now = ((cache.posts && cache.posts.posts) || []).filter(function (x) { return x.id === p.id; })[0] || p;
+      var busy = function (on) { Array.prototype.forEach.call(form.elements, function (x) { x.disabled = on; }); };
+      busy(true);
+      msg.textContent = 'Saving…';
+      syncPost({ id: p.id, updatedAt: now.updatedAt, status: status, when: at, note: note.value.trim() })
+        .then(function () { if ($('post-dlg').open && $('post-' + p.id)) openPostDrawer(p.id); })
+        .catch(function (err) { busy(false); msg.textContent = syncError(err); });
+    } },
+      el('label', { class: 'f' }, document.createTextNode((status === 'posted' ? 'Posted at' : 'Scheduled for') + ' (Shanghai time)'), when),
+      el('label', { class: 'f' }, document.createTextNode('Note (optional)'), note),
+      el('label', { class: 'toggle' }, ok, document.createTextNode(checkedText(status, isTikTok(p)))),
+      el('div', { class: 'actions' },
+        el('button', { type: 'submit', class: 'btn primary', text: status === 'posted' ? 'Save as posted' : 'Save as scheduled' }),
+        el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: function () { host.replaceChildren(); } }),
+        msg));
+    return form;
+  }
+
+  var MAX_BYTES = 20 * 1024 * 1024;
+  function isVideo(f) { return f.type === 'video/mp4'; }
+  function filesProblem(files) {
+    if (files.some(function (f) { return ['image/jpeg', 'image/png', 'image/webp', 'video/mp4'].indexOf(f.type) < 0; })) return 'Use JPEG, PNG or WebP images, or an MP4 video.';
+    var videos = files.filter(isVideo).length;
+    if (videos > 1) return 'A post has one video at most.';
+    if (videos && files.length > 2) return 'A video takes one cover image at most.';
+    if (files.length > 10) return 'A post has 10 images at most.';
+    if (files.reduce(function (t, f) { return t + f.size; }, 0) > MAX_BYTES) return 'The files add up to more than 20 MB.';
+    return '';
+  }
+  function sizeText(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+
+  // One draft at a time. Closing keeps it, with its id, so a retry after a lost
+  // answer can't add the post twice; saving it clears the form.
+  function openAddPost() {
+    var dlg = $('add-dlg');
+    if (!dlg.firstChild) {
+      dlg.replaceChildren(el('div', { class: 'modal' },
+        el('header', {}, el('b', { text: 'Add post' }), closeBtn(dlg)),
+        el('div', { class: 'pbody' }, addPostForm(dlg))));
+    }
+    if (!dlg.dataset.ready) {
+      dlg.dataset.ready = '1';
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+    }
+    dlg.showModal();
+  }
+
+  function addPostForm(dlg) {
+    var sourceId = crypto.randomUUID(), media = [];
+    var msg = el('span', { class: 'sub small', role: 'status' });
+    var name = el('input', { type: 'text', maxlength: '120', required: true });
+    var cap = el('textarea', { required: true });
+    var chars = el('span', { class: 'sub small' });
+    var when = el('input', { type: 'datetime-local', required: true });
+    var status = el('select', {},
+      el('option', { value: 'review', text: 'To review' }),
+      el('option', { value: 'scheduled', text: 'Already scheduled' }),
+      el('option', { value: 'posted', text: 'Already posted' }));
+
+    // TikTok posts are their own rows, so TikTok never goes with Instagram or Facebook.
+    var boxes = {};
+    var picks = el('div', { class: 'picks' }, PLATFORMS.concat([['tiktok', 'TikTok']]).map(function (pl) {
+      var box = boxes[pl[0]] = el('input', { type: 'checkbox' });
+      box.checked = pl[0] !== 'tiktok';
+      box.addEventListener('change', function () {
+        if (box.checked) Object.keys(boxes).forEach(function (k) { if ((k === 'tiktok') !== (pl[0] === 'tiktok')) boxes[k].checked = false; });
+        paint(true);
+      });
+      return el('label', { class: 'toggle' }, box, document.createTextNode(pl[1]));
+    }));
+    var platforms = function () { return Object.keys(boxes).filter(function (k) { return boxes[k].checked; }); };
+
+    var ok = el('input', { type: 'checkbox' });
+    var okText = el('span', {});
+    var okRow = el('label', { class: 'toggle full hide' }, ok, okText);
+    // A changed status, place or time needs a new check.
+    var paint = function (again) {
+      if (again) ok.checked = false;
+      var sure = status.value !== 'review';
+      okRow.classList.toggle('hide', !sure);
+      ok.required = sure;
+      if (sure) okText.textContent = checkedText(status.value, boxes.tiktok.checked);
+      chars.textContent = cap.value.length + ' / 2,200 characters';
+    };
+    cap.addEventListener('input', function () { paint(); });
+    status.addEventListener('change', function () { paint(true); });
+    when.addEventListener('change', function () { paint(true); });
+
+    var list = el('ol', { class: 'files' });
+    var input = el('input', { type: 'file', multiple: true, class: 'hide', accept: 'image/jpeg,image/png,image/webp,video/mp4' });
+    var addBtn = el('button', { type: 'button', class: 'btn', text: 'Add files', onclick: function () { input.click(); } });
+    input.addEventListener('change', function () {
+      var added = Array.prototype.slice.call(input.files);
+      input.value = '';
+      var problem = filesProblem(media.map(function (m) { return m.file; }).concat(added));
+      msg.textContent = problem;
+      if (problem) return;
+      added.forEach(function (f) { media.push({ file: f, url: URL.createObjectURL(f) }); });
+      // The video goes first, its cover after it.
+      media.sort(function (a, b) { return isVideo(b.file) - isVideo(a.file); });
+      paintFiles();
+    });
+    var paintFiles = function () {
+      var video = media.some(function (m) { return isVideo(m.file); });
+      list.replaceChildren.apply(list, media.map(function (m, i) {
+        var icon = function (text, label, off, act) { return el('button', { type: 'button', class: 'btn icon', text: text, 'aria-label': label + ' ' + m.file.name, disabled: off, onclick: act }); };
+        var move = function (n) {
+          media.splice(i, 1);
+          media.splice(i + n, 0, m);
+          paintFiles();
+          var b = list.children[i + n].querySelectorAll('button');
+          (b[n < 0 ? 0 : 1].disabled ? b[n < 0 ? 1 : 0] : b[n < 0 ? 0 : 1]).focus();
+        };
+        var kind = isVideo(m.file) ? 'Video' : video ? 'Cover' : String(i + 1);
+        return el('li', {},
+          isVideo(m.file) ? el('video', { src: m.url + '#t=0.1', preload: 'metadata', playsinline: true }) : el('img', { src: m.url, alt: '' }),
+          el('span', { class: 'fname', text: kind + ' · ' + m.file.name + ' · ' + sizeText(m.file.size) }),
+          el('span', { class: 'actions' },
+            video ? null : [icon('↑', 'Move up', i === 0, function () { move(-1); }), icon('↓', 'Move down', i === media.length - 1, function () { move(1); })],
+            icon('×', 'Remove', false, function () { URL.revokeObjectURL(m.url); media.splice(i, 1); msg.textContent = ''; paintFiles(); addBtn.focus(); })));
+      }));
+    };
+
+    var submit = function () {
+      var at = when.value.slice(0, 16), to = platforms();
+      var problem = !name.value.trim() ? 'Give it a name.'
+        : !to.length ? 'A post goes to at least one place.'
+        : !cap.value.trim() ? 'Write the caption first.'
+        : cap.value.length > 2200 ? 'The caption is too long.'
+        : whenProblem(status.value, at) || filesProblem(media.map(function (m) { return m.file; }));
+      if (!problem && status.value !== 'review' && !ok.checked) problem = 'Tick the box once you’ve checked it.';
+      if (problem) { msg.textContent = problem; return; }
+      var body = new FormData();
+      body.append('metadata', JSON.stringify({ sourceId: sourceId, name: name.value.trim(), caption: cap.value, when: at, platforms: to, status: status.value }));
+      media.forEach(function (m) { body.append('media', m.file, m.file.name); });
+      var busy = function (on) { Array.prototype.forEach.call(form.elements, function (x) { x.disabled = on; }); };
+      busy(true);
+      msg.textContent = media.length ? 'Uploading…' : 'Saving…';
+      syncPost(body).then(function (post) {
+        var open = dlg.open;
+        media.forEach(function (m) { URL.revokeObjectURL(m.url); });
+        if (open) dlg.close();
+        dlg.replaceChildren();
+        if (open && page === 'posts') openPostDrawer(post.id);
+      }).catch(function (err) { busy(false); paintFiles(); msg.textContent = syncError(err); });
+    };
+    var row = function (label, field, wide) { return el('label', { class: 'f' + (wide ? ' full' : '') }, document.createTextNode(label), field); };
+    var form = el('form', { class: 'pform', onsubmit: function (e) { e.preventDefault(); submit(); } },
+      row('Name', name, true),
+      el('div', { class: 'full' }, row('Caption', cap), chars),
+      row('Goes out (Shanghai time)', when), row('Status', status),
+      el('div', { class: 'f full', role: 'group', 'aria-label': 'Goes to' }, el('span', { class: 'flabel', text: 'Goes to' }), picks),
+      el('div', { class: 'f full' },
+        el('span', { class: 'flabel' }, el('span', { text: 'Media (optional)' }), addBtn), input,
+        el('p', { class: 'sub small', text: 'Up to 10 images, or one MP4 with a cover image. 20 MB in total.' }),
+        list),
+      okRow,
+      el('div', { class: 'actions full' }, el('button', { type: 'submit', class: 'btn primary', text: 'Add post' }), msg),
+      el('p', { class: 'sub small full', text: 'Adding a post here publishes nothing.' }));
+    paint();
+    return form;
   }
 
   var PLATFORMS = [['instagram', 'Instagram'], ['facebook', 'Facebook']];
@@ -1993,8 +2268,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var all = d.posts || [], posts = all;
 
     var missed = all.filter(function (p) { return groupOf(p) === 'approved' && isPast(p); });
-    alerts(missed.length ? [(missed.length === 1 ? '1 approved post' : missed.length + ' approved posts') + ' passed its time without going out, because it was never scheduled: ' +
-      missed.map(function (p) { return (p.name || 'Post') + ' (' + toolOf(p) + ')'; }).join(', ') + '.'] : []);
+    var waiting = all.filter(toConfirm).length;
+    alerts((missed.length ? [(missed.length === 1 ? '1 approved post' : missed.length + ' approved posts') + ' passed its time without going out, because it was never scheduled: ' +
+      missed.map(function (p) { return (p.name || 'Post') + ' (' + toolOf(p) + ')'; }).join(', ') + '.'] : []).concat(
+      waiting ? [plural(waiting, 'scheduled post', 'scheduled posts') + ' passed the planned time. Check on Instagram, Facebook or TikTok, then open the card and choose Record as posted.'] : []));
     // Soonest first; posts with no date go last.
     var order = function (a, b) { var x = a.when || '~', y = b.when || '~'; return x < y ? -1 : x > y ? 1 : 0; };
 
@@ -2003,10 +2280,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var box = el('input', { type: 'checkbox' });
     box.checked = showReview;
     box.addEventListener('change', function () { write('larkin-dash-grid-review', box.checked ? '1' : '0'); render(); });
-    var dated = all.filter(function (p) { return p.when && p.image && p.status !== 'changes' && (showReview || groupOf(p) !== 'review'); })
+    var dated = all.filter(function (p) { return p.when && (p.video || imagesOf(p).length) && p.status !== 'changes' && (showReview || groupOf(p) !== 'review'); })
       .sort(function (a, b) { return order(b, a); });
-    var pic = function (p) { return el('img', { src: p.image, alt: p.alt || p.name || '', loading: 'lazy' }); };
-    var dateText = function (p) { return shownStatus(p) === 'posted' ? 'Posted' : niceDate(p.when.split('T')[0]); };
+    var pic = function (p) { return thumbOf(p, p.alt || p.name || ''); };
+    var dateText = function (p) { return p.status === 'posted' ? 'Posted' : niceDate(p.when.split('T')[0]); };
 
     // Posts still to go out sit in their own grid, newest first like Instagram,
     // so it runs on into the posted grid and that grid
@@ -2019,8 +2296,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     // mirrors Instagram, so the Instagram grid shows both; TikTok posts are
     // their own rows with their own dates.
     var grid = function (mine, name, key) {
-      var upcoming = mine.filter(function (p) { return shownStatus(p) !== 'posted'; });
-      var live = mine.filter(function (p) { return shownStatus(p) === 'posted'; });
+      var upcoming = mine.filter(function (p) { return p.status !== 'posted'; });
+      var live = mine.filter(function (p) { return p.status === 'posted'; });
       // The newest four rows, so the board stays close; the rest on request.
       var SHOWN = 12, showAll = read(key) === '1';
       var more = live.length > SHOWN ? el('button', { type: 'button', class: 'link', style: 'text-align:left',
@@ -2047,7 +2324,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     POST_ORDER = [];
     var pcard = function (p) {
       POST_ORDER.push(p.id);
-      var thumb = el('span', { class: 'thumb' }, p.image ? pic(p) : null);
+      var thumb = el('span', { class: 'thumb' }, pic(p));
       if (p.video) {
         var play = el('span', { class: 'play' });
         play.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>';
@@ -2059,9 +2336,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         el('span', { class: 'txt' },
           el('span', { class: 't', text: p.name || 'Post' }),
           el('span', { class: 'w', text: p.when ? whenText(p.when) : 'No date yet' }),
-          late || isTikTok(p) ? el('span', { class: 'tags' },
+          late || toConfirm(p) || isTikTok(p) ? el('span', { class: 'tags' },
             isTikTok(p) ? el('span', { class: 'badge', text: 'TikTok' }) : null,
-            late ? el('span', { class: 'badge warn', text: 'Missed' }) : null) : null));
+            late ? el('span', { class: 'badge warn', text: 'Missed' }) : null,
+            toConfirm(p) ? el('span', { class: 'badge warn', text: 'Check it posted' }) : null) : null));
     };
     var cols = POST_COLS.map(function (c) {
       var mine = posts.filter(function (p) { return columnOf(p) === c[0]; }).sort(order);
@@ -2074,8 +2352,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     view.replaceChildren(
       el('div', { class: 'sec' },
         el('div', { class: 'sechead' }, el('h2', { text: 'Preview' }),
-          el('label', { class: 'toggle' }, box, document.createTextNode('Include posts to review'))),
-        el('p', { class: 'sub', text: 'One column per account. Coming up lists the posts still to go out, newest first, so the next one sits at the end, just before the posted grid. Below it, the posted grid matches @getlarkin tile for tile; the Facebook Page mirrors Instagram. A scheduled post counts as posted once its time has passed. Faded posts aren’t approved yet. Click a post to open it.' }),
+          el('div', { class: 'actions' },
+            el('label', { class: 'toggle' }, box, document.createTextNode('Include posts to review')),
+            el('button', { type: 'button', class: 'btn primary', text: 'Add post', onclick: openAddPost }))),
+        el('p', { class: 'sub', text: 'One column per account. Coming up lists the posts still to go out, newest first, so the next one sits at the end, just before the posted grid. Below it, the posted grid matches @getlarkin tile for tile; the Facebook Page mirrors Instagram. A scheduled post moves there once it’s recorded as posted. Faded posts aren’t approved yet. Click a post to open it.' }),
         previews),
       el('div', { class: 'sec' },
         el('h2', { text: 'Board' }),
