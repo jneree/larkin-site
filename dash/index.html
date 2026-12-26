@@ -67,6 +67,7 @@
   --c-alt: #A3ACBA;
   --c-bar-edge: rgba(21, 21, 21, .16);
   --area-top: .6;
+  --heat: 1%;
   --grid: #EBEEF1;
   --zero: #C0C8D2;
   /* Costs by kind */
@@ -111,6 +112,7 @@
   --c-alt: #7A7A86;
   --c-bar-edge: transparent;
   --area-top: .26;
+  --heat: .45%;
   --grid: #232327;
   --zero: #3C3C44;
   --k-subs: #6A6A76;
@@ -220,8 +222,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .sec.cols .dot.line, .sec.cols .dot.dash { width: 8px; height: 8px; border: 0; border-radius: 2px; background: currentColor; box-shadow: inset 0 0 0 1px var(--c-bar-edge); }
 
 .cards { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.cards.c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.cards.c6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .card { border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; background: var(--panel); transition: background-color .2s, border-color .2s; }
 .card .l { font-weight: 600; color: var(--title); }
 .card .n { display: block; font-size: 20px; line-height: 28px; color: var(--title); margin: 8px 0 2px; white-space: nowrap; }
@@ -271,9 +271,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .mbar span + span { box-shadow: inset 1px 0 0 var(--bg); }
 .mbar .pace { background: transparent; border: 1.5px dashed var(--ctl-hover); border-left: 0; border-radius: 0 4px 4px 0; box-shadow: none; }
 .mtotal { text-align: right; color: var(--title); font-weight: 600; white-space: nowrap; }
-/* Usage: longer names on the left. */
-.months.wide .mrow { grid-template-columns: 230px minmax(0, 1fr) 150px; }
-@media (max-width: 760px) { .months.wide .mrow { grid-template-columns: minmax(0, 1fr) auto; } }
 .mtotal .sub { display: block; font-weight: 400; }
 .mtable-wrap { overflow-x: auto; }
 .mtable { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -282,6 +279,9 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .mtable th { color: var(--sub); font-weight: 500; }
 .mtable th .dot { margin-right: 6px; vertical-align: 0; }
 .mtable td { color: var(--title); }
+/* Users: the more of a week's starters are still there, the more lime the cell. */
+.heat .h { text-align: center; border-left: 2px solid var(--bg); background: color-mix(in srgb, var(--lime) calc(var(--s) * var(--heat)), var(--subtle)); }
+.heat th:nth-child(n+3) { text-align: center; }
 
 /* Ads: range bar, four numbers, funnel, months table */
 .adsbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
@@ -322,13 +322,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .mtotal .neg { color: var(--down); }
 .mtotal .pos { color: var(--up); }
 
-/* Costs: one list per section, rows split by hairlines */
-.ledger { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-.ledger li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.ledger .name { font-weight: 600; color: var(--title); }
-.ledger .price { text-align: right; color: var(--title); font-weight: 500; white-space: nowrap; }
-.ledger .price .sub { display: block; font-weight: 400; }
-.ledger .unknown { color: var(--sub); font-weight: 400; }
 .badge { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 500; background: var(--b-bg); color: var(--b-fg); white-space: nowrap; }
 .badge.ok { background: var(--lime); color: var(--on-lime); font-weight: 600; }
 .badge.info { background: var(--b-info-bg); color: var(--b-info-fg); }
@@ -559,7 +552,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 @media (max-width: 1080px) {
   .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ads { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cards.c5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .main { padding: 28px 28px 96px; }
 }
 @media (max-width: 760px) {
@@ -587,7 +579,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   .btn.icon { width: 32px; }
   .tabs { gap: 20px; margin-left: -16px; margin-right: -16px; padding: 0 16px; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
-  .cards, .cards.c5, .cards.c6 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ads { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ad:hover { transform: none; box-shadow: none; }
   .post { grid-template-columns: minmax(0, 1fr); }
@@ -675,14 +667,12 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   var F = 'fill="currentColor"';
   var PAGES = [
     { id: 'home', name: 'Overview', part: 'growth', icon: '<path ' + F + ' d="M2 13.2a.8.8 0 0 0 .8.8h10.4a.8.8 0 0 0 0-1.6H3.6V2.8a.8.8 0 0 0-1.6 0v10.4z"/><path ' + F + ' d="M13.700 4.300a.8.8 0 0 0-1.100-1.100L9.500 6.300 7.600 4.400a.8.8 0 0 0-1.100 0L4.300 6.600a.8.8 0 1 0 1.100 1.100L7 6.100l1.900 1.900a.8.8 0 0 0 1.100 0l3.700-3.700z"/>' },
+    { id: 'users', name: 'Users', part: 'users', icon: '<path ' + F + ' d="M8 1.800a2.900 2.900 0 1 0 0 5.800 2.900 2.900 0 0 0 0-5.800z"/><path ' + F + ' d="M2.600 13.300c0-2.600 2.400-4.500 5.400-4.500s5.400 1.900 5.400 4.500a.9.9 0 0 1-.9.9H3.500a.9.9 0 0 1-.9-.9z"/>' },
     { id: 'ads', name: 'Ads', part: 'ads', icon: '<path ' + F + ' d="M12.6 2.1a.9.9 0 0 0-1.4-.8L6.4 4.4H3.6A1.6 1.6 0 0 0 2 6v2.9a1.6 1.6 0 0 0 1.6 1.6h.2l.6 3a1.1 1.1 0 0 0 1 .9h.9a1.1 1.1 0 0 0 1-1.3l-.5-2.4 4.4 2.8a.9.9 0 0 0 1.4-.8V2.1z"/><path ' + F + ' d="M13.9 5.6a.65.65 0 0 1 .9.2 3.2 3.2 0 0 1 0 3.3.65.65 0 1 1-1.1-.7 1.9 1.9 0 0 0 0-1.9.65.65 0 0 1 .2-.9z"/>' },
     { id: 'posts', name: 'Posts', part: 'posts', icon: '<path ' + F + ' fill-rule="evenodd" d="M3.6 2A1.6 1.6 0 0 0 2 3.6v8.8A1.6 1.6 0 0 0 3.6 14h8.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 12.4 2H3.6zm2 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-2.1 5.4 2.6-3 1.8 1.6 2.5-3.2 2.1 3v1.6h-9z"/>' },
     { id: 'website', name: 'Website', part: 'site', periods: true, icon: '<path ' + F + ' fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM3 7.4a5 5 0 0 1 2.900-3.800A9.300 9.300 0 0 0 5.200 7.400H3zm0 1.200h2.200a9.300 9.300 0 0 0 .700 3.800A5 5 0 0 1 3 8.600zm3.400 0h3.200c-.1 1.800-.7 3.300-1.600 4.300-.9-1-1.500-2.500-1.600-4.300zm3.200-1.200H6.400C6.500 5.600 7.100 4.100 8 3.100c.9 1 1.500 2.500 1.600 4.300zm1.200 1.200H13a5 5 0 0 1-2.900 3.800 9.300 9.300 0 0 0 .7-3.800zm2.200-1.200h-2.200a9.300 9.300 0 0 0-.7-3.800A5 5 0 0 1 13 7.400z"/>' },
-    { id: 'app', name: 'App', part: 'site', icon: '<path ' + F + ' fill-rule="evenodd" d="M5.600 1A1.600 1.600 0 0 0 4 2.600v10.800A1.600 1.600 0 0 0 5.600 15h4.800a1.600 1.600 0 0 0 1.600-1.600V2.600A1.600 1.600 0 0 0 10.400 1H5.600zM7 11.900a.65.65 0 1 0 0 1.300h2a.65.65 0 1 0 0-1.300H7z"/>' },
-    { id: 'usage', name: 'Usage', part: 'usage', icon: '<path ' + F + ' d="M8 1.800a2.900 2.900 0 1 0 0 5.800 2.900 2.900 0 0 0 0-5.800z"/><path ' + F + ' d="M2.600 13.300c0-2.600 2.400-4.500 5.400-4.500s5.400 1.900 5.400 4.500a.9.9 0 0 1-.9.9H3.500a.9.9 0 0 1-.9-.9z"/>' },
     { id: 'emails', name: 'Emails', part: 'emails', icon: '<path ' + F + ' d="M3.600 2.500A1.600 1.600 0 0 0 2 4.100v.4l6 3.700 6-3.700v-.4a1.600 1.600 0 0 0-1.600-1.600H3.600z"/><path ' + F + ' d="M14 6 8.400 9.500a.75.75 0 0 1-.8 0L2 6v5.900a1.600 1.600 0 0 0 1.600 1.600h8.800a1.600 1.600 0 0 0 1.600-1.600V6z"/>' },
-    { id: 'costs', name: 'Costs', part: 'costs', icon: '<path ' + F + ' fill-rule="evenodd" d="M3.600 1.500A1.600 1.600 0 0 0 2 3.100v10.600a.8.8 0 0 0 1.200.7l1.300-.8 1.300.8a.8.8 0 0 0 .8 0L8 13.600l1.400.8a.8.8 0 0 0 .8 0l1.300-.8 1.300.8a.8.8 0 0 0 1.200-.7V3.100a1.600 1.600 0 0 0-1.600-1.600H3.600zM5 5.100a.65.65 0 0 0 0 1.300h6a.65.65 0 1 0 0-1.300H5zm0 2.800a.65.65 0 0 0 0 1.300h6a.65.65 0 1 0 0-1.300H5z"/>' }
-    ,{ id: 'credits', name: 'Credits', part: 'credits', icon: '<path ' + F + ' fill-rule="evenodd" d="M3 2.500A1.500 1.500 0 0 0 1.500 4v8A1.500 1.500 0 0 0 3 13.500h9.500A1.500 1.500 0 0 0 14 12v-1.300h-3a2.700 2.700 0 0 1 0-5.400h3V4a1.500 1.500 0 0 0-1.500-1.500H3zm8 4.100a1.400 1.400 0 0 0 0 2.800h3.500V6.600H11zm.2 2.050a.65.65 0 1 0 0-1.300.65.65 0 0 0 0 1.300z"/>' }
+    { id: 'credits', name: 'Credits', part: 'credits', icon: '<path ' + F + ' fill-rule="evenodd" d="M3 2.500A1.500 1.500 0 0 0 1.500 4v8A1.500 1.500 0 0 0 3 13.500h9.500A1.500 1.500 0 0 0 14 12v-1.300h-3a2.700 2.700 0 0 1 0-5.400h3V4a1.500 1.500 0 0 0-1.500-1.500H3zm8 4.100a1.400 1.400 0 0 0 0 2.800h3.500V6.600H11zm.2 2.050a.65.65 0 1 0 0-1.300.65.65 0 0 0 0 1.300z"/>' }
   ];
   var PERIODS = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', 'Last 7 days'], ['14d', 'Last 14 days'], ['30d', 'Last 30 days']];
   var MAIN = 'var(--c-main)', ALT = 'var(--c-alt)', UP = 'var(--up)', DOWN = 'var(--down)';
@@ -716,16 +706,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   function niceDate(iso) { return dayOf(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); }
   function longDate(iso) { return dayOf(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
   function current() { return PAGES.filter(function (p) { return p.id === page; })[0]; }
-  // The App tab has its own range bar, like the Ads tab; the Website tab keeps the shared switch.
-  var APP_RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', '7D'], ['30d', '30D'], ['all', 'All time']];
-  var appRange = read('larkin-dash-app-range') || '7d';
-  if (!APP_RANGES.some(function (r) { return r[0] === appRange; })) appRange = '7d';
-  // The Usage tab asks the server for one range at a time.
-  var USAGE_RANGES = [['7d', '7D'], ['30d', '30D'], ['all', 'All time']];
-  var usageRange = read('larkin-dash-usage-range') || '30d';
-  if (!USAGE_RANGES.some(function (r) { return r[0] === usageRange; })) usageRange = '30d';
-  var usageByRange = {};
-  function curPeriod() { return page === 'app' ? appRange : page === 'usage' ? usageRange : period; }
+  // The Users tab counts per day whatever range the Website tab is on.
+  function curPeriod() { return page === 'users' ? '30d' : period; }
   function pick(list, key) { key = key || curPeriod(); return (list || []).filter(function (p) { return p.key === key; })[0] || null; }
   function el(tag, attrs) {
     var n = document.createElement(tag);
@@ -761,8 +743,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (have && !force && Date.now() - new Date(have.updatedAt).getTime() < 60000) return;
     loading[part] = true;
     if (current().part === part && !have) render(); else frame();
-    var asked = part === 'usage' ? usageRange : null;
-    fetch(API + '?part=' + part + (asked ? '&range=' + asked : ''), { headers: { 'x-dashboard-key': code }, cache: 'no-store' })
+    fetch(API + '?part=' + part, { headers: { 'x-dashboard-key': code }, cache: 'no-store' })
       .then(function (r) {
         if (r.status === 401) { write(KEY, null); showLock('That passcode didn’t work.'); throw null; }
         if (!r.ok) throw new Error('status ' + r.status);
@@ -770,11 +751,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       })
       .then(function (json) {
         var first = !cache[part];
-        if (asked) {
-          usageByRange[asked] = json;
-          // The range changed while this was on its way: keep it for later, show the one chosen.
-          if (asked !== usageRange) { json = usageByRange[usageRange]; first = false; }
-        }
         cache[part] = json;
         failed[part] = false;
         $('lock').classList.add('hide');
@@ -784,7 +760,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       .catch(function (err) { if (err !== null) failed[part] = true; return false; })
       .then(function (first) {
         loading[part] = false;
-        if (asked && asked !== usageRange) { load(part, false); return; }
         if ($('shell').classList.contains('hide')) return;
         // The Overview also shows what waits on the Posts and Emails tabs.
         if (current().part === part || (page === 'home' && HOME_ALSO.indexOf(part) >= 0)) render(first && current().part === part); else frame();
@@ -839,12 +814,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (!d) { view.innerHTML = loading[p.part] ? skeleton() : ''; return; }
     if (page === 'home') renderHome(d, view, animate);
     else if (page === 'ads') renderAds(d, view, animate);
-    else if (page === 'website') renderSite(d, view, false, animate);
-    else if (page === 'app') renderSite(d, view, true, animate);
+    else if (page === 'website') renderSite(d, view, animate);
+    else if (page === 'users') renderUsers(d, view, animate);
     else if (page === 'posts') renderPosts(d, view);
-    else if (page === 'costs') renderCosts(d, view);
     else if (page === 'credits') renderCredits(d, view, animate);
-    else if (page === 'usage') renderUsage(d, view, animate);
     else renderEmails(d, view);
     if (animate) {
       view.classList.remove('enter');
@@ -1347,7 +1320,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
   /* ---------- Website and App ---------- */
 
-  function renderSite(d, view, app, animate) {
+  function renderSite(d, view, animate) {
     if (d.source !== 'ok') {
       alerts([d.source === 'not_connected' ? 'PostHog isn’t connected, so these numbers are missing.' : 'PostHog didn’t answer: ' + d.source]);
       view.replaceChildren();
@@ -1357,196 +1330,22 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var w = pick(d.periods);
     if (!w) { view.replaceChildren(); return; }
     var share = function (n) { return w.visitors ? pct(n, w.visitors) + ' of visitors' : ''; };
-    // App: each number against the same span just before (none for Today, still going, or All time).
-    var p = app ? pick(d.periods, 'prev-' + appRange) : null;
-    // All time is shown from the first day the app was used.
-    var firstUse = app && appRange === 'all' ? fromFirstUse((d.daily || []).filter(function (r) { return r.date >= w.from; }))[0] : null;
-    var shown = firstUse ? { from: firstUse.date, to: w.to } : w;
-    // The median person transcribing, in hours, Larkin's own account left out (from the server).
-    var perUser = function (x) { return x && x.medianMinutes != null ? x.medianMinutes / 60 : null; };
-    // The change in percent, or in the number's own unit when it's new or above 999%.
-    var moved = function (now, was, fmt, good) {
-      var diff = now - was;
-      if (Math.abs(diff) < 0.005) return { text: 'No change', tone: '' };
-      var share = was > 0 ? Math.round(100 * Math.abs(diff) / was) : null;
-      if (share === 0) return { text: 'No change', tone: '' };
-      var text = (diff > 0 ? '+' : '−') + (share == null || share > 999 ? fmt(Math.abs(diff)) : share + '%');
-      return { text: text, tone: good === 'up' ? (diff > 0 ? 'up' : 'down') : '' };
-    };
-    var big = function (lbl, value, now, was, detail, good, fmt) {
-      var c = p && was != null && now != null ? moved(now, was, fmt || num, good) : null;
-      return '<div class="card kpi"><span class="l">' + esc(lbl) + '</span><div class="nrow"><span class="n">' + esc(value) + '</span>' +
-        (c ? '<span class="delta' + (c.tone ? ' ' + c.tone : '') + '">' + esc(c.text) + '</span>' : '') + '</div><span class="sub small">' + esc(detail) + '</span></div>';
-    };
-    var tiles = app ? [
-      big('App installs', num(w.installs), w.installs, p && p.installs, p ? num(p.installs) + ' before' : rangeText(shown), 'up'),
-      big('Active app users', num(w.activeUsers), w.activeUsers, p && p.activeUsers, p ? num(p.activeUsers) + ' before' : rangeText(shown), 'up'),
-      big('Users transcribing', num(w.transcribers), w.transcribers, p && p.transcribers, p ? num(p.transcribers) + ' before' : rangeText(shown), 'up'),
-      big('Hours transcribed', hoursText(w.minutes / 60), w.minutes / 60, p && p.minutes / 60, p ? hoursText(p.minutes / 60) + ' before' : num(w.minutes) + ' minutes', 'up', hoursText),
-      big('Time per user', userTime(perUser(w)), perUser(w), p && perUser(p), p ? userTime(perUser(p)) + ' before · median' : 'Median, our own account left out', 'up', userTime),
-      big('Transcription cost', money(w.cost), w.cost, p && p.cost, p ? money(p.cost) + ' before' : (w.minutes ? money(w.cost / (w.minutes / 60)) + ' an hour · estimate' : 'Estimate'), null, money)
-    ] : [
+    var tiles = [
       card('Website visitors', num(w.visitors), rangeText(w)),
       card('Reserve clicks', num(w.reserveClicks), share(w.reserveClicks)),
       card('Beta signups', num(w.betaSignups), share(w.betaSignups)),
       card('Reservations paid', num(w.reservationsPaid), share(w.reservationsPaid))
     ];
-    // Per hour PostHog only gives active users; per day also who transcribed.
-    var series = app ? [
-      { label: 'Active app users', color: 'var(--lime)', get: function (r) { return r.activeUsers; }, text: num, line: true }
-    ].concat(slotWord() === 'day' && (d.daily || []).some(function (r) { return r.transcribers != null; }) ? [
-      { label: 'Users transcribing', color: 'var(--c-alt)', get: function (r) { return r.transcribers || 0; }, text: num, line: true }
-    ] : []) : [
-      { label: 'Website visitors', color: 'var(--lime)', get: function (r) { return r.visitors; }, text: num }
-    ];
-    var bar = '';
-    if (app) {
-      var title = appRange === 'all' ? 'All time' : appRange === 'today' ? 'Today' : appRange === 'yesterday' ? 'Yesterday' : 'Last ' + (appRange === '7d' ? 7 : 30) + ' days';
-      bar = '<div class="adsbar"><div><b>' + esc(title) + '</b><span class="sub">' + esc(rangeText(shown)) +
-        (p ? ' · changes against ' + esc(rangeText(p)) : '') + '</span></div><div class="seg" role="group" aria-label="Date range">' + APP_RANGES.map(function (r) {
-          return '<button type="button" class="btn" data-app-range="' + r[0] + '" aria-pressed="' + (r[0] === appRange) + '">' + esc(r[1]) + '</button>';
-        }).join('') + '</div></div>';
-    }
-    var html = bar + '<div class="cards' + (app ? ' kpis' : '') + ' c' + tiles.length + '">' + tiles.join('') + '</div>' +
-      '<div class="sec"><div class="sechead"><h3>' + esc(series.length > 1 ? 'App users per ' + slotWord() : series[0].label + ' per ' + slotWord()) + '</h3>' +
-      (series.length > 1 ? legend(series) : '<span class="sub small">' + esc(rangeText(w)) + '</span>') + '</div><div class="chart" id="chart"></div></div>';
-    var draws = [function (a) { graph($('chart'), slots(d, w), series, num, true, a); }];
-    if (app) html += appHistory(d, w, draws);
-    view.innerHTML = html + '<p class="sub small">The same counts as the Morning dashboard in PostHog, on whole days in Singapore time.' +
-      (app ? ' Transcription cost is an estimate: minutes × Deepgram’s list rate. Users are counted once per range, so a range’s users aren’t the sum of its days.' : '') + '</p>';
-    Array.prototype.forEach.call(view.querySelectorAll('[data-app-range]'), function (b) {
-      b.addEventListener('click', function () { appRange = b.getAttribute('data-app-range'); write('larkin-dash-app-range', appRange); render(true); });
-    });
-    redraw = function () { draws.forEach(function (f) { f(false); }); };
-    draws.forEach(function (f) { f(animate); });
+    var series = [{ label: 'Website visitors', color: 'var(--lime)', get: function (r) { return r.visitors; }, text: num }];
+    view.innerHTML = '<div class="cards">' + tiles.join('') + '</div>' +
+      '<div class="sec"><div class="sechead"><h3>Website visitors per ' + slotWord() + '</h3><span class="sub small">' + esc(rangeText(w)) + '</span></div><div class="chart" id="chart"></div></div>' +
+      '<p class="sub small">The same counts as the Morning dashboard in PostHog, on whole days in Singapore time.</p>';
+    var draw = function (a) { graph($('chart'), slots(d, w), series, num, true, a); };
+    redraw = function () { draw(false); };
+    draw(animate);
   }
 
-  // Time per user: minutes under an hour, else hours to one decimal.
-  function userTime(h) { return h == null || isNaN(h) ? '–' : h < 1 ? Math.round(h * 60) + ' min' : num(Math.round(h * 10) / 10) + ' h'; }
   function hoursText(h) { return h == null || isNaN(h) ? '–' : num(Math.round(h * 10) / 10) + ' h'; }
-
-  /// The App tab below the main graph: transcription per day, then growth
-  /// week by week. Adds a draw function per graph to `draws`.
-  function appHistory(d, w, draws) {
-    var HOURS = { label: 'Hours transcribed', color: 'var(--lime)', get: function (r) { return r.hours; }, text: hoursText, line: true };
-    var COST = { label: 'Transcription cost', color: 'var(--c-alt)', get: function (r) { return r.cost; }, text: money, line: true };
-    var PER_USER = { label: 'Time per user', color: 'var(--lime)', get: function (r) { return r.perUser; }, text: userTime, line: true, area: true };
-    var dollars = function (v) { return '$' + v; }, h = function (v) { return v + ' h'; };
-    var chartBox = function (id, title, side) {
-      return '<div class="sec"><div class="sechead"><h3>' + esc(title) + '</h3>' + (side ? '<span class="sub small">' + esc(side) + '</span>' : '') + '</div><div class="chart" id="' + id + '"></div></div>';
-    };
-    var out = '';
-
-    // Per day over the chosen days. PostHog gives no minutes per hour here,
-    // so Today and Yesterday show the last 14 days.
-    var daily = d.daily || [];
-    if (daily.length) {
-      var span = slotWord() === 'hour' ? { from: daily[Math.max(0, daily.length - 14)].date, to: daily[daily.length - 1].date } : w;
-      var now = dayNow(d);
-      var inSpan = fromFirstUse(daily.filter(function (r) { return r.date >= span.from && r.date <= span.to && r.date < now; }));
-      if (inSpan.length) span = { from: inSpan[0].date, to: span.to };
-      var days = inSpan.map(function (r) {
-        var hrs = (r.minutes || 0) / 60;
-        return { label: niceDate(r.date), tip: longDate(r.date), hours: hrs, cost: r.cost || 0, perUser: r.transcribers ? hrs / r.transcribers : 0 };
-      });
-      // Hours per user transcribing: the day's hours over the people who transcribed that day.
-      if (daily.some(function (r) { return r.transcribers != null; })) {
-        out += '<div class="sec"><div class="sechead"><div><h2>Time transcribed per user, per day</h2><p class="sub">Each day’s hours divided by the people who transcribed that day.</p></div>' +
-          '<span class="sub small">' + esc(rangeText(span)) + (w.medianMinutes != null ? ' · median ' + userTime(w.medianMinutes / 60) + ' per user over the period' : '') + '</span></div>' +
-          '<div class="chart" id="chart-per-user"></div></div>';
-        draws.push(function (a) { graph($('chart-per-user'), days, [PER_USER], userTime, false, a); });
-      }
-      out += '<div class="sec"><h2>Transcription</h2><div class="duo">' +
-        chartBox('chart-day-hours', 'Hours transcribed per day', rangeText(span)) +
-        chartBox('chart-day-cost', 'Cost per day', rangeText(span)) + '</div></div>';
-      draws.push(function (a) { graph($('chart-day-hours'), days, [HOURS], h, false, a); });
-      draws.push(function (a) { graph($('chart-day-cost'), days, [COST], dollars, false, a); });
-    }
-
-    // Growth: the last full week against the week before, then every week.
-    // Leave out the empty weeks before the app had any use.
-    var weeks = d.weekly || [];
-    var first = 0;
-    while (first < weeks.length - 1 && !weeks[first].minutes && !weeks[first].activeUsers && !weeks[first].installs) first++;
-    weeks = weeks.slice(Math.max(0, first - 1));
-    if (weeks.length >= 3) {
-      var last = weeks.length - 1, full = weeks[last - 1], before = weeks[last - 2];
-      var trend = function (label, now, was, fmt, good) {
-        var c = change(now, was, false, good);
-        return '<div class="card"><span class="l">' + esc(label) + '</span><div class="nrow"><span class="n">' + esc(fmt(now)) + '</span>' +
-          '<span class="delta' + (c.tone ? ' ' + c.tone : '') + '">' + esc(c.text) + '</span></div>' +
-          '<span class="sub small">' + esc(fmt(was)) + ' the week before</span></div>';
-      };
-      var rows = weeks.map(function (r, i) {
-        return { label: niceDate(r.week), tip: 'Week of ' + niceDate(r.week) + (i === last ? ', so far' : ''), hours: r.minutes / 60, cost: r.cost, activeUsers: r.activeUsers, installs: r.installs, transcribers: r.transcribers };
-      });
-      out += '<div class="sec"><div class="sechead"><h2>Growth, week by week</h2><span class="sub small">Week of ' + esc(niceDate(full.week)) + ' against the week of ' + esc(niceDate(before.week)) + '</span></div>' +
-        '<div class="cards">' +
-        trend('Hours transcribed', full.minutes / 60, before.minutes / 60, hoursText, 'up') +
-        trend('Transcription cost', full.cost, before.cost, money, null) +
-        trend('Active app users', full.activeUsers, before.activeUsers, num, 'up') +
-        trend('Users transcribing', full.transcribers, before.transcribers, num, 'up') +
-        '</div><div class="duo">' +
-        chartBox('chart-wk-hours', 'Hours transcribed per week') +
-        chartBox('chart-wk-cost', 'Cost per week') +
-        chartBox('chart-wk-users', 'Active app users per week') +
-        chartBox('chart-wk-installs', 'Installs per week') +
-        '</div><p class="sub small">Weeks start on Monday. The last week is still going.</p></div>';
-      draws.push(function (a) { graph($('chart-wk-hours'), rows, [HOURS], h, false, a); });
-      draws.push(function (a) { graph($('chart-wk-cost'), rows, [COST], dollars, false, a); });
-      draws.push(function (a) { graph($('chart-wk-users'), rows, [{ label: 'Active app users', color: 'var(--lime)', get: function (r) { return r.activeUsers; }, text: num, line: true }], num, true, a); });
-      draws.push(function (a) { graph($('chart-wk-installs'), rows, [{ label: 'Installs', color: 'var(--lime)', get: function (r) { return r.installs; }, text: num, line: true }], num, true, a); });
-    }
-    return out;
-  }
-
-  /* ---------- Costs ---------- */
-
-  var SECTIONS = [['product', 'Product'], ['marketing', 'Marketing'], ['tools', 'Tools'], ['hardware', 'Hardware']];
-  function priceText(c) {
-    if (c.amount == null) return '<span class="unknown">Price unknown</span>';
-    if (c.amount === 0) return 'Free';
-    var t = (c.currency === 'SGD' ? 'S' : '') + money(c.amount);
-    if (!c.every) return t + ' once';
-    return t + (c.every === 1 ? ' a month' : c.every === 12 ? ' a year' : ' every ' + c.every + ' months');
-  }
-  function costRow(c) {
-    var detail = [c.what, c.note].filter(Boolean).join('. ');
-    var under = [];
-    if (c.perMonth != null && (c.currency !== 'USD' || c.every !== 1)) under.push('About ' + money(c.perMonth) + ' a month');
-    if (c.next) under.push('Next ' + niceDate(c.next));
-    return '<li><div><div class="name">' + esc(c.name) + '</div><div class="sub">' + esc(detail) + '</div></div>' +
-      '<div class="price">' + priceText(c) + (under.length ? '<span class="sub small">' + esc(under.join(' · ')) + '</span>' : '') + '</div></li>';
-  }
-  function renderCosts(d, view) {
-    var t = d.totals, a = d.ads;
-    var notes = (d.alerts || []).slice();
-    if (a.source !== 'ok') notes.push(a.source === 'not_connected' ? 'Meta isn’t connected, so ad spend is missing.' : 'Meta didn’t answer: ' + a.source);
-    alerts(notes);
-    var span = a.from ? rangeText({ from: a.from, to: a.to }) : '';
-    var tiles = [
-      card('Per month', money(t.month), 'Services and the last 30 days of ads'),
-      card('Services', money(t.monthly), 'About ' + money(t.yearly) + ' a year'),
-      card('Ads, last 30 days', money(a.spend30), span),
-      card('Hardware', money(t.hardware), 'NOA Labs prototype contract')
-    ];
-    var html = '<div class="cards">' + tiles.join('') + '</div>' + monthsSection(d);
-    SECTIONS.forEach(function (sec) {
-      var rows = d.costs.filter(function (c) { return c.section === sec[0]; });
-      var items = rows.map(costRow);
-      if (sec[0] === 'marketing') {
-        items.unshift('<li><div><div class="name">Meta ads</div><div class="sub">Facebook and Instagram ads. Read from Meta every 10 minutes.</div></div>' +
-          '<div class="price">' + money(a.spend30) + '<span class="sub small">Last 30 days</span></div></li>');
-      }
-      if (!items.length) return;
-      var monthly = rows.reduce(function (s, c) { return s + (c.perMonth || 0); }, 0) + (sec[0] === 'marketing' ? (a.spend30 || 0) : 0);
-      var side = sec[0] === 'hardware' ? '' : money(Math.round(monthly * 100) / 100) + ' a month';
-      html += '<div class="sec"><div class="sechead"><h3>' + sec[1] + '</h3><span class="sub small">' + esc(side) + '</span></div><ul class="ledger">' + items.join('') + '</ul></div>';
-    });
-    var unknown = t.unknown.length ? ' Not counted because the price isn’t known: ' + t.unknown.join(', ') + '.' : '';
-    html += '<p class="sub small">Prices come from the receipts in Gmail. Singapore dollars count at US$' + d.rates.SGD + '.' + esc(unknown) + '</p>';
-    view.innerHTML = html;
-  }
 
   /* ---------- Credits: Deepgram and OpenAI, prepaid ---------- */
 
@@ -1731,198 +1530,130 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     draws.forEach(function (f) { f(animate); });
   }
 
-  /* ---------- Usage: how people use the app, from PostHog ---------- */
+  /* ---------- Users: are they more, do they stay, do they use it, do they pay ---------- */
 
-  // Each screen's colour; the conversation page carries the lime.
-  var SCREEN_COLORS = { conversation: 'var(--c-main)', home: 'var(--k-talk)', mirror: 'var(--k-ai)', day: 'var(--k-subs)', chronicles: 'var(--k-subs)', settings: 'var(--k-subs)', ask: 'var(--k-subs)' };
-  // Minutes as people say them: 40 sec, 4.8 min, 1 h 5 min.
+  // Minutes as people say them: 40 min, 2 h, 1 h 5 min.
   function mins(m) {
     if (m == null) return '–';
-    if (m < 1) return m < 5 / 60 ? 'a few sec' : Math.round(m * 60) + ' sec';
-    if (m < 60) return num(Math.round(m * 10) / 10) + ' min';
-    var h = Math.floor(m / 60), r = Math.round(m - h * 60);
-    return h + ' h' + (r ? ' ' + r + ' min' : '');
+    m = Math.round(m);
+    var h = Math.floor(m / 60), r = m % 60;
+    return h ? h + ' h' + (r ? ' ' + r + ' min' : '') : r + ' min';
   }
 
-  function renderUsage(d, view, animate) {
-    if (d.source === 'not_connected') { alerts(['PostHog isn’t connected: the server is missing POSTHOG_QUERY_KEY.']); view.innerHTML = ''; return; }
-    alerts(d.source && d.source !== 'ok' ? [d.source] : []);
-    if (!d.onboarding) { view.innerHTML = '<p class="sub">Nothing to show yet.</p>'; return; }
-    var active = d.active || 0, ob = d.onboarding, sh = d.sharing || {}, conv = d.conversation || {};
-    var span = rangeText({ from: d.from, to: d.to });
+  function renderUsers(d, view, animate) {
+    if (d.source === 'not_connected') { alerts(['PostHog isn’t connected: the server is missing POSTHOG_QUERY_KEY.']); view.replaceChildren(); return; }
+    alerts(d.source === 'ok' ? [] : ['The numbers couldn’t be read again (' + d.source + ').' + (d.at ? ' These are from ' + new Date(d.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + '.' : '')]);
+    if (!d.growth) { view.innerHTML = '<p class="sub">Nothing to show yet.</p>'; return; }
+    var g = d.growth, r = d.retention, h = d.habit, months = d.limits || [], lim = months[months.length - 1];
+    var now = h.last7, was = h.before7, next = r.nextWeek;
+    var span = rangeText({ from: addDays(d.day, -7), to: addDays(d.day, -1) });
 
-    // 1. The range.
-    var title = usageRange === 'all' ? 'All time' : 'Last ' + (usageRange === '7d' ? 7 : 30) + ' days';
-    var bar = '<div class="adsbar"><div><b>' + esc(title) + '</b><span class="sub">' + esc(span) + ' · ' + esc(plural(active, 'person', 'people')) + ' opened the app</span></div>' +
-      '<div class="seg" role="group" aria-label="Date range">' + USAGE_RANGES.map(function (r) {
-        return '<button type="button" class="btn" data-usage-range="' + r[0] + '" aria-pressed="' + (r[0] === usageRange) + '">' + esc(r[1]) + '</button>';
-      }).join('') + '</div></div>';
-
-    // 2. Four numbers.
-    var big = function (lbl, value, detail) {
-      return '<div class="card kpi"><span class="l">' + esc(lbl) + '</span><div class="nrow"><span class="n">' + esc(value) + '</span></div><span class="sub small">' + esc(detail) + '</span></div>';
+    // 1. One number per question.
+    var big = function (lbl, value, detail, a, b) {
+      var c = b ? change(a, b, false, 'up') : null;
+      return '<div class="card kpi"><span class="l">' + esc(lbl) + '</span><div class="nrow"><span class="n">' + esc(value) + '</span>' +
+        (c ? '<span class="delta' + (c.tone ? ' ' + c.tone : '') + '">' + esc(c.text) + '</span>' : '') + '</div><span class="sub small">' + esc(detail) + '</span></div>';
     };
-    var kpis = '<div class="cards kpis">' +
-      big('Time in the app', d.appMinutesPerWeek == null ? '–' : mins(d.appMinutesPerWeek), 'a week per person · ' + mins(d.minutesPerDay) + ' a day') +
-      big('Onboarding', mins(ob.medianMinutes), ob.started ? num(ob.finished) + ' of ' + num(ob.started) + ' finished (' + pct(ob.finished, ob.started) + ') · median time' : 'Nobody started in this range') +
-      big('Conversation page', num(conv.people), pct(conv.people, active) + ' of active people · ' + plural(conv.views, 'visit', 'visits')) +
-      big('Shared a link', num(sh.people), plural(sh.links == null ? sh.newLinks : sh.links, 'link', 'links') + (sh.opens == null ? '' : ' · opened ' + plural(sh.opens, 'time', 'times'))) +
-      '</div>';
+    var kpis = '<div class="sec"><p class="sub">Last 7 days (' + esc(span) + ') against the 7 days before. Larkin’s own account is left out.</p><div class="cards kpis">' +
+      big('New accounts', num(g.last7), num(g.before7) + ' the 7 days before · ' + num(g.accounts) + ' in all', g.last7, g.before7) +
+      big('Came back the next week', pct(next.people, next.of), next.of ? num(next.people) + ' of ' + num(next.of) + ' people, over ' + plural(next.weeks, 'start week', 'start weeks') : 'Nobody has had a next week yet') +
+      big('People a day', num(now.perDay), num(was.perDay) + ' the 7 days before · ' + num(now.users) + ' over the week', now.perDay, was.perDay) +
+      (lim ? big('Reached the 8 free hours', num(lim.reached), 'This month · ' + num(lim.close) + ' more close · ' + num(lim.subscribed) + ' subscribed') : '') +
+      '</div></div>';
 
-    // 3. Onboarding step by step: who reached each step, and how long it took.
-    var steps = ob.steps || [], start = ob.started || 0, worst = -1, worstLoss = 0;
-    // People who reached a step but not the next one left on that step.
-    var left = function (i) { return i < steps.length - 1 ? steps[i].people - steps[i + 1].people : 0; };
-    steps.forEach(function (s, i) { if (left(i) > worstLoss) { worstLoss = left(i); worst = i; } });
-    var obRows = steps.map(function (s, i) {
-      var lost = left(i);
-      return '<div class="mrow"><div class="mname"><b>' + esc(s.label) + '</b>' + (lost > 0 ? '<span class="delta' + (i === worst ? ' down' : '') + '">' + esc(num(lost)) + ' left here</span>' : '') + '</div>' +
-        '<div class="mbar" role="img" aria-label="' + esc(s.label + ': ' + s.people + ' people') + '"><span style="width:' + (start ? (100 * s.people / start).toFixed(1) : 0) + '%;background:' + (s.stage === 'complete' ? 'var(--lime)' : 'var(--c-alt)') + '"></span></div>' +
-        '<div class="mtotal">' + esc(plural(s.people, 'person', 'people')) + '<span class="sub small">' + esc(pct(s.people, start) + (s.medianMinutes == null ? '' : ' · ' + mins(s.medianMinutes) + ' here')) + '</span></div></div>';
-    }).join('');
-    var onboarding = '<div class="sec"><div><h2>Onboarding</h2><p class="sub">People who started onboarding in this range, step by step. The time is the median spent on each step. ' +
-      (ob.finished ? esc(num(ob.within10) + ' of ' + num(ob.finished) + ' who finished did it within 10 minutes.') : '') +
-      (worst >= 0 ? ' The most people leave on <b>' + esc(steps[worst].label) + '</b> (' + esc(plural(worstLoss, 'person', 'people')) + ').' : '') + '</p></div>' +
-      (start ? '<div class="months">' + obRows + '</div>' : '<p class="sub">Nobody started onboarding in this range.</p>') + '</div>';
+    var chartBox = function (id, title, side) {
+      return '<div class="sec"><div class="sechead"><h3>' + esc(title) + '</h3>' + (side || '') + '</div><div class="chart" id="' + id + '"></div></div>';
+    };
+    // One row of a bar list: a name, a bar, a number with its detail.
+    var row = function (name, share, value, detail, color) {
+      return '<div class="mrow"><div class="mname"><b>' + esc(name) + '</b></div><div class="mbar" role="img" aria-label="' + esc(name + ': ' + value) + '"><span style="width:' + (100 * share).toFixed(1) + '%;background:' + color + '"></span></div>' +
+        '<div class="mtotal">' + esc(value) + '<span class="sub small">' + esc(detail) + '</span></div></div>';
+    };
 
-    // 4. Where the time goes: minutes per person a week on each screen.
-    var screens = (d.screens || []).slice().sort(function (a, b) { return b.minutes - a.minutes; });
-    var topScreen = Math.max.apply(null, screens.map(function (s) { return s.perWeek || 0; }).concat([0.1]));
-    var timeRows = screens.map(function (s) {
-      return '<div class="mrow"><div class="mname"><b>' + esc(s.label) + '</b></div>' +
-        '<div class="mbar" role="img" aria-label="' + esc(s.label + ': ' + mins(s.perWeek) + ' per person a week') + '"><span style="width:' + (100 * (s.perWeek || 0) / topScreen).toFixed(1) + '%;background:' + SCREEN_COLORS[s.screen] + '"></span></div>' +
-        '<div class="mtotal">' + esc(mins(s.perWeek)) + '<span class="sub small">' + esc(plural(s.people, 'person', 'people') + ' · ' + pct(s.minutes, d.appMinutes) + ' of all time') + '</span></div></div>';
-    }).join('');
-    var time = '<div class="sec"><div><h2>Where the time goes</h2><p class="sub">Minutes per person a week on each screen, counting the weeks they opened the app. A visit lasts until the next screen or until the app closes, at most 30 minutes.</p></div>' +
-      '<div class="months">' + timeRows + '</div></div>';
-
-    // 5. Week by week, the last 12 weeks; the week still going is left out.
-    var thisWeek = weekStart(dayNow(d));
-    // Weeks with fewer than 5 people swing too much to read.
-    var weeks = (d.weekly || []).filter(function (w) { return w.week < thisWeek && w.active >= 5; }).map(function (w) {
-      var r = Object.assign({}, w);
-      r.label = niceDate(w.week);
-      r.tip = 'Week of ' + longDate(w.week) + ' · ' + plural(w.active, 'person', 'people');
-      return r;
+    // 2. Growth.
+    var weeks = g.weeks.map(function (w, i) {
+      return { label: niceDate(w.week), tip: 'Week of ' + niceDate(w.week) + (i === g.weeks.length - 1 ? ', so far' : ''), accounts: w.accounts, users: w.users };
     });
-    var perPerson = function (k) { return function (r) { return (r.perPerson && r.perPerson[k]) || 0; }; };
-    var share = function (k) { return function (r) { return r.active ? Math.round(100 * r[k] / r.active) : 0; }; };
-    var pctText = function (v) { return Math.round(v) + '%'; };
-    var timeSeries = [
-      { label: 'Conversation page', color: SCREEN_COLORS.conversation, get: perPerson('conversation'), text: mins, line: true },
-      { label: 'Home', color: SCREEN_COLORS.home, get: perPerson('home'), text: mins, line: true },
-      { label: 'Mirror', color: SCREEN_COLORS.mirror, get: perPerson('mirror'), text: mins, line: true }
-    ];
-    var useSeries = [
-      { label: 'Opened a conversation', color: MAIN, get: share('conv'), text: pctText, line: true },
-      { label: 'Opened Mirror', color: 'var(--k-ai)', get: share('mirror'), text: pctText, line: true },
-      { label: 'Asked a question', color: 'var(--k-talk)', get: share('ask'), text: pctText, line: true },
-      { label: 'Shared a link', color: ALT, get: share('shared'), text: pctText, line: true }
-    ];
-    var mirrorSeries = [
-      { label: 'People in Mirror', color: 'var(--k-ai)', get: function (r) { return r.mirror || 0; }, text: num, line: true, area: false },
-      { label: 'Minutes per visitor', color: ALT, get: function (r) { return r.mirror ? Math.round(10 * (r.mirrorMinutes || 0) / r.mirror) / 10 : 0; }, text: mins, line: true, dash: true }
-    ];
-    var weekly = weeks.length < 2 ? '' :
-      '<div class="duo"><div class="sec"><div class="sechead"><div><h2>Minutes per person, week by week</h2><p class="sub">Per active person, on the three main screens. Weeks with at least 5 people.</p></div></div>' + legend(timeSeries.map(function (s) { return { label: s.label, color: s.color, swatch: 'line' }; })) + '<div class="chart" id="chart-usage-time"></div></div>' +
-      '<div class="sec"><div class="sechead"><div><h2>What people do, week by week</h2><p class="sub">Share of that week’s active people.</p></div></div>' + legend(useSeries.map(function (s) { return { label: s.label, color: s.color, swatch: 'line' }; })) + '<div class="chart" id="chart-usage-share"></div></div></div>' +
-      '<div class="sec"><div class="sechead"><div><h2>Mirror, week by week</h2><p class="sub">How many people opened Mirror, and how long each stayed in all that week.</p></div>' +
-      legend([{ label: 'People in Mirror', color: 'var(--k-ai)', swatch: 'line' }, { label: 'Minutes per visitor', color: ALT, swatch: 'dash' }]) + '</div><div class="chart" id="chart-usage-mirror"></div></div>';
+    var growth = '<div class="sec"><div><h2>Is the user base growing?</h2><p class="sub">' + esc(num(g.recorded) + ' of ' + num(g.accounts) + ' accounts have recorded at least once.') + ' The last week is still going.</p></div><div class="duo">' +
+      chartBox('chart-users-new', 'New accounts per week') + chartBox('chart-users-week', 'People using Larkin per week') + '</div></div>';
 
-    // 6. Sharing as a funnel.
-    var linkCount = sh.links == null ? sh.newLinks : sh.links;
-    var fsteps = [
-      ['Active people', num(active), 'opened the app'],
-      ['Shared', num(sh.people), pct(sh.people, active) + ' of active people'],
-      ['Links made', num(linkCount), sh.people ? num(Math.round(10 * linkCount / sh.people) / 10) + ' per person who shared' : '–'],
-      ['Links opened', sh.opened == null ? '–' : num(sh.opened), sh.opened == null ? 'not known' : pct(sh.opened, linkCount) + ' of links · ' + plural(sh.opens, 'open', 'opens')]
-    ];
-    var sharing = '<div class="sec"><div><h2>Sharing</h2><p class="sub">From opening the app to a shared link being opened (' + esc(span) + '). Opens include link previews and the sharer opening their own link. Whether a link was actually sent isn’t tracked.</p></div>' +
-      '<div class="funnel">' + fsteps.map(function (s, i) {
-        return '<div class="fstep' + (i === 3 ? ' last' : '') + '"><span class="l">' + esc(s[0]) + '</span><span class="n">' + esc(s[1]) + '</span><span class="sub small">' + esc(s[2]) + '</span></div>';
-      }).join('<span class="farrow" aria-hidden="true">›</span>') + '</div></div>';
+    // 3. Retention: how long people stay, then each week's starters week after week.
+    var still = r.still.filter(function (s) { return s.of; }).map(function (s) {
+      var name = s.days === 1 ? 'A day later' : s.days === 7 ? 'A week later' : s.days === 14 ? 'Two weeks later' : s.days === 30 ? 'A month later' : s.days + ' days later';
+      return row(name, s.people / s.of, pct(s.people, s.of), num(s.people) + ' of ' + num(s.of), 'var(--lime)');
+    }).join('');
+    var MIN = 5; // A week with fewer starters swings too much to read.
+    var cohorts = r.cohorts.filter(function (c) { return c.started >= MIN; }).slice(-8);
+    var most = Math.max.apply(null, cohorts.map(function (c) { return c.later.length; }).concat([0]));
+    var table = !most ? '' : '<div class="sec"><div><h3>Week after week</h3><p class="sub small">Each row is the people who first recorded that week, and the share of them using Larkin 1, 2, 3… weeks later. Whole weeks with at least ' + MIN + ' starters.</p></div>' +
+      '<div class="mtable-wrap"><table class="mtable heat"><thead><tr><th>Started</th><th>People</th>' + Array.from({ length: most }, function (_, i) { return '<th>Week ' + (i + 1) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      cohorts.slice().reverse().map(function (c) {
+        return '<tr><td>' + esc(niceDate(c.week)) + '</td><td>' + esc(num(c.started)) + '</td>' + Array.from({ length: most }, function (_, i) {
+          var n = c.later[i];
+          return n == null ? '<td></td>' : '<td class="h" style="--s:' + Math.round(100 * n / c.started) + '" title="' + esc(num(n) + ' of ' + num(c.started)) + '">' + esc(pct(n, c.started)) + '</td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div></div>';
+    var retention = '<div class="sec"><div><h2>Do people keep using it?</h2><p class="sub">Using Larkin means recording a conversation or opening the app.</p></div><div class="duo">' +
+      '<div class="sec"><div><h3>Day after day</h3><p class="sub small">People still using Larkin this long after their first recording, or later.</p></div><div class="months">' + still + '</div></div>' + table + '</div></div>';
 
-    // 7. Features: who used what.
-    var feats = (d.features || []).slice().sort(function (a, b) { return b.people - a.people; });
-    var features = '<div class="sec"><div><h2>Features</h2><p class="sub">How many of the ' + esc(num(active)) + ' active people used each one.</p></div>' +
-      '<div class="months wide">' + feats.map(function (f) {
-        return '<div class="mrow"><div class="mname"><b>' + esc(f.label) + '</b></div>' +
-          '<div class="mbar"><span style="width:' + (active ? (100 * f.people / active).toFixed(1) : 0) + '%;background:' + (f.key === 'conversation' ? 'var(--lime)' : 'var(--c-alt)') + '"></span></div>' +
-          '<div class="mtotal">' + esc(pct(f.people, active)) + '<span class="sub small">' + esc(plural(f.people, 'person', 'people') + (f.uses ? ' · ' + num(f.uses) + ' times' : '')) + '</span></div></div>';
-      }).join('') + '</div></div>';
+    // 4. Daily use and hours.
+    var USED = { label: 'Used Larkin', color: MAIN, get: function (x) { return x.users; }, text: num, line: true };
+    var RECORDED = { label: 'Recorded', color: ALT, get: function (x) { return x.recorded; }, text: num, line: true };
+    var HOURS = { label: 'Hours transcribed', color: 'var(--lime)', get: function (x) { return x.hours; }, text: hoursText };
+    var days = h.days.map(function (x) { return Object.assign({ label: niceDate(x.date), tip: longDate(x.date) }, x); });
+    var sum = function (from, to) { return now.spread.slice(from - 1, to).reduce(function (a, b) { return a + b; }, 0); };
+    var often = [['1 day', 1, 1], ['2 or 3 days', 2, 3], ['4 to 6 days', 4, 6], ['Every day', 7, 7]].map(function (o) {
+      var n = sum(o[1], o[2]);
+      return row(o[0], now.users ? n / now.users : 0, plural(n, 'person', 'people'), pct(n, now.users), 'var(--lime)');
+    }).join('');
+    var habit = '<div class="sec"><div><h2>Do they use it every day, and how much do they record?</h2><p class="sub">' +
+      esc(now.typicalWeek == null ? 'Nobody recorded in the last 7 days.' : 'The typical person recorded ' + mins(now.typicalWeek) + ' over the last 7 days' + (was.typicalWeek == null ? '' : ' (' + mins(was.typicalWeek) + ' the 7 days before)') + ', and ' + mins(now.typicalDay) + ' on a day they record. Everyone together: ' + hoursText(now.hours) + ', ' + hoursText(was.hours) + ' before.') + '</p></div><div class="duo">' +
+      chartBox('chart-users-day', 'People per day', legend([{ label: USED.label, color: USED.color, swatch: 'line' }, { label: RECORDED.label, color: RECORDED.color, swatch: 'line' }])) +
+      chartBox('chart-users-hours', 'Hours transcribed per day') + '</div>' +
+      '<div class="sec"><h3>Days they used it, out of the last 7</h3><div class="months">' + often + '</div></div></div>';
 
-    var missing = '<div class="note"><p><b>Not tracked yet in the app:</b> the four pills on the conversation page, insights opened and “Not accurate?” taps, notifications opened, and whether a shared link was sent. They need new events in the iPhone app before they can show here.</p></div>';
+    // 5. The free hours.
+    var limit = '';
+    if (lim) {
+      var steps = [
+        ['Close', num(lim.close), '6 to 8 hours used'],
+        ['Reached 8 hours', num(lim.reached), pct(lim.reached, lim.recorded) + ' of ' + num(lim.recorded) + ' who recorded'],
+        ['Saw the offer', lim.sawOffer == null ? '–' : num(lim.sawOffer), lim.sawOffer == null ? 'The app doesn’t report it yet' : 'Opened the subscription page'],
+        ['Subscribed', num(lim.subscribed), num(lim.subscribedPastLimit) + ' of them past 8 hours']
+      ];
+      var old = lim.reached - lim.canSeeOffer;
+      var reset = lim.month.split('-'), back = new Date(Date.UTC(+reset[0], +reset[1], 1)).toISOString().slice(0, 10);
+      var names = ['Under 2 hours', '2 to 4 hours', '4 to 6 hours', '6 to 8 hours', '8 hours or more'];
+      limit = '<div class="sec"><div><h2>Who reaches the 8 free hours?</h2><p class="sub">' + esc(monthName(lim.month, true)) + ' so far, as the app counts it. The free hours start again on ' + esc(niceDate(back)) + '.</p></div>' +
+        '<div class="funnel">' + steps.map(function (s, i) {
+          return '<div class="fstep' + (i === 3 ? ' last' : '') + '"><span class="l">' + esc(s[0]) + '</span><span class="n">' + esc(s[1]) + '</span><span class="sub small">' + esc(s[2]) + '</span></div>';
+        }).join('<span class="farrow" aria-hidden="true">›</span>') + '</div>' +
+        (old > 0 ? '<div class="note"><p><b>' + esc(num(old) + ' of the ' + num(lim.reached)) + ' who reached 8 hours can’t see the offer.</b> Their app is older than 1.0.2, so recording never pauses and nothing asks them to subscribe until they update.</p></div>' : '') +
+        '<div class="sec"><h3>Hours used this month</h3><div class="months">' + lim.spread.map(function (n, i) {
+          return row(names[i], lim.recorded ? n / lim.recorded : 0, plural(n, 'person', 'people'), pct(n, lim.recorded), i === 4 ? 'var(--lime)' : i === 3 ? 'color-mix(in srgb, var(--lime) 50%, var(--c-alt))' : 'var(--c-alt)');
+        }).join('') + '</div></div>' +
+        (months.length < 2 ? '' : '<div class="mtable-wrap"><table class="mtable"><thead><tr><th>Month</th><th>Recorded</th><th>Ended close</th><th>Reached 8 hours</th><th>Saw the offer</th><th>Subscribed</th></tr></thead><tbody>' +
+          months.slice().reverse().map(function (m, i) {
+            return '<tr><td>' + esc(monthName(m.month)) + (i ? '' : ' <span class="sub">(so far)</span>') + '</td>' + [m.recorded, m.close, m.reached, m.sawOffer, m.subscribed].map(function (v) { return '<td>' + esc(num(v)) + '</td>'; }).join('') + '</tr>';
+          }).join('') + '</tbody></table></div>') + '</div>';
+    }
 
-    view.innerHTML = bar + kpis + onboarding + time + weekly + sharing + features + missing;
-    Array.prototype.forEach.call(view.querySelectorAll('[data-usage-range]'), function (b) {
-      b.addEventListener('click', function () {
-        usageRange = b.getAttribute('data-usage-range');
-        write('larkin-dash-usage-range', usageRange);
-        cache.usage = usageByRange[usageRange];
-        render(true);
-        load('usage', false);
-      });
-    });
+    view.innerHTML = kpis + growth + retention + habit + limit +
+      '<p class="sub small">Days are in Singapore time and today is left out, because it is still going. The free hours follow the calendar month in UTC, as in the app. Subscribed counts Apple’s live subscriptions, without test purchases.</p>';
     var draw = function (a) {
-      if (weeks.length < 2) return;
-      graph($('chart-usage-time'), weeks, timeSeries, function (v) { return v + 'm'; }, false, a);
-      graph($('chart-usage-share'), weeks, useSeries, function (v) { return v + '%'; }, true, a);
-      graph($('chart-usage-mirror'), weeks, mirrorSeries, num, true, a);
+      graph($('chart-users-new'), weeks, [{ label: 'New accounts', color: 'var(--lime)', get: function (x) { return x.accounts; }, text: num }], num, true, a);
+      graph($('chart-users-week'), weeks, [{ label: 'People', color: 'var(--lime)', get: function (x) { return x.users; }, text: num }], num, true, a);
+      graph($('chart-users-day'), days, [USED, RECORDED], num, true, a);
+      graph($('chart-users-hours'), days, [HOURS], function (v) { return v + ' h'; }, false, a);
     };
     redraw = function () { draw(false); };
     draw(animate);
   }
 
-  /* ---------- Costs month by month ---------- */
-
-  // What each month cost, split by kind, so a month that runs high shows at once.
-  var MONTH_PARTS = [
-    ['ads', 'Meta ads', 'var(--k-ads)'],
-    ['transcription', 'Transcription (Deepgram, estimate)', 'var(--k-talk)'],
-    ['openai', 'OpenAI', 'var(--k-ai)'],
-    ['subscriptions', 'Other services', 'var(--k-subs)']
-  ];
   function monthName(m, long) {
     var p = m.split('-');
     return new Date(Date.UTC(+p[0], +p[1] - 1, 1)).toLocaleDateString('en-US', { month: long ? 'long' : 'short', year: 'numeric', timeZone: 'UTC' });
   }
-  function monthsSection(d) {
-    var months = d.months || [];
-    if (!months.length) return '';
-    var src = d.monthSources || {};
-    var missing = [];
-    if (src.ads && src.ads !== 'ok') missing.push('Meta’s monthly spend is missing (' + src.ads + ').');
-    if (src.transcription && src.transcription !== 'ok') missing.push('Transcription is missing (PostHog: ' + src.transcription + ').');
-    // Where this month is heading is shown from the 3rd on; before that it's a guess.
-    var day = +nowLocal().slice(8, 10);
-    var ahead = function (m) { return m.partial && m.projected != null && day >= 3; };
-    var top = Math.max.apply(null, months.map(function (m) { return Math.max(m.total, ahead(m) ? m.projected : 0); }).concat([1]));
-    var share = function (v) { return (100 * (v || 0) / top).toFixed(2) + '%'; };
-    var rows = months.slice().reverse().map(function (m) {
-      var i = months.indexOf(m), prev = i > 0 ? months[i - 1] : null;
-      var basis = ahead(m) ? m.projected : m.total;
-      var c = prev && !(m.partial && !ahead(m)) ? change(basis, prev.total, false, 'down') : null;
-      var segs = MONTH_PARTS.map(function (k) {
-        return m[k[0]] ? '<span style="width:' + share(m[k[0]]) + ';background:' + k[2] + '" title="' + esc(k[1] + ': ' + money(m[k[0]])) + '"></span>' : '';
-      }).join('') + (ahead(m) && m.projected > m.total ? '<span class="pace" style="width:' + share(m.projected - m.total) + '" title="' + esc('On pace for ' + money(m.projected)) + '"></span>' : '');
-      var under = m.partial ? (ahead(m) ? 'So far · on pace for ' + money(m.projected) : 'So far · too early to tell') : (prev ? 'vs ' + monthName(prev.month).split(' ')[0] : '');
-      return '<div class="mrow"><div class="mname"><b>' + esc(monthName(m.month)) + '</b>' + (c ? '<span class="delta' + (c.tone ? ' ' + c.tone : '') + '">' + esc(c.text) + '</span>' : '') + '</div>' +
-        '<div class="mbar" role="img" aria-label="' + esc(monthName(m.month, true) + ': ' + money(m.total)) + '">' + segs + '</div>' +
-        '<div class="mtotal">' + esc(money(m.total)) + '<span class="sub small">' + esc(under) + '</span></div></div>';
-    }).join('');
-    var cell = function (v) { return '<td>' + (v == null ? '<span class="sub">–</span>' : esc(money(v))) + '</td>'; };
-    var table = '<div class="mtable-wrap"><table class="mtable"><thead><tr><th>Month</th>' + MONTH_PARTS.map(function (k) {
-      return '<th><i class="dot" style="background:' + k[2] + '"></i>' + esc(k[1]) + '</th>';
-    }).join('') + '<th>Total</th></tr></thead><tbody>' + months.slice().reverse().map(function (m) {
-      return '<tr><td>' + esc(monthName(m.month)) + (m.partial ? ' <span class="sub">(so far)</span>' : '') + '</td>' +
-        MONTH_PARTS.map(function (k) { return cell(m[k[0]]); }).join('') + '<td><b>' + esc(money(m.total)) + '</b></td></tr>';
-    }).join('') + '</tbody></table></div>';
-    return '<div class="sec"><div class="sechead"><h2>Month by month</h2>' + legend(MONTH_PARTS.map(function (k) { return { label: k[1], color: k[2] }; })) + '</div>' +
-      (missing.length ? '<div class="note">' + missing.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' : '') +
-      '<div class="months">' + rows + '</div>' + table +
-      '<p class="sub small">Meta ads come from Meta. Transcription is estimated from the minutes transcribed at Deepgram’s list rate. OpenAI is its monthly price from the receipts. Other services count at today’s price, also in months before they started. Hardware and Stripe’s fees aren’t included. The change compares with the month before; for this month, where it’s heading.</p></div>';
-  }
-
   /* ---------- graph: lines and bars over 30 days, with a reading for the day under the pointer ---------- */
 
   function niceStep(raw, whole) {
@@ -3107,8 +2838,11 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
   /* ---------- wiring ---------- */
 
+  // The Users tab took over from the App and Usage tabs: old bookmarks still open it.
+  function known(id) { return id === 'app' || id === 'usage' ? 'users' : PAGES.some(function (p) { return p.id === id; }) ? id : 'home'; }
+
   function go(id, fromHash) {
-    if (!PAGES.some(function (p) { return p.id === id; })) id = 'home';
+    id = known(id);
     page = id;
     if (!fromHash && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     render(true);
@@ -3192,7 +2926,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (document.visibilityState === 'visible') load(current().part, false);
   });
 
-  page = PAGES.some(function (p) { return p.id === location.hash.slice(1); }) ? location.hash.slice(1) : 'home';
+  page = known(location.hash.slice(1));
   if (read(KEY)) {
     $('shell').classList.remove('hide');
     load(current().part, true);
