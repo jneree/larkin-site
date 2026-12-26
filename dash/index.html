@@ -1618,7 +1618,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       var steps = [
         ['Close', num(lim.close), '6 to 8 hours used'],
         ['Reached 8 hours', num(lim.reached), pct(lim.reached, lim.recorded) + ' of ' + num(lim.recorded) + ' who recorded'],
-        ['Saw the offer', lim.sawOffer == null ? '–' : num(lim.sawOffer), lim.sawOffer == null ? 'The app doesn’t report it yet' : 'Opened the subscription page'],
+        ['Saw the offer', lim.sawOffer == null ? '–' : num(lim.sawOffer), lim.sawOffer == null ? 'The app doesn’t report it yet' : 'Opened the subscription page past 8 hours'],
         ['Subscribed', num(lim.subscribed), num(lim.subscribedPastLimit) + ' of them past 8 hours']
       ];
       var old = lim.reached - lim.canSeeOffer;
