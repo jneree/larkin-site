@@ -1631,7 +1631,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       var steps = [
         ['Close', num(lim.close), '6 to 8 hours used'],
         ['Reached 8 hours', num(lim.reached), pct(lim.reached, lim.recorded) + ' of ' + num(lim.recorded) + ' who recorded'],
-        ['Saw the offer', lim.sawOffer == null ? '–' : num(lim.sawOffer), lim.sawOffer == null ? 'The app doesn’t report it yet' : 'Opened the subscription page past 8 hours'],
+        ['Viewed subscription page', lim.viewed == null ? '–' : num(lim.viewed), lim.viewed == null ? 'Not tracked until the next app update' : num(lim.viewedPastLimit) + ' of them past 8 hours'],
         ['Subscribed', num(lim.subscribed), num(lim.subscribedPastLimit) + ' of them past 8 hours']
       ];
       var old = lim.reached - lim.canSeeOffer;
@@ -1645,9 +1645,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         '<div class="sec"><h3>Hours used this month</h3><div class="months">' + lim.spread.map(function (n, i) {
           return row(names[i], lim.recorded ? n / lim.recorded : 0, plural(n, 'person', 'people'), pct(n, lim.recorded), i === 4 ? 'var(--lime)' : i === 3 ? 'color-mix(in srgb, var(--lime) 50%, var(--c-alt))' : 'var(--c-alt)');
         }).join('') + '</div></div>' +
-        (months.length < 2 ? '' : '<div class="mtable-wrap"><table class="mtable"><thead><tr><th>Month</th><th>Recorded</th><th>Ended close</th><th>Reached 8 hours</th><th>Saw the offer</th><th>Subscribed</th></tr></thead><tbody>' +
+        (months.length < 2 ? '' : '<div class="mtable-wrap"><table class="mtable"><thead><tr><th>Month</th><th>Recorded</th><th>Ended close</th><th>Reached 8 hours</th><th>Viewed subscription page</th><th>Subscribed</th></tr></thead><tbody>' +
           months.slice().reverse().map(function (m, i) {
-            return '<tr><td>' + esc(monthName(m.month)) + (i ? '' : ' <span class="sub">(so far)</span>') + '</td>' + [m.recorded, m.close, m.reached, m.sawOffer, m.subscribed].map(function (v) { return '<td>' + esc(num(v)) + '</td>'; }).join('') + '</tr>';
+            return '<tr><td>' + esc(monthName(m.month)) + (i ? '' : ' <span class="sub">(so far)</span>') + '</td>' + [m.recorded, m.close, m.reached, m.viewed, m.subscribed].map(function (v) { return '<td>' + esc(num(v)) + '</td>'; }).join('') + '</tr>';
           }).join('') + '</tbody></table></div>') + '</div>';
     }
 
