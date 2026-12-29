@@ -514,6 +514,16 @@ button.arow:hover { background: var(--hover); }
 .pform textarea { min-height: 64px; }
 .pform .toggle input { margin-top: 0; }
 select { height: 32px; padding: 0 8px; cursor: pointer; }
+/* Releases on the Overview */
+.rels { gap: 16px; align-items: start; }
+.rel { list-style: none; margin: 10px 0 0; padding: 0; }
+.rel li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--text); }
+.rel li:last-child { padding-bottom: 0; }
+.rel .badge { flex: none; }
+.relnone { margin-top: 10px; }
+.relold { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 4px; }
+.relold summary { cursor: pointer; color: var(--sub); padding: 8px 0 0; }
+.relold .rel { padding-left: 14px; }
 .more-flows > summary { cursor: pointer; color: var(--sub); }
 .more-flows[open] > summary { margin-bottom: 12px; }
 .flow .prow h3 { margin: 0; }
@@ -901,8 +911,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
   /* ---------- Overview ---------- */
 
-  // Parts the Overview reads besides its own, for what waits on Julien.
-  var HOME_ALSO = ['posts', 'emails', 'credits'];
+  // Parts the Overview reads besides its own: what waits on Julien, and the releases.
+  var TODO_PARTS = ['posts', 'emails', 'credits'];
+  var HOME_ALSO = TODO_PARTS.concat('releases');
+  var RELEASES_URL = 'https://app.notion.com/p/445e285226988119930bc630d66eb9c4';
 
   function renderHome(d, view, animate) {
     var src = d.sources || {};
@@ -943,7 +955,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       '</div>' +
       (full && before ? '<p class="sub small" style="margin-top:-16px">Last week is the week of ' + esc(niceDate(full.week)) + ', Monday to Sunday; the change compares with the week of ' + esc(niceDate(before.week)) + '.</p>' : '');
 
-    html += homeTodo();
+    html += homeTodo() + homeReleases();
 
     // Week by week: one small graph per measure of growth.
     var MEASURES = [
@@ -1016,12 +1028,40 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       body = '<div class="todo">' + refills.join('') + open.map(function (i) {
         return '<a class="todo-item" href="#' + i[3] + '"' + (i[4] ? ' data-emails-view="' + i[4] + '"' : '') + '><b>' + num(i[0]) + '</b> ' + esc(i[0] === 1 ? i[1] : i[2]) + '<span aria-hidden="true">→</span></a>';
       }).join('') + '</div>';
-    } else if (known === HOME_ALSO.length) {
+    } else if (known === TODO_PARTS.length) {
       body = '<p class="sub">Nothing waits on you: no posts or emails to review, and credits last more than ' + CREDIT_WARN_DAYS + ' days.</p>';
     } else {
       body = '<p class="sub">Checking posts, emails and credits…</p>';
     }
     return '<div class="sec"><h2>Waiting on you</h2>' + body + '</div>';
+  }
+
+  // The next App Store version and what is in it, then the one that is out.
+  function homeReleases() {
+    var d = cache.releases;
+    var wrap = function (body, at) {
+      return '<div class="sec"><div class="sechead"><h2>Releases</h2><span class="headside">' + (at ? '<span class="sub small">List updated ' + esc(at) + '</span>' : '') +
+        '<a class="link" href="' + RELEASES_URL + '" target="_blank" rel="noopener">Details in Notion →</a></span></div>' + body + '</div>';
+    };
+    if (!d) return wrap('<p class="sub">' + (failed.releases ? 'The release list couldn’t be read.' : 'Reading the release list…') + '</p>');
+    if (!d.at) return wrap('<p class="sub">The release list is empty.</p>');
+    var at = new Date(d.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    var list = function (rows) { return '<ul class="rel">' + rows.join('') + '</ul>'; };
+    var names = function (v) { return list(v.updates.map(function (n) { return '<li>' + esc(n) + '</li>'; })); };
+    var TONE = { 'Ready': ' ok', 'You test': ' warn' };
+    var n = d.next, all = n && n.ready === n.updates.length;
+    var next = '<div class="card"><div class="prow"><h3>Next version' + (n ? ' · ' + esc(n.version) : '') + '</h3>' +
+      (n ? '<span class="badge' + (all ? ' ok' : '') + '">' + esc(n.ready + ' of ' + n.updates.length + ' ready') + '</span>' : '') + '</div>' +
+      (n ? list(n.updates.map(function (u) { return '<li><span>' + esc(u.name) + '</span><span class="badge' + (TONE[u.status] || '') + '">' + esc(u.status) + '</span></li>'; }))
+        : '<p class="sub relnone">No updates are planned for the next version yet.</p>') + '</div>';
+    var v = d.live;
+    var live = '<div class="card"><div class="prow"><h3>On the App Store' + (v ? ' · ' + esc(v.version) : '') + '</h3>' +
+      (v && v.launched ? '<span class="sub small">Since ' + esc(niceDate(v.launched)) + '</span>' : '') + '</div>' +
+      (v ? names(v) : '<p class="sub relnone">No version is listed yet.</p>') +
+      (d.older.length ? '<div class="relold">' + d.older.map(function (o) {
+        return '<details><summary>' + esc(o.version + (o.launched ? ', ' + niceDate(o.launched) : '') + ' · ' + plural(o.updates.length, 'update', 'updates')) + '</summary>' + names(o) + '</details>';
+      }).join('') + '</div>' : '') + '</div>';
+    return wrap('<div class="duo rels">' + next + live + '</div>', at);
   }
 
   // Revenue against costs, month by month, newest first.
@@ -3143,7 +3183,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       period = p[0]; write('larkin-dash-period', period); render(true);
     } }));
   });
-  $('refresh').addEventListener('click', function () { load(current().part, true); });
+  $('refresh').addEventListener('click', function () { load(current().part, true); if (page === 'home') load('releases', true); });
 
   /* ---------- light and dark ---------- */
 
