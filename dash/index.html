@@ -520,10 +520,7 @@ select { height: 32px; padding: 0 8px; cursor: pointer; }
 .rel li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--text); }
 .rel li:last-child { padding-bottom: 0; }
 .rel .badge { flex: none; }
-.relnone { margin-top: 10px; }
-.relold { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 4px; }
-.relold summary { cursor: pointer; color: var(--sub); padding: 8px 0 0; }
-.relold .rel { padding-left: 14px; }
+.rels h3 .sub { font-weight: 500; }
 .more-flows > summary { cursor: pointer; color: var(--sub); }
 .more-flows[open] > summary { margin-bottom: 12px; }
 .flow .prow h3 { margin: 0; }
@@ -1036,7 +1033,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     return '<div class="sec"><h2>Waiting on you</h2>' + body + '</div>';
   }
 
-  // The next App Store version and what is in it, then the one that is out.
+  // What each App Store release contains, and how far the next one is.
   function homeReleases() {
     var d = cache.releases;
     var wrap = function (body, at) {
@@ -1046,22 +1043,23 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (!d) return wrap('<p class="sub">' + (failed.releases ? 'The release list couldn’t be read.' : 'Reading the release list…') + '</p>');
     if (!d.at) return wrap('<p class="sub">The release list is empty.</p>');
     var at = new Date(d.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-    var list = function (rows) { return '<ul class="rel">' + rows.join('') + '</ul>'; };
-    var names = function (v) { return list(v.updates.map(function (n) { return '<li>' + esc(n) + '</li>'; })); };
+    // One block per release: next, then live now, then the past ones.
     var TONE = { 'Ready': ' ok', 'You test': ' warn' };
-    var n = d.next, all = n && n.ready === n.updates.length;
-    var next = '<div class="card"><div class="prow"><h3>Next version' + (n ? ' · ' + esc(n.version) : '') + '</h3>' +
-      (n ? '<span class="badge' + (all ? ' ok' : '') + '">' + esc(n.ready + ' of ' + n.updates.length + ' ready') + '</span>' : '') + '</div>' +
-      (n ? list(n.updates.map(function (u) { return '<li><span>' + esc(u.name) + '</span><span class="badge' + (TONE[u.status] || '') + '">' + esc(u.status) + '</span></li>'; }))
-        : '<p class="sub relnone">No updates are planned for the next version yet.</p>') + '</div>';
-    var v = d.live;
-    var live = '<div class="card"><div class="prow"><h3>On the App Store' + (v ? ' · ' + esc(v.version) : '') + '</h3>' +
-      (v && v.launched ? '<span class="sub small">Since ' + esc(niceDate(v.launched)) + '</span>' : '') + '</div>' +
-      (v ? names(v) : '<p class="sub relnone">No version is listed yet.</p>') +
-      (d.older.length ? '<div class="relold">' + d.older.map(function (o) {
-        return '<details><summary>' + esc(o.version + (o.launched ? ', ' + niceDate(o.launched) : '') + ' · ' + plural(o.updates.length, 'update', 'updates')) + '</summary>' + names(o) + '</details>';
-      }).join('') + '</div>' : '') + '</div>';
-    return wrap('<div class="duo rels">' + next + live + '</div>', at);
+    var block = function (version, what, side, rows) {
+      return '<div class="card"><div class="prow"><h3>' + (version ? esc(version) + ' <span class="sub">· ' + esc(what) + '</span>' : esc(what)) + '</h3>' + side + '</div>' +
+        '<ul class="rel">' + rows.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul></div>';
+    };
+    var out = function (v, what) {
+      return block(v.version, what, v.launched ? '<span class="sub small">' + esc(niceDate(v.launched)) + '</span>' : '', v.updates.map(esc));
+    };
+    var n = d.next;
+    var blocks = [n
+      ? block(n.version, 'Next', '<span class="badge' + (n.ready === n.updates.length ? ' ok' : '') + '">' + esc(n.ready + ' of ' + n.updates.length + ' ready') + '</span>',
+        n.updates.map(function (u) { return '<span>' + esc(u.name) + '</span><span class="badge' + (TONE[u.status] || '') + '">' + esc(u.status) + '</span>'; }))
+      : block('', 'Next version', '', ['<span class="sub">No updates are planned yet.</span>'])];
+    if (d.live) blocks.push(out(d.live, 'Live now'));
+    d.older.forEach(function (o) { blocks.push(out(o, 'Past')); });
+    return wrap('<div class="trio rels">' + blocks.join('') + '</div>', at);
   }
 
   // Revenue against costs, month by month, newest first.
