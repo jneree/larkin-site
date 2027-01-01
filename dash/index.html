@@ -1154,16 +1154,17 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   if (!SPAN[HOME.by]) HOME.by = 'week';
 
   function renderHome(d, view) {
-    var src = d.sources || {}, notes = [];
+    var src = d.sources || {}, t = d.totals || {}, notes = [];
     if (src.stripe && src.stripe !== 'ok') notes.push(['Stripe didn’t answer. Reservations and revenue are missing.', src.stripe]);
     if (src.posthog && src.posthog !== 'ok') notes.push(['PostHog didn’t answer. The website and app numbers are missing.', src.posthog]);
     if (src.costs && src.costs !== 'ok') notes.push(['The costs couldn’t be read.', src.costs]);
+    if (src.deepgram && src.deepgram !== 'ok') notes.push(src.deepgram === 'not_connected' ? 'Deepgram isn’t connected, so its cost is missing.' : ['Deepgram didn’t answer. The transcription cost is ' + (t.transcription == null ? 'missing.' : 'from earlier.'), src.deepgram]);
     var U = cache.users;
     if (failed.users && !U) notes.push('New accounts couldn’t be read.');
     else if (U && U.growth && U.source !== 'ok') notes.push(['New accounts are from ' + clock(U.at || U.updatedAt) + '.', U.source]);
     alerts(notes);
 
-    var t = d.totals || {}, by = HOME.by, words = SPAN[by], grown = (d.by && d.by[by]) || [], used = {};
+    var by = HOME.by, words = SPAN[by], grown = (d.by && d.by[by]) || [], used = {};
     ((U && U.used && U.used[by]) || []).forEach(function (w) { used[w.from] = w; });
     var mine = function (key) { return function (w) { return used[w.from] ? used[w.from][key] : null; }; }, its = function (key) { return function (w) { return w[key]; }; };
     var hours = function (v) { return num(Math.round(v)); };
@@ -1173,13 +1174,14 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       { id: 'reservations', name: 'Reservations', get: its('reservations'), all: t.reservers == null ? '' : num(t.reservers) + ' people in all', about: 'Paid reservations, from Stripe. The total leaves out people who were refunded.' },
       { id: 'revenue', name: 'Revenue', get: its('revenue'), fmt: cash, exact: money, all: t.revenue == null ? '' : cash(t.revenue) + ' in all', about: 'What Stripe took, after refunds.' },
       { id: 'visitors', name: 'Website visitors', once: true, get: its('visitors'), about: 'People who opened getlarkin.com, from PostHog. The same person on a second device counts again.' },
-      { id: 'hours', name: 'Hours recorded', get: mine('hours'), fmt: hours, exact: hoursText, about: 'Hours of conversation Larkin turned into text. Larkin’s own accounts are left out.' }
+      { id: 'hours', name: 'Hours recorded', get: mine('hours'), fmt: hours, exact: hoursText, about: 'Hours of conversation Larkin turned into text. Larkin’s own accounts are left out.' },
+      { id: 'transcription', name: 'Transcription cost', cost: true, note: 'Total, Deepgram', get: its('transcription'), fmt: cash, exact: money, all: t.transcription == null ? '' : cash(t.transcription) + ' in all', about: 'What Deepgram took to turn speech into text: its hours at your average price. Our own recordings count too, because they are billed as well.|Deepgram’s days start at 8 AM Singapore time.' }
     ];
     var label = function (w) { return by === 'month' ? shortMonth(w.from) : niceDate(w.from); };
     var tip = function (w) { return by === 'month' ? monthName(w.from, true) : by === 'week' ? 'Week of ' + niceDate(w.from) : longDate(w.from); };
     MEASURES.forEach(function (m) {
-      m.fmt = m.fmt || num;
-      m.note = m.once ? 'Unique people' : 'Total';
+      m.fmt = m.cost ? dollars(grown.map(m.get)) : m.fmt || num;
+      m.note = m.note || (m.once ? 'Unique people' : 'Total');
       m.rows = lightUp(grown.map(function (w, i) {
         var v = m.get(w);
         return { label: label(w), tip: tip(w) + (i === grown.length - 1 ? ', so far' : ''), v: v == null ? null : v, nowText: by === 'day' ? 'Today' : 'Now', lines: [[m.name, v == null ? '–' : (m.exact || m.fmt)(v)]] };
@@ -1189,6 +1191,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       var full = m.rows[m.rows.length - 2], before = m.rows[m.rows.length - 3];
       m.value = full && full.v != null ? m.fmt(full.v) : '–';
       m.change = full && before ? moved(full.v, before.v, m.fmt) : null;
+      // A higher cost is neither good nor bad: it follows the hours.
+      if (m.cost && m.change) m.change.tone = '';
     });
     var done = grown[grown.length - 2], when = !done ? '' : by === 'month' ? monthName(done.from, true) : by === 'week' ? rangeText({ from: done.from, to: addDays(done.from, 6) }) : longDate(done.from);
     view.innerHTML = '<div class="split lead"><div class="sec">' + heading(words.last, info('The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>' +
@@ -1196,7 +1200,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var big = function () {
       var m = MEASURES.filter(function (x) { return x.id === HOME.pick; })[0];
       $('big').innerHTML = heading(m.name + ' ' + words.each, info(m.about + (m.once ? '|Each person counts once ' + words.each.replace('each', 'a') + '.' : '')), m.all ? '<span class="detail">' + esc(m.all) + '</span>' : '') + '<div class="chart" id="chart"></div>';
-      barChart($('chart'), m.rows, { name: m.name, h: tall(), fmt: m.fmt, values: 'all', empty: 'The first number will show here.', missing: 'It comes back when the service answers.' });
+      barChart($('chart'), m.rows, { name: m.name, h: window.innerWidth <= 1080 ? tall() : 490, fmt: m.fmt, values: 'all', empty: 'The first number will show here.', missing: 'It comes back when the service answers.' });
     };
     wirePicks(view, function (id) { HOME.pick = id; closePop(); big(); });
     var months = (d.months || []).filter(function (m) { return m.revenue != null && m.costs != null; }).slice(-6);
