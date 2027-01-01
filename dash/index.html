@@ -49,7 +49,7 @@
   --talk: #5CA8FF;
   --words: #A793F5;
   --plan: rgba(167, 147, 245, .30);
-  --in: #2FA866; --ads: #338CED; --speech: #E24D8B; --ai: #D28E05; --rest: #7C7C82;
+  --in: #2FA866; --ads: #338CED; --speech: #E24D8B; --ai: #D28E05;
   --field: rgba(255, 255, 255, .10);
   --shadow: none;
   --pop: 0 18px 50px rgba(0, 0, 0, .6);
@@ -82,7 +82,7 @@
   --talk: #1F6FCC;
   --words: #6A4FD0;
   --plan: rgba(106, 79, 208, .16);
-  --in: #128A48; --ads: #257DE0; --speech: #D9588F; --ai: #C98A00; --rest: #96969C;
+  --in: #128A48; --ads: #257DE0; --speech: #D9588F; --ai: #C98A00;
   --field: rgba(11, 11, 13, .055);
   --shadow: 0 1px 3px rgba(26, 33, 71, .04), 0 8px 26px rgba(26, 33, 71, .07);
   --pop: 0 18px 50px rgba(26, 33, 71, .22);
@@ -259,6 +259,7 @@ a.row:hover .n, button.row:hover .n { text-decoration: underline; text-decoratio
 
 /* The one number a page opens with. */
 .hero .amount { font-size: 64px; line-height: 68px; letter-spacing: -.03em; }
+.hero.net .amount { font-size: 44px; line-height: 50px; font-weight: 500; letter-spacing: -.025em; }
 .hero .amount.up { color: var(--up); }
 .hero .amount.down { color: var(--down); }
 .ledger { margin-top: 12px; }
@@ -1228,7 +1229,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   var RELEASES_URL = 'https://app.notion.com/p/445e285226988119930bc630d66eb9c4';
   var HOME = { pick: 'users', by: read('larkin-dash-home-by') || 'week' };
   // How each period is written: the last full one, the words after a name, and a label per bar.
-  var SPAN = { day: { last: 'Yesterday', each: 'each day', was: 'the day before', show: 31 }, week: { last: 'Last week', each: 'each week', was: 'the week before', show: 9 }, month: { last: 'Last month', each: 'each month', was: 'the month before', show: 12 } };
+  var SPAN = { day: { each: 'each day', was: 'the day before', show: 31 }, week: { each: 'each week', was: 'the week before', show: 9 }, month: { each: 'each month', was: 'the month before', show: 12 } };
   if (!SPAN[HOME.by]) HOME.by = 'week';
 
   function renderHome(d, view) {
@@ -1242,7 +1243,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       notes.push(s === 'not_connected' ? what : [what, s]);
     });
     if (src.app && src.app !== 'ok') notes.push(['The app’s subscriptions couldn’t be read.', src.app]);
-    if (src.costs && src.costs !== 'ok') notes.push(['The other costs couldn’t be read.', src.costs]);
     var U = cache.users;
     if (failed.users && !U) notes.push('New accounts couldn’t be read.');
     else if (U && U.growth && U.source !== 'ok') notes.push(['New accounts are from ' + clock(U.at || U.updatedAt) + '.', U.source]);
@@ -1275,7 +1275,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       m.change = full && before ? moved(full.v, before.v, m.fmt) : null;
     });
     var done = grown[grown.length - 2], when = !done ? '' : by === 'month' ? monthName(done.from, true) : by === 'week' ? rangeText({ from: done.from, to: addDays(done.from, 6) }) : longDate(done.from);
-    view.innerHTML = homeProfit(d.profit) + '<div class="split lead"><div class="sec">' + heading(words.last, info('The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>' +
+    view.innerHTML = homeProfit(d.profit) + '<div class="split lead"><div class="sec">' + heading('KPIs', info('The numbers are for the last full ' + by + ', written on the right. The graph shows the others too.|The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>' +
       '<div class="pair">' + homeTodo() + homeRelease() + '</div>';
     var big = function () {
       var m = MEASURES.filter(function (x) { return x.id === HOME.pick; })[0];
@@ -1291,12 +1291,12 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       while (rows.length > 4 && !moneyIn(rows[0]) && !rows[0].ads && !rows[0].transcription) { rows = rows.slice(1); now--; }
       profitChart($('chart-profit'), rows.map(function (r, i) {
         return { label: label(r), tip: tip(r) + (i === now ? ', so far' : ''), now: i === now, nowText: by === 'day' ? 'Today' : 'Now', net: netOf(r), up: [['Revenue', moneyIn(r), 'var(--in)']], down: COSTS.map(function (c) { return [c[1], r[c[0]], c[2]]; }) };
-      }), { h: window.innerWidth <= 760 ? 300 : 400 });
+      }), { h: window.innerWidth <= 760 ? 300 : 324 });
     };
   }
 
   // What Larkin pays for, in the order they are stacked.
-  var COSTS = [['ads', 'Ads', 'var(--ads)'], ['transcription', 'Transcription', 'var(--speech)', 'Deepgram'], ['openai', 'OpenAI', 'var(--ai)'], ['other', 'Other services', 'var(--rest)']];
+  var COSTS = [['ads', 'Ads', 'var(--ads)'], ['transcription', 'Transcription', 'var(--speech)', 'Deepgram'], ['openai', 'OpenAI', 'var(--ai)']];
   function moneyIn(r) { return r.reservations == null || r.app == null ? null : Math.round((r.reservations + r.app) * 100) / 100; }
   // No number when a part is missing: a loss without its ads would look like a profit.
   function netOf(r) {
@@ -1306,13 +1306,13 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   }
   function homeProfit(p) {
     if (!p) return '';
-    var t = p.total, net = netOf(t), took = moneyIn(t), gaps = p.missing || [];
-    var about = 'Everything Larkin took, minus everything it paid for, since ' + niceDate(p.from) + '.|Revenue is reservations after refunds, plus the app. ' + plural(p.subscribers || 0, 'person pays', 'people pay') + ' for the app. That part is an estimate: $11.99 a month, less Apple’s 15%.' +
-      '|Ads, transcription and OpenAI are what each day cost. Other services are their monthly price, spread over the days.|Not counted: hardware, Stripe’s fees' + (gaps.length ? ', and services without a price: ' + gaps.join(', ') : '') + '.';
+    var t = p.total, net = netOf(t), took = moneyIn(t);
+    var about = 'What Larkin took, minus ads, transcription and OpenAI, since ' + niceDate(p.from) + '.|Revenue is reservations after refunds, plus the app. ' + plural(p.subscribers || 0, 'person pays', 'people pay') + ' for the app. That part is an estimate: $11.99 a month, less Apple’s 15%.' +
+      '|Not counted: hardware, subscriptions like Figma, and Stripe’s fees.';
     var line = function (color, name, small, v) { return '<div><i class="key" style="background:' + color + '"></i><span>' + esc(name) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span><b>' + esc(v) + '</b></div>'; };
-    return '<div class="split hero"><div class="sec">' + heading('Profit or loss so far', info(about)) +
+    return '<div class="split hero net"><div class="sec">' + heading('Profit or loss so far', info(about)) +
       '<div class="amount' + (net == null ? '' : net < 0 ? ' down' : ' up') + '">' + esc(net == null ? '–' : signed(Math.round(net))) + '</div>' +
-      '<p class="detail">since ' + esc(niceDate(p.from)) + '</p><p class="detail">' + BANG + ' Hardware isn’t counted</p>' +
+      '<p class="detail">since ' + esc(niceDate(p.from)) + '</p>' +
       '<div class="ledger">' + line('var(--in)', 'Revenue', t.app ? 'About ' + cash(Math.round(t.app)) + ' from the app' : '', took == null ? '–' : cash(Math.round(took))) +
       COSTS.map(function (c) { var v = t[c[0]]; return line(c[2], c[1], c[3], v == null ? '–' : v ? '−' + cash(Math.round(v)) : '$0'); }).join('') + '</div></div>' +
       '<div class="right sec">' + heading('Money in and out ' + SPAN[HOME.by].each, '', '<span class="detail"><i class="netkey"></i>Profit or loss</span>') + '<div class="chart" id="chart-profit"></div></div></div>';
