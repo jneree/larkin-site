@@ -49,6 +49,7 @@
   --talk: #5CA8FF;
   --words: #A793F5;
   --plan: rgba(167, 147, 245, .30);
+  --in: #2FA866; --ads: #338CED; --speech: #E24D8B; --ai: #D28E05; --rest: #7C7C82;
   --field: rgba(255, 255, 255, .10);
   --shadow: none;
   --pop: 0 18px 50px rgba(0, 0, 0, .6);
@@ -81,6 +82,7 @@
   --talk: #1F6FCC;
   --words: #6A4FD0;
   --plan: rgba(106, 79, 208, .16);
+  --in: #128A48; --ads: #257DE0; --speech: #D9588F; --ai: #C98A00; --rest: #96969C;
   --field: rgba(11, 11, 13, .055);
   --shadow: 0 1px 3px rgba(26, 33, 71, .04), 0 8px 26px rgba(26, 33, 71, .07);
   --pop: 0 18px 50px rgba(26, 33, 71, .22);
@@ -259,6 +261,14 @@ a.row:hover .n, button.row:hover .n { text-decoration: underline; text-decoratio
 .hero .amount { font-size: 64px; line-height: 68px; letter-spacing: -.03em; }
 .hero .amount.up { color: var(--up); }
 .hero .amount.down { color: var(--down); }
+.ledger { margin-top: 12px; }
+.ledger div { display: flex; align-items: center; min-height: 54px; border-top: 1px solid var(--line); color: var(--soft); }
+.ledger div:first-child { border-top: 0; }
+.ledger span { flex: 1 1 auto; min-width: 0; }
+.ledger small { display: block; font-size: 13px; line-height: 18px; letter-spacing: 0; color: var(--sub); }
+.ledger b { font-weight: 600; color: var(--ink); }
+.ledger .key { flex: none; margin-right: 12px; }
+.netkey { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid var(--ink); border-radius: 2px; margin-right: 8px; vertical-align: 4px; }
 .sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 
 /* One line per subscriber: a bar a day until they paid. */
@@ -1035,6 +1045,74 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     host.onpointerleave = function () { hover.setAttribute('visibility', 'hidden'); tip.classList.remove('on'); };
   }
 
+  // Money in above the line, money out below it, one piece per kind, and what is left as a line.
+  // rows: { label, tip, now, nowText, up: [[name, v, color]], down: [...], net }.
+  function profitChart(host, rows, o) {
+    if (!host) return;
+    var W = Math.max(240, Math.round(host.clientWidth || 600)), H = o.h, n = rows.length, f = function (q) { return q.toFixed(1); };
+    var sum = function (list) { return list.reduce(function (t, p) { return t + Math.max(0, p[1] || 0); }, 0); };
+    var hi = Math.max.apply(null, rows.map(function (r) { return Math.max(sum(r.up), r.net || 0); }).concat([0])), lo = Math.max.apply(null, rows.map(function (r) { return Math.max(sum(r.down), -(r.net || 0)); }).concat([0]));
+    if (!hi && !lo) { host.innerHTML = '<div class="none" style="height:' + H + 'px"><b>Nothing yet</b><span>The first dollar will show here.</span></div>'; host.onpointermove = host.onpointerdown = host.onpointerleave = null; return; }
+    // Three or four round steps.
+    var raw = (hi + lo) / 4, ten = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), step = [1, 2, 2.5, 5, 10].filter(function (k) { return k * ten >= raw * 0.999; })[0] * ten;
+    var top = Math.floor(hi / step + 0.02), low = Math.floor(lo / step + 0.02), ticks = [];
+    for (var k = -low; k <= top; k++) ticks.push(k * step);
+    var word = function (v) { return v ? signed(v) : '$0'; };
+    var L = Math.max.apply(null, ticks.map(function (t) { return word(t).length; })) * 7 + 12, T = 8, dx = (W - L) / n, said = dx > 52, B = said ? 56 : 32, bw = Math.min(56, Math.max(2, dx * 0.62));
+    var y = function (v) { return T + (H - T - B) * (hi - v) / (hi + lo); }, x = function (i) { return L + dx / 2 + i * dx; };
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc('Profit or loss: ' + rows.slice(-10).map(function (r) { return (r.now ? 'now' : r.label) + ' ' + (r.net == null ? 'no number' : signed(r.net)); }).join(', ')) + '">';
+    out += '<rect class="band-hover" visibility="hidden" y="0" width="' + f(dx) + '" height="' + f(H - B) + '" rx="' + f(Math.min(12, dx / 3)) + '"/>';
+    ticks.forEach(function (t) { out += '<line class="grid" x1="' + L + '" x2="' + W + '" y1="' + f(y(t)) + '" y2="' + f(y(t)) + '"' + (t ? '' : ' style="stroke:var(--sub)"') + '/><text x="0" y="' + f(y(t) + 4.5) + '">' + esc(word(t)) + '</text>'; });
+    rows.forEach(function (r, i) {
+      [[r.up, 1], [r.down, -1]].forEach(function (side) {
+        var at = 0, list = side[0].filter(function (p) { return p[1] > 0; });
+        list.forEach(function (p, j) {
+          var a = y(side[1] * at), z = y(side[1] * (at + p[1])), x1 = x(i) - bw / 2, x2 = x(i) + bw / 2, s = side[1], h = Math.abs(a - z), last = j === list.length - 1;
+          at += p[1];
+          // A hair of space between the pieces, and a round end.
+          if (!last && h > 3) z += s * 1.5;
+          if (h < 0.6) return;
+          var q = last ? Math.min(5, bw / 3, h) : 0;
+          out += '<path d="M' + f(x1) + ' ' + f(a) + 'V' + f(z + s * q) + (q ? 'Q' + f(x1) + ' ' + f(z) + ' ' + f(x1 + q) + ' ' + f(z) : '') + 'H' + f(x2 - q) + (q ? 'Q' + f(x2) + ' ' + f(z) + ' ' + f(x2) + ' ' + f(z + s * q) : '') + 'V' + f(a) + 'Z" style="fill:' + p[2] + (r.now ? ';opacity:.55' : '') + '"/>';
+        });
+      });
+    });
+    // What is left, as a line; dots lead to the period still going.
+    var road = '', soon = '', pen = false;
+    rows.forEach(function (r, i) {
+      if (r.net == null) { pen = false; return; }
+      var at = f(x(i)) + ' ' + f(y(r.net));
+      if (r.now && pen) soon = 'M' + f(x(i - 1)) + ' ' + f(y(rows[i - 1].net)) + 'L' + at; else road += (pen ? 'L' : 'M') + at;
+      pen = true;
+    });
+    out += '<path class="stroke" d="' + road + '" style="stroke:var(--page);stroke-width:6"/><path class="stroke" d="' + road + '" style="stroke:var(--ink)"/>' + (soon ? '<path class="stroke" d="' + soon + '" style="stroke:var(--ink)" stroke-dasharray="0.1 6"/>' : '');
+    if (dx > 30) rows.forEach(function (r, i) { if (r.net != null) out += '<circle cx="' + f(x(i)) + '" cy="' + f(y(r.net)) + '" r="4.5" style="fill:var(--ink);stroke:var(--page);stroke-width:2"/>'; });
+    if (said) rows.forEach(function (r, i) {
+      if (r.net != null) out += '<text class="halo" x="' + f(x(i)) + '" y="' + f(y(-sum(r.down)) + 20) + '" text-anchor="middle" style="font-size:' + (dx > 80 ? 16 : 13) + 'px;font-weight:600;fill:' + (r.net < 0 ? 'var(--down)' : 'var(--up)') + '">' + esc(signed(Math.round(r.net))) + '</text>';
+    });
+    var free = 1e9;
+    for (var i = n - 1; i >= 0; i--) {
+      var t = rows[i].now ? rows[i].nowText || 'Now' : rows[i].label, w = t.length * 7, cx = Math.max(w / 2, Math.min(W - w / 2, x(i)));
+      if (cx + w / 2 > free - 12) continue;
+      free = cx - w / 2;
+      out += '<text x="' + f(cx) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(t) + '</text>';
+    }
+    host.innerHTML = out + '</svg><div class="tip"></div>';
+    var svg = host.querySelector('svg'), hover = host.querySelector('.band-hover'), tip = host.querySelector('.tip');
+    host.onpointermove = host.onpointerdown = function (e) {
+      var box = svg.getBoundingClientRect(), scale = W / box.width, k = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - box.left) * scale - L) / dx))), r = rows[k];
+      hover.setAttribute('visibility', 'visible'); hover.setAttribute('x', f(x(k) - dx / 2));
+      tip.innerHTML = '<b>' + esc(r.tip) + '</b>' + r.up.map(function (p) { return [p, '+']; }).concat(r.down.map(function (p) { return [p, '−']; })).map(function (p) {
+        return '<div><span><i class="key" style="background:' + p[0][2] + '"></i>' + esc(p[0][0]) + '</span><span>' + esc(p[0][1] == null ? '–' : p[0][1] ? p[1].replace('+', p[0][1] < 0 ? '−' : '+') + money(Math.abs(p[0][1])) : '$0') + '</span></div>';
+      }).join('') + '<div><span><i class="netkey"></i>' + (r.net == null ? 'Profit or loss' : r.net < 0 ? 'Loss' : 'Profit') + '</span><span>' + esc(r.net == null ? '–' : money(Math.abs(r.net))) + '</span></div>';
+      var px = x(k) / scale, tw = tip.offsetWidth, half = dx / scale / 2, left = px + half + 8;
+      if (left + tw > box.width) left = px - half - 8 - tw;
+      tip.style.transform = 'translate(' + Math.max(0, left).toFixed(0) + 'px, 0)';
+      tip.classList.add('on');
+    };
+    host.onpointerleave = function () { hover.setAttribute('visibility', 'hidden'); tip.classList.remove('on'); };
+  }
+
   // A line, with gaps where there is no number. rows as in barChart; `soft` is a last point still going.
   // o: { name, h, fmt, split: { v, label }, empty, missing }; a split paints above it green and below it orange.
   var clips = 0;
@@ -1155,10 +1233,16 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
   function renderHome(d, view) {
     var src = d.sources || {}, t = d.totals || {}, notes = [];
-    if (src.stripe && src.stripe !== 'ok') notes.push(['Stripe didn’t answer. Reservations and revenue are missing.', src.stripe]);
-    if (src.posthog && src.posthog !== 'ok') notes.push(['PostHog didn’t answer. The website and app numbers are missing.', src.posthog]);
-    if (src.costs && src.costs !== 'ok') notes.push(['The costs couldn’t be read.', src.costs]);
-    if (src.deepgram && src.deepgram !== 'ok') notes.push(src.deepgram === 'not_connected' ? 'Deepgram isn’t connected, so its cost is missing.' : ['Deepgram didn’t answer. The transcription cost is ' + (t.transcription == null ? 'missing.' : 'from earlier.'), src.deepgram]);
+    if (src.stripe && src.stripe !== 'ok') notes.push(['Stripe didn’t answer. Revenue and reservations are missing.', src.stripe]);
+    if (src.posthog && src.posthog !== 'ok') notes.push(['PostHog didn’t answer. Website visitors are missing.', src.posthog]);
+    [['meta', 'Meta', 'ads'], ['deepgram', 'Deepgram', 'transcription'], ['openai', 'OpenAI', 'openai']].forEach(function (q) {
+      var s = src[q[0]];
+      if (!s || s === 'ok') return;
+      var what = q[1] + (s === 'not_connected' ? ' isn’t connected.' : ' didn’t answer.') + (d.profit && d.profit.total[q[2]] != null ? ' Its latest costs may be missing.' : ' Its costs are missing.');
+      notes.push(s === 'not_connected' ? what : [what, s]);
+    });
+    if (src.app && src.app !== 'ok') notes.push(['The app’s subscriptions couldn’t be read.', src.app]);
+    if (src.costs && src.costs !== 'ok') notes.push(['The other costs couldn’t be read.', src.costs]);
     var U = cache.users;
     if (failed.users && !U) notes.push('New accounts couldn’t be read.');
     else if (U && U.growth && U.source !== 'ok') notes.push(['New accounts are from ' + clock(U.at || U.updatedAt) + '.', U.source]);
@@ -1172,16 +1256,14 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       { id: 'users', name: 'People using Larkin', once: true, get: mine('users'), about: 'People who recorded, or opened the app after their first recording. Larkin’s own accounts are left out.' },
       { id: 'accounts', name: 'New accounts', get: mine('accounts'), all: U && U.growth ? num(U.growth.accounts) + ' in all' : '', about: 'Accounts made. Larkin’s own accounts are left out.' },
       { id: 'reservations', name: 'Reservations', get: its('reservations'), all: t.reservers == null ? '' : num(t.reservers) + ' people in all', about: 'Paid reservations, from Stripe. The total leaves out people who were refunded.' },
-      { id: 'revenue', name: 'Revenue', get: its('revenue'), fmt: cash, exact: money, all: t.revenue == null ? '' : cash(t.revenue) + ' in all', about: 'What Stripe took, after refunds.' },
       { id: 'visitors', name: 'Website visitors', once: true, get: its('visitors'), about: 'People who opened getlarkin.com, from PostHog. The same person on a second device counts again.' },
-      { id: 'hours', name: 'Hours recorded', get: mine('hours'), fmt: hours, exact: hoursText, about: 'Hours of conversation Larkin turned into text. Larkin’s own accounts are left out.' },
-      { id: 'transcription', name: 'Transcription cost', cost: true, note: 'Total, Deepgram', get: its('transcription'), fmt: cash, exact: money, all: t.transcription == null ? '' : cash(t.transcription) + ' in all', about: 'What Deepgram took to turn speech into text: its hours at your average price. Our own recordings count too, because they are billed as well.|Deepgram’s days start at 8 AM Singapore time.' }
+      { id: 'hours', name: 'Hours recorded', get: mine('hours'), fmt: hours, exact: hoursText, about: 'Hours of conversation Larkin turned into text. Larkin’s own accounts are left out.' }
     ];
     var label = function (w) { return by === 'month' ? shortMonth(w.from) : niceDate(w.from); };
     var tip = function (w) { return by === 'month' ? monthName(w.from, true) : by === 'week' ? 'Week of ' + niceDate(w.from) : longDate(w.from); };
     MEASURES.forEach(function (m) {
-      m.fmt = m.cost ? dollars(grown.map(m.get)) : m.fmt || num;
-      m.note = m.note || (m.once ? 'Unique people' : 'Total');
+      m.fmt = m.fmt || num;
+      m.note = m.once ? 'Unique people' : 'Total';
       m.rows = lightUp(grown.map(function (w, i) {
         var v = m.get(w);
         return { label: label(w), tip: tip(w) + (i === grown.length - 1 ? ', so far' : ''), v: v == null ? null : v, nowText: by === 'day' ? 'Today' : 'Now', lines: [[m.name, v == null ? '–' : (m.exact || m.fmt)(v)]] };
@@ -1191,28 +1273,49 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       var full = m.rows[m.rows.length - 2], before = m.rows[m.rows.length - 3];
       m.value = full && full.v != null ? m.fmt(full.v) : '–';
       m.change = full && before ? moved(full.v, before.v, m.fmt) : null;
-      // A higher cost is neither good nor bad: it follows the hours.
-      if (m.cost && m.change) m.change.tone = '';
     });
     var done = grown[grown.length - 2], when = !done ? '' : by === 'month' ? monthName(done.from, true) : by === 'week' ? rangeText({ from: done.from, to: addDays(done.from, 6) }) : longDate(done.from);
-    view.innerHTML = '<div class="split lead"><div class="sec">' + heading(words.last, info('The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>' +
-      '<div class="split">' + homeMonths(d.months || []) + '<div class="pair">' + homeTodo() + homeRelease() + '</div></div>';
+    view.innerHTML = homeProfit(d.profit) + '<div class="split lead"><div class="sec">' + heading(words.last, info('The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>' +
+      '<div class="pair">' + homeTodo() + homeRelease() + '</div>';
     var big = function () {
       var m = MEASURES.filter(function (x) { return x.id === HOME.pick; })[0];
       $('big').innerHTML = heading(m.name + ' ' + words.each, info(m.about + (m.once ? '|Each person counts once ' + words.each.replace('each', 'a') + '.' : '')), m.all ? '<span class="detail">' + esc(m.all) + '</span>' : '') + '<div class="chart" id="chart"></div>';
-      barChart($('chart'), m.rows, { name: m.name, h: window.innerWidth <= 1080 ? tall() : 490, fmt: m.fmt, values: 'all', empty: 'The first number will show here.', missing: 'It comes back when the service answers.' });
+      barChart($('chart'), m.rows, { name: m.name, h: window.innerWidth <= 1080 ? tall() : 342, fmt: m.fmt, values: 'all', empty: 'The first number will show here.', missing: 'It comes back when the service answers.' });
     };
     wirePicks(view, function (id) { HOME.pick = id; closePop(); big(); });
-    var months = (d.months || []).filter(function (m) { return m.revenue != null && m.costs != null; }).slice(-6);
     redraw = function () {
       big();
-      barChart($('chart-months'), months.map(function (m) {
-        var net = Math.round((m.revenue - m.costs) * 100) / 100;
-        var lines = [['Revenue', money(m.revenue)], ['Costs', money(m.costs)]];
-        if (m.partial && m.projectedCosts != null) lines.push(['Costs by month’s end', money(m.projectedCosts)]);
-        return { label: shortMonth(m.month), tip: monthName(m.month, true) + (m.partial ? ', so far' : ''), v: net, color: net < 0 ? 'var(--down)' : 'var(--up)', now: !!m.partial, nowText: shortMonth(m.month) + ', so far', lines: lines.concat([[net < 0 ? 'Loss' : 'Profit', money(Math.abs(net))]]) };
-      }), { name: 'Profit or loss', h: 216, bar: 28, fmt: signed, values: 'all', empty: 'It needs both revenue and costs.' });
+      if (!d.profit) return;
+      var rows = (d.profit.by[by] || []).slice(-words.show), now = rows.length - 1;
+      // Leave out empty periods before the first dollar.
+      while (rows.length > 4 && !moneyIn(rows[0]) && !rows[0].ads && !rows[0].transcription) { rows = rows.slice(1); now--; }
+      profitChart($('chart-profit'), rows.map(function (r, i) {
+        return { label: label(r), tip: tip(r) + (i === now ? ', so far' : ''), now: i === now, nowText: by === 'day' ? 'Today' : 'Now', net: netOf(r), up: [['Revenue', moneyIn(r), 'var(--in)']], down: COSTS.map(function (c) { return [c[1], r[c[0]], c[2]]; }) };
+      }), { h: window.innerWidth <= 760 ? 300 : 400 });
     };
+  }
+
+  // What Larkin pays for, in the order they are stacked.
+  var COSTS = [['ads', 'Ads', 'var(--ads)'], ['transcription', 'Transcription', 'var(--speech)', 'Deepgram'], ['openai', 'OpenAI', 'var(--ai)'], ['other', 'Other services', 'var(--rest)']];
+  function moneyIn(r) { return r.reservations == null || r.app == null ? null : Math.round((r.reservations + r.app) * 100) / 100; }
+  // No number when a part is missing: a loss without its ads would look like a profit.
+  function netOf(r) {
+    var net = moneyIn(r);
+    COSTS.forEach(function (c) { net = net == null || r[c[0]] == null ? null : net - r[c[0]]; });
+    return net == null ? null : Math.round(net * 100) / 100;
+  }
+  function homeProfit(p) {
+    if (!p) return '';
+    var t = p.total, net = netOf(t), took = moneyIn(t), gaps = p.missing || [];
+    var about = 'Everything Larkin took, minus everything it paid for, since ' + niceDate(p.from) + '.|Revenue is reservations after refunds, plus the app. ' + plural(p.subscribers || 0, 'person pays', 'people pay') + ' for the app. That part is an estimate: $11.99 a month, less Apple’s 15%.' +
+      '|Ads, transcription and OpenAI are what each day cost. Other services are their monthly price, spread over the days.|Not counted: hardware, Stripe’s fees' + (gaps.length ? ', and services without a price: ' + gaps.join(', ') : '') + '.';
+    var line = function (color, name, small, v) { return '<div><i class="key" style="background:' + color + '"></i><span>' + esc(name) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span><b>' + esc(v) + '</b></div>'; };
+    return '<div class="split hero"><div class="sec">' + heading('Profit or loss so far', info(about)) +
+      '<div class="amount' + (net == null ? '' : net < 0 ? ' down' : ' up') + '">' + esc(net == null ? '–' : signed(Math.round(net))) + '</div>' +
+      '<p class="detail">since ' + esc(niceDate(p.from)) + '</p><p class="detail">' + BANG + ' Hardware isn’t counted</p>' +
+      '<div class="ledger">' + line('var(--in)', 'Revenue', t.app ? 'About ' + cash(Math.round(t.app)) + ' from the app' : '', took == null ? '–' : cash(Math.round(took))) +
+      COSTS.map(function (c) { var v = t[c[0]]; return line(c[2], c[1], c[3], v == null ? '–' : v ? '−' + cash(Math.round(v)) : '$0'); }).join('') + '</div></div>' +
+      '<div class="right sec">' + heading('Money in and out ' + SPAN[HOME.by].each, '', '<span class="detail"><i class="netkey"></i>Profit or loss</span>') + '<div class="chart" id="chart-profit"></div></div></div>';
   }
   function tall() { return window.innerWidth <= 760 ? 260 : window.innerWidth <= 1080 ? 340 : 416; }
 
@@ -1271,14 +1374,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       }).join('') + (list.length > 7 ? '<a class="row" href="' + RELEASES_URL + '" target="_blank" rel="noopener"><span class="n sub">' + (list.length - 7) + ' more in Notion</span></a>' : '') + '</div>';
     }
     return '<div class="sec">' + heading(n ? 'Release ' + n.version : 'Next release', about) + body + '</div>';
-  }
-
-  function homeMonths(months) {
-    var known = months.filter(function (m) { return m.revenue != null && m.costs != null; }), net = 0;
-    known.forEach(function (m) { net += m.revenue - m.costs; });
-    var about = 'Revenue after refunds, minus every cost: ads, turning speech into text, OpenAI and the other services. Hardware isn’t counted.' +
-      (known.length ? '|Since ' + monthName(known[0].month, true) + ': ' + (net < 0 ? 'a loss of ' : 'a profit of ') + cash(Math.abs(Math.round(net * 100) / 100)) + '.' : '');
-    return '<div class="sec">' + heading('Profit or loss each month', info(about)) + '<div class="chart" id="chart-months"></div></div>';
   }
 
   /* ---------- Ads ---------- */
