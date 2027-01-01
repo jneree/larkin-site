@@ -243,20 +243,23 @@ a.row:hover .n, button.row:hover .n { text-decoration: underline; text-decoratio
 .band .h { margin-bottom: 16px; }
 .band .pillrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 
-/* Where visits go: a bar per page in each step, ribbons between them. */
-.flow { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-.flow::-webkit-scrollbar { display: none; }
-.flow svg { display: block; }
-.flow text { font-size: 13px; letter-spacing: 0; fill: var(--soft); paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
-.flow text .n { fill: var(--ink); font-weight: 600; }
-.flow text.step { fill: var(--sub); }
-.flow .rib { fill: var(--other); opacity: .26; transition: opacity .15s; }
-.flow .node { fill: var(--other); }
-.flow .node.left { opacity: .45; }
-.flow .on.rib { fill: var(--mark); opacity: .34; }
-.flow .on.node { fill: var(--mark); opacity: 1; }
-:root[data-theme="light"] .flow .on.rib { opacity: .22; }
-.flow .hit { fill: transparent; cursor: default; }
+/* The setup: a ribbon that gets thinner at each step, and where people leave it. */
+.setup { position: relative; margin-top: 20px; }
+.setup svg { display: block; }
+.setup text { font-size: 13px; letter-spacing: 0; fill: var(--sub); }
+.setup text.n { font-size: 24px; letter-spacing: -.01em; font-weight: 600; fill: var(--ink); }
+.setup text.lost { font-size: 20px; letter-spacing: -.01em; font-weight: 600; fill: var(--down); }
+.setup .main { fill: var(--mark); opacity: .3; }
+.setup .node { fill: var(--mark); }
+.setup .hit { fill: transparent; }
+.setup .hit.on { fill: var(--hover); }
+:root[data-theme="light"] .setup .main { opacity: .2; }
+
+/* The one number a page opens with. */
+.hero .amount { font-size: 64px; line-height: 68px; letter-spacing: -.03em; }
+.hero .amount.up { color: var(--up); }
+.hero .amount.down { color: var(--down); }
+.sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 
 /* One line per subscriber: a bar a day until they paid. */
 .road { display: grid; grid-template-columns: 92px minmax(0, 1fr) 176px; gap: 16px; align-items: end; padding: 12px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 18px; letter-spacing: 0; }
@@ -312,6 +315,10 @@ tr.total td.down { color: var(--down); }
 .chart text.halo { stroke: var(--page); stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; }
 .chart text.on { fill: var(--ink); font-weight: 600; }
 .chart .band-hover { fill: var(--hover); }
+.chart .grid { stroke: var(--line); }
+.chart .stroke { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.chart .wash { stroke: none; opacity: .16; }
+.chart .cross { stroke: var(--sub); }
 .chart .grow { animation: fade .5s ease both; }
 .none { display: grid; align-content: center; gap: 2px; color: var(--sub); }
 .none b { color: var(--ink); font-weight: 500; }
@@ -897,12 +904,21 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     }).join('') + '</svg>';
   }
 
+  function miniLine(rows) {
+    rows = rows.filter(function (r) { return r.v != null; }).slice(-30);
+    var vals = rows.map(function (r) { return r.v; }), hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals);
+    if (rows.length < 2 || hi === lo) return '<span></span>';
+    return '<svg class="mini" viewBox="0 0 80 24" aria-hidden="true"><polyline points="' + rows.map(function (r, i) {
+      return (2 + 76 * i / (rows.length - 1)).toFixed(1) + ',' + (2 + 20 * (hi - r.v) / (hi - lo)).toFixed(1);
+    }).join(' ') + '" style="fill:none;stroke:var(--soft);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round"/></svg>';
+  }
+
   // The list on the left. Choosing a row changes the big picture without redrawing the list.
   // items: { id, name, note, rows, value, tone, change }
   function listOf(items, chosen, wide) {
     return '<div class="picks2">' + items.map(function (i) {
       return '<button type="button" class="pickrow' + (wide ? ' wide' : '') + '" data-pick="' + i.id + '" aria-pressed="' + (i.id === chosen) + '">' +
-        '<span class="nm">' + esc(i.name) + (i.note ? '<small>' + esc(i.note) + '</small>' : '') + '</span>' + mini(i.rows) +
+        '<span class="nm">' + esc(i.name) + (i.note ? '<small>' + esc(i.note) + '</small>' : '') + '</span>' + (wide ? miniLine : mini)(i.rows) +
         '<span class="big' + (i.tone ? ' ' + i.tone : '') + '">' + esc(i.value) + '</span>' +
         (wide ? '' : '<span class="chg' + (i.change ? ' ' + i.change.tone : '') + '">' + (i.change ? esc(i.change.text) : '') + '</span>') + '</button>';
     }).join('') + '</div>';
@@ -1019,6 +1035,91 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     host.onpointerleave = function () { hover.setAttribute('visibility', 'hidden'); tip.classList.remove('on'); };
   }
 
+  // A line, with gaps where there is no number. rows as in barChart; `soft` is a last point still going.
+  // o: { name, h, fmt, split: { v, label }, empty, missing }; a split paints above it green and below it orange.
+  var clips = 0;
+  function lineChart(host, rows, o) {
+    if (!host) return;
+    var W = Math.max(240, Math.round(host.clientWidth || 600)), H = o.h || 320, n = rows.length, fmt = o.fmt || num;
+    var known = rows.filter(function (r) { return r.v != null; });
+    if (!known.length || (!o.split && known.every(function (r) { return !r.v; }))) {
+      host.innerHTML = '<div class="none" style="height:' + H + 'px">' + (!known.length && o.missing ? '<b>No number right now</b><span>' + esc(o.missing) + '</span>' : '<b>Nothing yet</b><span>' + esc(o.empty || '') + '</span>') + '</div>';
+      host.onpointermove = host.onpointerdown = host.onpointerleave = null;
+      return;
+    }
+    var vals = known.map(function (r) { return r.v; }).concat([0], o.split ? [o.split.v] : []);
+    var hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals);
+    // Round steps for the scale: 1, 2 or 5 times a power of ten.
+    var raw = (hi - lo) / 3.5 || 1, ten = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 5, 10].map(function (k) { return k * ten; }).filter(function (k) { return k >= raw; })[0];
+    hi = Math.ceil(hi / step - 1e-9) * step; lo = Math.floor(lo / step + 1e-9) * step;
+    var ticks = [];
+    for (var v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v / step) * step);
+    var axis = function (x) { return o.tick ? o.tick(x) : fmt(x); };
+    var L = Math.max.apply(null, ticks.map(function (x) { return axis(x).length; })) * 7.5 + 12;
+    var last = known[known.length - 1], lastI = rows.lastIndexOf(last), R = fmt(last.v).length * 9 + 14, T = 12, B = 30;
+    var x = function (i) { return n > 1 ? L + (W - L - R) * i / (n - 1) : (L + W - R) / 2; };
+    var y = function (q) { return T + (H - T - B) * (hi - q) / (hi - lo); };
+    var base = y(o.split ? o.split.v : 0), id = 'cut' + (++clips), f = function (q) { return q.toFixed(1); };
+    var runs = [], run = null;
+    rows.forEach(function (r, i) { if (r.v == null) { run = null; return; } if (!run) runs.push(run = []); run.push([x(i), y(r.v), r.soft]); });
+    var lines = runs.map(function (pts) {
+      var full = pts.filter(function (q) { return !q[2]; }), end = pts[pts.length - 1];
+      var d = full.length === 1 && pts.length === 1 ? 'M' + f(full[0][0]) + ' ' + f(full[0][1]) + 'h.01' : 'M' + full.map(function (q) { return f(q[0]) + ' ' + f(q[1]); }).join('L');
+      return (full.length ? '<path class="stroke" d="' + d + '"' + (pts.length === 1 ? ' style="stroke-width:7"' : '') + '/>' : '') +
+        (end[2] ? '<path class="stroke" stroke-dasharray="1 7" d="M' + (full.length ? f(full[full.length - 1][0]) + ' ' + f(full[full.length - 1][1]) + 'L' : '') + f(end[0]) + ' ' + f(end[1]) + (full.length ? '' : 'h.01') + '"/>' : '') +
+        (pts.length > 1 ? '<path class="wash" d="M' + f(pts[0][0]) + ' ' + f(base) + 'L' + pts.map(function (q) { return f(q[0]) + ' ' + f(q[1]); }).join('L') + 'L' + f(end[0]) + ' ' + f(base) + 'Z"/>' : '');
+    }).join('');
+    var paint = function (color, clip) { return '<g style="stroke:' + color + ';fill:' + color + '"' + (clip ? ' clip-path="url(#' + id + clip + ')"' : '') + '>' + lines + '</g>'; };
+    var color = function (q) { return !o.split ? 'var(--mark)' : q >= o.split.v ? 'var(--up)' : 'var(--down)'; };
+    var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.name + ': ' + rows.slice(-10).map(function (r) { return r.label + ' ' + (r.v == null ? 'no number' : fmt(r.v)); }).join(', ')) + '">';
+    if (o.split) out += '<defs><clipPath id="' + id + 'a"><rect x="0" y="-10" width="' + W + '" height="' + f(base + 10) + '"/></clipPath><clipPath id="' + id + 'b"><rect x="0" y="' + f(base) + '" width="' + W + '" height="' + f(H - base) + '"/></clipPath></defs>';
+    ticks.forEach(function (q) {
+      out += '<line class="grid" x1="' + f(L) + '" x2="' + f(W - R + 6) + '" y1="' + f(y(q)) + '" y2="' + f(y(q)) + '"/><text x="0" y="' + f(y(q) + 4.5) + '">' + esc(axis(q)) + '</text>';
+    });
+    if (o.split) out += '<line x1="' + f(L) + '" x2="' + f(W - R + 6) + '" y1="' + f(base) + '" y2="' + f(base) + '" style="stroke:var(--sub)" stroke-dasharray="3 4"/>';
+    out += '<line class="cross" visibility="hidden" y1="' + T + '" y2="' + (H - B) + '"/>';
+    out += o.split ? paint('var(--up)', 'a') + paint('var(--down)', 'b') : paint('var(--mark)');
+    if (o.split && o.split.label) {
+      // Its words go where the line leaves the most room, above it or below it.
+      var w = o.split.label.length * 6.8, best = null;
+      for (var s = L + 4; s <= W - R - w; s += 12) [[base - 8, base - 24, base], [base + 18, base, base + 24]].forEach(function (c) {
+        var near = 1e9;
+        runs.forEach(function (pts) { pts.forEach(function (q, i) {
+          if (q[0] > s - 10 && q[0] < s + w + 10) near = Math.min(near, q[1] < c[1] ? c[1] - q[1] : q[1] > c[2] ? q[1] - c[2] : 0);
+          var z = pts[i + 1]; if (z && q[0] <= s + w && z[0] >= s) [s, s + w / 2, s + w].forEach(function (at) { if (at < q[0] || at > z[0]) return; var on = q[1] + (z[1] - q[1]) * (at - q[0]) / (z[0] - q[0]); near = Math.min(near, on < c[1] ? c[1] - on : on > c[2] ? on - c[2] : 0); });
+        }); });
+        if (!best || near > best[0] + 1) best = [near, s, c[0]];
+      });
+      if (best) out += '<text class="halo" x="' + f(best[1]) + '" y="' + f(best[2]) + '">' + esc(o.split.label) + '</text>';
+    }
+    out += '<text class="v" x="' + f(x(lastI) + 9) + '" y="' + f(y(last.v) + 5.5) + '" style="font-weight:600;fill:' + color(last.v) + '">' + esc(fmt(last.v)) + '</text>';
+    // Dates, from the right, as many as fit.
+    var gap = Math.max.apply(null, rows.map(function (r) { return r.label.length; })) * 7 + 22, free = 1e9;
+    for (var i = n - 1; i >= 0; i--) {
+      var half = rows[i].label.length * 3.5, cx = Math.max(half, Math.min(W - half, x(i)));
+      if (cx > free - gap) continue;
+      free = cx;
+      out += '<text x="' + f(cx) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(rows[i].label) + '</text>';
+    }
+    host.innerHTML = out + '<circle class="spot" r="4.5" visibility="hidden"/></svg><div class="tip"></div>';
+    var svg = host.querySelector('svg'), cross = host.querySelector('.cross'), spot = host.querySelector('.spot'), tip = host.querySelector('.tip');
+    var show = function (e) {
+      var box = svg.getBoundingClientRect(), scale = W / box.width, px = (e.clientX - box.left) * scale;
+      var k = n > 1 ? Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1)))) : 0, r = rows[k];
+      cross.setAttribute('visibility', 'visible'); cross.setAttribute('x1', f(x(k))); cross.setAttribute('x2', f(x(k)));
+      spot.setAttribute('visibility', r.v == null ? 'hidden' : 'visible');
+      if (r.v != null) { spot.setAttribute('cx', f(x(k))); spot.setAttribute('cy', f(y(r.v))); spot.style.fill = color(r.v); }
+      tip.innerHTML = '<b>' + esc(r.tip || r.label) + '</b>' + (r.lines || [[o.name, fmt(r.v)]]).map(function (q) { return '<div><span>' + esc(q[0]) + '</span><span>' + esc(q[1]) + '</span></div>'; }).join('');
+      var left = x(k) / scale + 14, tw = tip.offsetWidth;
+      if (left + tw > box.width) left = x(k) / scale - 14 - tw;
+      tip.style.transform = 'translate(' + Math.max(0, left).toFixed(0) + 'px, 0)';
+      tip.classList.add('on');
+    };
+    host.onpointermove = show;
+    host.onpointerdown = show;
+    host.onpointerleave = function () { cross.setAttribute('visibility', 'hidden'); spot.setAttribute('visibility', 'hidden'); tip.classList.remove('on'); };
+  }
+
   function rangeText(w) { return w.from === w.to ? niceDate(w.from) : niceDate(w.from) + ' – ' + niceDate(w.to); }
   function hoursText(h) { return h == null || isNaN(h) ? '–' : num(Math.round(h * 10) / 10) + ' h'; }
   function monthName(m, long) {
@@ -1047,7 +1148,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   var TODO_PARTS = ['posts', 'emails', 'credits'];
   var HOME_ALSO = TODO_PARTS.concat('releases', 'users');
   var RELEASES_URL = 'https://app.notion.com/p/445e285226988119930bc630d66eb9c4';
-  var HOME = { pick: 'activeUsers' };
+  var HOME = { pick: 'users', by: read('larkin-dash-home-by') || 'week' };
+  // How each period is written: the last full one, the words after a name, and a label per bar.
+  var SPAN = { day: { last: 'Yesterday', each: 'each day', was: 'the day before', show: 31 }, week: { last: 'Last week', each: 'each week', was: 'the week before', show: 9 }, month: { last: 'Last month', each: 'each month', was: 'the month before', show: 12 } };
+  if (!SPAN[HOME.by]) HOME.by = 'week';
 
   function renderHome(d, view) {
     var src = d.sources || {}, notes = [];
@@ -1059,35 +1163,40 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     else if (U && U.growth && U.source !== 'ok') notes.push(['New accounts are from ' + clock(U.at || U.updatedAt) + '.', U.source]);
     alerts(notes);
 
-    var t = d.totals || {}, weeks = d.weeks || [], made = {};
-    ((U && U.growth && U.growth.weeks) || []).forEach(function (w) { made[w.week] = w.accounts; });
+    var t = d.totals || {}, by = HOME.by, words = SPAN[by], grown = (d.by && d.by[by]) || [], used = {};
+    ((U && U.used && U.used[by]) || []).forEach(function (w) { used[w.from] = w; });
+    var mine = function (key) { return function (w) { return used[w.from] ? used[w.from][key] : null; }; }, its = function (key) { return function (w) { return w[key]; }; };
     var hours = function (v) { return num(Math.round(v)); };
     var MEASURES = [
-      { id: 'activeUsers', name: 'People using Larkin', get: function (w) { return w.activeUsers; }, about: 'People who recorded or opened the app that week. Weeks run from Monday to Sunday.' },
-      { id: 'accounts', name: 'New accounts', get: function (w) { return made[w.week]; }, all: U && U.growth ? num(U.growth.accounts) + ' in all' : '', about: 'People who made an account that week. Larkin’s own accounts are left out.' },
-      { id: 'reservations', name: 'Reservations', get: function (w) { return w.reservations; }, all: t.reservers == null ? '' : num(t.reservers) + ' people in all', about: 'Paid reservations that week, from Stripe. The total leaves out people who were refunded.' },
-      { id: 'revenue', name: 'Revenue', get: function (w) { return w.revenue; }, fmt: cash, exact: money, all: t.revenue == null ? '' : cash(t.revenue) + ' in all', about: 'What Stripe took that week, after refunds.' },
-      { id: 'visitors', name: 'Website visitors', get: function (w) { return w.visitors; }, about: 'People who opened getlarkin.com that week, from PostHog.' },
-      { id: 'minutes', name: 'Hours recorded', get: function (w) { return w.minutes == null ? null : w.minutes / 60; }, fmt: hours, exact: hoursText, about: 'Hours of conversation Larkin turned into text that week.' }
+      { id: 'users', name: 'People using Larkin', once: true, get: mine('users'), about: 'People who recorded, or opened the app after their first recording. Larkin’s own accounts are left out.' },
+      { id: 'accounts', name: 'New accounts', get: mine('accounts'), all: U && U.growth ? num(U.growth.accounts) + ' in all' : '', about: 'Accounts made. Larkin’s own accounts are left out.' },
+      { id: 'reservations', name: 'Reservations', get: its('reservations'), all: t.reservers == null ? '' : num(t.reservers) + ' people in all', about: 'Paid reservations, from Stripe. The total leaves out people who were refunded.' },
+      { id: 'revenue', name: 'Revenue', get: its('revenue'), fmt: cash, exact: money, all: t.revenue == null ? '' : cash(t.revenue) + ' in all', about: 'What Stripe took, after refunds.' },
+      { id: 'visitors', name: 'Website visitors', once: true, get: its('visitors'), about: 'People who opened getlarkin.com, from PostHog. The same person on a second device counts again.' },
+      { id: 'hours', name: 'Hours recorded', get: mine('hours'), fmt: hours, exact: hoursText, about: 'Hours of conversation Larkin turned into text. Larkin’s own accounts are left out.' }
     ];
+    var label = function (w) { return by === 'month' ? shortMonth(w.from) : niceDate(w.from); };
+    var tip = function (w) { return by === 'month' ? monthName(w.from, true) : by === 'week' ? 'Week of ' + niceDate(w.from) : longDate(w.from); };
     MEASURES.forEach(function (m) {
       m.fmt = m.fmt || num;
-      m.rows = lightUp(weeks.map(function (w, i) {
+      m.note = m.once ? 'Unique people' : 'Total';
+      m.rows = lightUp(grown.map(function (w, i) {
         var v = m.get(w);
-        return { label: niceDate(w.week), tip: 'Week of ' + niceDate(w.week) + (i === weeks.length - 1 ? ', so far' : ''), v: v == null ? null : v, lines: [[m.name, v == null ? '–' : (m.exact || m.fmt)(v)]] };
-      }), true).slice(-8);
-      // Leave out empty weeks before the first one with a number.
+        return { label: label(w), tip: tip(w) + (i === grown.length - 1 ? ', so far' : ''), v: v == null ? null : v, nowText: by === 'day' ? 'Today' : 'Now', lines: [[m.name, v == null ? '–' : (m.exact || m.fmt)(v)]] };
+      }), true).slice(-words.show);
+      // Leave out empty periods before the first one with a number.
       while (m.rows.length > 4 && !m.rows[0].v) m.rows.shift();
       var full = m.rows[m.rows.length - 2], before = m.rows[m.rows.length - 3];
       m.value = full && full.v != null ? m.fmt(full.v) : '–';
       m.change = full && before ? moved(full.v, before.v, m.fmt) : null;
     });
-    view.innerHTML = '<div class="split lead">' + listOf(MEASURES, HOME.pick) + '<div class="right sec" id="big"></div></div>' +
+    var done = grown[grown.length - 2], when = !done ? '' : by === 'month' ? monthName(done.from, true) : by === 'week' ? rangeText({ from: done.from, to: addDays(done.from, 6) }) : longDate(done.from);
+    view.innerHTML = '<div class="split lead"><div class="sec">' + heading(words.last, info('The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>' +
       '<div class="split">' + homeMonths(d.months || []) + '<div class="pair">' + homeTodo() + homeRelease() + '</div></div>';
     var big = function () {
       var m = MEASURES.filter(function (x) { return x.id === HOME.pick; })[0];
-      $('big').innerHTML = heading(m.name, info(m.about + '|The lit bar is the last full week. The change compares it with the week before.'), m.all ? '<span class="detail">' + esc(m.all) + '</span>' : '') + '<div class="chart" id="chart"></div>';
-      barChart($('chart'), m.rows, { name: m.name, h: tall(), fmt: m.fmt, values: 'all', empty: 'The first full week will show here.', missing: 'It comes back when the service answers.' });
+      $('big').innerHTML = heading(m.name + ' ' + words.each, info(m.about + (m.once ? '|Each person counts once ' + words.each.replace('each', 'a') + '.' : '')), m.all ? '<span class="detail">' + esc(m.all) + '</span>' : '') + '<div class="chart" id="chart"></div>';
+      barChart($('chart'), m.rows, { name: m.name, h: tall(), fmt: m.fmt, values: 'all', empty: 'The first number will show here.', missing: 'It comes back when the service answers.' });
     };
     wirePicks(view, function (id) { HOME.pick = id; closePop(); big(); });
     var months = (d.months || []).filter(function (m) { return m.revenue != null && m.costs != null; }).slice(-6);
@@ -1165,7 +1274,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     known.forEach(function (m) { net += m.revenue - m.costs; });
     var about = 'Revenue after refunds, minus every cost: ads, turning speech into text, OpenAI and the other services. Hardware isn’t counted.' +
       (known.length ? '|Since ' + monthName(known[0].month, true) + ': ' + (net < 0 ? 'a loss of ' : 'a profit of ') + cash(Math.abs(Math.round(net * 100) / 100)) + '.' : '');
-    return '<div class="sec">' + heading('Profit or loss', info(about)) + '<div class="chart" id="chart-months"></div></div>';
+    return '<div class="sec">' + heading('Profit or loss each month', info(about)) + '<div class="chart" id="chart-months"></div></div>';
   }
 
   /* ---------- Ads ---------- */
@@ -1173,8 +1282,11 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   // The range and the grouping, remembered on this browser.
   var ADS_RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', '7 days'], ['30d', '30 days'], ['all', 'All time']];
   var GROUPS = [['day', 'Day'], ['week', 'Week'], ['month', 'Month']];
-  var ADS = { pick: 'profit', range: read('larkin-dash-ads-range') || '7d', group: read('larkin-dash-ads-group') || 'day', split: read('larkin-dash-ads-split') || 'month', rows: false };
-  if (!ADS_RANGES.some(function (r) { return r[0] === ADS.range; })) ADS.range = '7d';
+  var ADS = { pick: 'profit', range: read('larkin-dash-ads-range') || '30d', group: read('larkin-dash-ads-group') || 'day', split: read('larkin-dash-ads-split') || 'month', rows: false };
+  if (!ADS_RANGES.some(function (r) { return r[0] === ADS.range; })) ADS.range = '30d';
+  // A line needs a few points: weeks from 30 days on, months only over all time.
+  function adGroups() { return ADS.range === 'all' ? GROUPS : ADS.range === '30d' ? GROUPS.slice(0, 2) : []; }
+  function adGroup() { return adGroups().some(function (g) { return g[0] === ADS.group; }) ? ADS.group : 'day'; }
   function roasText(v) { return v == null ? '–' : (Math.round(v * 100) / 100).toFixed(2); }
   function addUp(rows) {
     var t = { spend: 0, impressions: 0, linkClicks: 0, landingViews: 0, checkouts: 0, purchases: 0, reservations: 0, revenue: 0, refunds: 0, refunded: 0 };
@@ -1246,30 +1358,46 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         s.name = (range === 'today' ? 'Today, ' : 'Yesterday, ') + hourText(h.hour);
         return s;
       });
-    } else slots = groupDays(mine, ADS.group, today).map(honest);
+      // A single hour says little about ROAS, so the line adds up from midnight.
+      var so = addUp([]);
+      slots.forEach(function (s) { so.spend += s.spend || 0; so.revenue += s.revenue || 0; s.line = noMoney || noSpend || !so.spend ? null : so.revenue / so.spend; });
+    } else {
+      slots = groupDays(mine, adGroup(), today).map(honest);
+      // By day, each point is the 7 days up to then: one day swings too much to read.
+      if (adGroup() === 'day') {
+        var first = every.length - 1 - daysBetween(mine[0].date, today);
+        slots.forEach(function (s, i) { s.line = honest(addUp(every.slice(Math.max(0, first + i - 6), first + i + 1))).roas; });
+      } else slots.forEach(function (s) { s.line = s.roas; });
+    }
+    var long = range === '7d' ? 7 : range === '30d' ? 30 : range === 'yesterday' ? 1 : 0, from = every.length - (range === 'yesterday' ? 1 : 0);
+    var prior = long && from - 2 * long >= 0 ? honest(addUp(every.slice(from - 2 * long, from - long))).roas : null;
 
     var MEASURES = [
-      { id: 'profit', name: 'Profit or loss', sums: true, tone: t.profit == null ? '' : t.profit < 0 ? 'down' : t.profit > 0 ? 'up' : '', fmt: signed, sign: function (s) { return s.profit < 0; }, about: 'Revenue minus ad spend. Other costs are on the Overview.' },
+      { id: 'profit', name: 'Profit or loss', sums: true, tone: t.profit == null ? '' : t.profit < 0 ? 'down' : t.profit > 0 ? 'up' : '', fmt: signed, split: { v: 0 }, about: 'Revenue minus ad spend. Other costs are on the Overview.' },
       { id: 'spend', name: 'Spent', note: range === 'today' && d.budget ? 'of ' + cash(d.budget) + ' today' : '', sums: true, fmt: cash, about: 'What Meta charged for the ads.' },
       { id: 'revenue', name: 'Revenue', note: t.refunded ? cash(t.refunded) + ' refunded' : '', sums: true, fmt: cash, about: 'Every reservation in Stripe, after refunds. It includes people who came without an ad.' },
-      { id: 'roas', name: 'ROAS', value: roasText(t.roas), tone: t.roas == null ? '' : t.roas > 1 ? 'up' : 'down', fmt: roasText, sign: function (s) { return s.roas <= 1; }, line: { v: 1, label: 'Ads pay for themselves' }, about: 'Revenue for each $1 of ads. Above 1, the ads bring in more than they cost.' },
       { id: 'reservations', name: 'Reservations', note: t.refunds ? plural(t.refunds, 'refund', 'refunds') : '', value: num(t.reservations), fmt: num, about: 'Every paid reservation in Stripe, with or without an ad.' },
       { id: 'each', name: 'Cost per reservation', value: t.each == null ? '–' : cash(t.each), fmt: cash, about: 'Ad spend divided by reservations.' }
     ];
-    var last = slots.length - 1, running = last >= 0 && slots[last].running;
+    var point = function (s, v, soft, more) {
+      return { label: s.running ? hourly || adGroup() !== 'day' ? 'Now' : 'Today' : s.label, tip: s.name + (s.running ? ', so far' : ''), v: v, soft: soft,
+        lines: (more || []).concat([['Spent', money(s.spend)], ['Revenue', money(s.revenue)], [s.profit < 0 ? 'Loss' : 'Profit', money(s.profit == null ? null : Math.abs(s.profit))], ['Reservations', num(s.reservations)]]) };
+    };
     MEASURES.forEach(function (m) {
       if (m.sums) {
         var sign = m.fmt === signed, as = function (all) { var f = dollars(all); return function (v) { return (sign && v > 0 ? '+' : '') + f(v); }; };
         m.fmt = as(slots.map(function (s) { return s[m.id]; }));
         m.value = as([t[m.id]])(t[m.id]);
       }
-      m.rows = slots.map(function (s, i) {
-        var v = s[m.id];
-        return { label: s.label, tip: s.name + (s.running ? ', so far' : ''), v: v, now: s.running, mark: !s.running && i === (running ? last - 1 : last),
-          color: m.sign && v != null ? (m.sign(s) ? 'var(--down)' : 'var(--up)') : null,
-          lines: [['Spent', money(s.spend)], ['Revenue', money(s.revenue)], [s.profit < 0 ? 'Loss' : 'Profit', money(s.profit == null ? null : Math.abs(s.profit))], ['Reservations', num(s.reservations)], ['ROAS', roasText(s.roas)]] };
-      });
+      m.rows = slots.map(function (s) { return point(s, s[m.id], s.running, [['ROAS', roasText(s.roas)]]); });
     });
+    var ahead = adGroup() === 'day' || hourly;
+    var road = slots.map(function (s) { return point(s, s.line, s.running && !ahead, hourly ? [['ROAS so far', roasText(s.line)]] : ahead ? [['ROAS, 7 days', roasText(s.line)], ['ROAS that day', roasText(s.roas)]] : [['ROAS', roasText(s.roas)]]); });
+    var hero = '<section class="band wide hero"><div class="lead"><h2>ROAS' + info('Revenue for each $1 of ads, for ' + label + '. Above 1, the ads bring in more than they cost.|Revenue is every reservation after refunds, also from people who came without an ad.' + (hourly ? '|The line adds up from midnight.' : ahead ? '|Each point on the line is the 7 days up to then, because one day swings too much. Point at it to see the day alone.' : '')) + '</h2>' +
+      '<div class="amount' + (t.roas == null ? '' : t.roas >= 1 ? ' up' : ' down') + '">' + esc(roasText(t.roas)) + '</div>' +
+      (t.roas == null ? '' : '<p class="detail">' + esc(money(t.roas)) + ' back for each $1</p>') +
+      (prior == null ? '' : '<p class="detail">' + esc(roasText(prior)) + (long === 1 ? ' the day before' : ' the ' + long + ' days before') + '</p>') + '</div>' +
+      '<div class="sec"><p class="cap">' + (hourly ? 'So far, each hour' : ahead ? 'Last 7 days, seen each day' : adGroup() === 'week' ? 'Each week' : 'Each month') + '</p><div class="chart" id="chart-roas"></div></div></section>';
 
     // From ad to reservation, as Meta counts it.
     var steps = [['Clicks', t.linkClicks, t.impressions], ['Site visits', t.landingViews, t.linkClicks], ['Reserve clicks', t.checkouts, t.landingViews], ['Reservations', t.purchases, t.checkouts]];
@@ -1309,16 +1437,17 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
           '<p class="name">' + esc(a.name) + '</p>' + kv.map(function (r) { return '<p class="kv"><span>' + r[0] + '</span><span>' + esc(r[1]) + '</span></p>'; }).join('') + '</article>';
       }).join('') + '</div>' : '<p class="sub">No ads are running.</p>') + '</div>';
 
-    view.innerHTML = '<div class="split lead">' + listOf(MEASURES, ADS.pick, true) + '<div class="right sec" id="big"></div></div>' +
+    view.innerHTML = '<div class="bands">' + hero + '</div><div class="split lead">' + listOf(MEASURES, ADS.pick, true) + '<div class="right sec" id="big"></div></div>' +
       '<div class="split"><div class="col2">' + path + friends + '</div><div class="col2"><div class="sec" id="since"></div>' + ads + '</div></div>';
 
     var big = function () {
       var m = MEASURES.filter(function (x) { return x.id === ADS.pick; })[0], host = $('big');
       host.innerHTML = heading(m.name, info(m.about));
-      host.firstChild.appendChild(hourly ? el('span', { class: 'detail', text: 'Each hour' }) : pills(GROUPS, ADS.group, 'Group by', function (g) { ADS.group = g; write('larkin-dash-ads-group', g); again('group' + g); }, 'group'));
+      host.firstChild.appendChild(el('span', { class: 'detail', text: hourly ? 'Each hour' : 'Each ' + adGroup() }));
       host.appendChild(el('div', { class: 'chart', id: 'chart' }));
-      barChart($('chart'), m.rows, { name: m.name, h: tall(), fmt: m.fmt, values: 'all', line: m.line, empty: 'No ' + (m.id === 'reservations' || m.id === 'each' ? 'reservations' : 'numbers') + ' in this time.', missing: m.id === 'each' || m.id === 'roas' ? '' : 'It comes back when the service answers.' });
+      lineChart($('chart'), m.rows, { name: m.name, h: Math.min(360, tall()), fmt: m.fmt, split: m.split, empty: 'No ' + (m.id === 'reservations' || m.id === 'each' ? 'reservations' : 'numbers') + ' in this time.', missing: m.id === 'each' ? '' : 'It comes back when the service answers.' });
     };
+    var top = function () { lineChart($('chart-roas'), road, { name: 'ROAS', h: Math.min(320, tall()), fmt: roasText, tick: num, split: { v: 1, label: 'Ads pay for themselves' }, empty: 'No ads in this time.', missing: noMoney || noSpend ? 'It comes back when the service answers.' : '' }); };
     // Everything since the first ad or reservation.
     var since = function () {
       var host = $('since'), groups = groupDays(all, ADS.split, today).map(honest).reverse(), few = 8;
@@ -1333,10 +1462,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       if (groups.length > few) host.appendChild(el('button', { type: 'button', class: 'btn', style: 'margin-top:12px', text: ADS.rows ? 'Show fewer' : 'Show all', onclick: function () { ADS.rows = !ADS.rows; since(); } }));
     };
     var refocus = function (k) { var b = view.querySelector('[data-k="' + k + '"]'); if (b) b.focus({ preventScroll: true }); };
-    var again = function (k) { render(); refocus(k); };
     since();
     wirePicks(view, function (id) { ADS.pick = id; closePop(); big(); });
-    redraw = big;
+    redraw = function () { top(); big(); };
   }
 
   /* ---------- Website ---------- */
@@ -1502,7 +1630,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (lim) {
       var names = ['Under 2 h', '2 to 4 h', '4 to 6 h', '6 to 8 h', '8 h or more'], old = lim.reached - lim.canSeeOffer;
       var line = function (name, v, small) { return '<div class="row"><span class="n">' + name + (small ? ' <span class="detail" style="margin-left:6px">' + small + '</span>' : '') + '</span><span class="v num">' + esc(num(v)) + '</span></div>'; };
-      html += band('Reach 8 hours', info('People who used the 8 free hours in ' + monthName(lim.month, true) + ', as the app counts them. Close means 6 to 8 hours. The free hours start again on the 1st.|' +
+      html += band('Reach 8 hours', info('People who used the 8 free hours in ' + monthName(lim.month, true) + ', as the app counts them. Close means 6 to 8 hours.|' +
         (lim.viewed == null ? 'Who opened the subscription page isn’t counted until the next app update.' : num(lim.viewedPastLimit) + ' of the people who opened the subscription page were past 8 hours.') + (old > 0 ? '|An app older than 1.0.2 never pauses at 8 hours, so those people can’t see the offer until they update.' : '') + '|Subscribed is Apple’s live subscriptions, without tests.'),
         num(lim.reached), '<p class="detail">this month</p>',
         '<p class="cap">Hours used</p>' + hbars(lim.spread.map(function (n, i) { return [names[i], lim.recorded ? n / lim.recorded : 0, num(n), i === 4, pct(n, lim.recorded) + ' of ' + num(lim.recorded) + ' people who recorded']; }), 74),
@@ -1523,104 +1651,82 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     };
   }
 
-  /* ---------- User flow: what they do in the app, and before they subscribe ---------- */
+  /* ---------- User flow: the setup, the time in the app, and before they subscribe ---------- */
 
-  var FLOW = { when: read('larkin-dash-flow-when') === 'later' ? 'later' : 'first', who: 'all' };
-  var PLACES = [['conversation', 'Conversation'], ['home', 'Home'], ['chronicles', 'Chronicles'], ['you', 'You'], ['ask', 'Ask'], ['record', 'Starts recording'], ['subscription', 'Subscription'], ['left', 'Leaves']];
-  function placeName(id) { return PLACES.filter(function (p) { return p[0] === id; })[0][1]; }
+  var FLOW = { when: 'all' };
+  var PLACES = [['conversation', 'Conversation'], ['home', 'Home'], ['chronicles', 'Chronicles'], ['you', 'You'], ['ask', 'Ask'], ['subscription', 'Subscription']];
   function secs(n) { return n == null ? '–' : n < 90 ? Math.round(n) + ' sec' : num(Math.round(n / 6) / 10) + ' min'; }
   // "20 hours" up to two days, then days.
   function span(h) { return h == null ? '–' : h < 48 ? plural(Math.max(1, Math.round(h)), 'hour', 'hours') : plural(Math.round(h / 24), 'day', 'days'); }
 
-  // The route most visits take, step by step: [[column, page], …].
-  function mainRoute(p) {
-    var best = function (list) { return list.slice().sort(function (a, b) { return b[b.length - 1] - a[a.length - 1]; })[0]; };
-    var at = p.cols[0] && best(p.cols[0]), route = [];
-    for (var i = 0; at; i++) {
-      var here = at.length === 2 ? at[0] : at[2];
-      route.push([i, here]);
-      at = best(p.links.filter(function (l) { return l[0] === i && l[1] === here; }));
-    }
-    return route;
-  }
+  // The setup's steps; a name breaks on |.
+  var SETUP = { open: 'Opens|the app', signin: 'Signs in', answers: 'Answers|the questions', watch: 'Sets up|the Watch', guide: 'Reads|how it works', home: 'Reaches|Home', start: 'Starts first|conversation', done: 'Completes first|conversation' };
 
-  function flowChart(host, p) {
+  // A ribbon as thick as the people still there; at each step, those who leave bend away.
+  // Across the page, or down it on a phone: P() swaps the two directions.
+  function setupChart(host, s) {
     if (!host) return;
-    if (!p.visits) { host.innerHTML = '<div class="none" style="height:200px"><b>Nothing yet</b><span>The first visit will show here.</span></div>'; return; }
-    var W = Math.max(700, Math.round(host.clientWidth || 800)), many = p.cols.length, H = 400, top = 34, NW = 12, GAP = 22;
-    var order = function (id) { return PLACES.map(function (x) { return x[0]; }).indexOf(id); };
-    var cols = p.cols.slice(0, many).map(function (c) { return c.slice().sort(function (a, b) { return order(a[0]) - order(b[0]); }); });
-    var most = Math.max.apply(null, cols.map(function (c) { return c.length; }));
-    // The same height per visit in every step, with room for a name beside each bar.
-    var unit = (H - top - (most - 1) * GAP - 8) / p.visits, room = 128, dx = many > 1 ? (W - room - NW) / (many - 1) : 0;
-    var at = {}, low = 0;
-    cols.forEach(function (c, i) {
-      var y = top;
-      c.forEach(function (n) { var h = Math.max(3, n[1] * unit); at[i + n[0]] = { x: i * dx, y: y, h: h, out: 0, in: 0 }; y += h + GAP; low = Math.max(low, y - GAP); });
+    var steps = s.steps, all = steps[0][1], n = steps.length, W = Math.max(300, Math.round(host.clientWidth || 800)), down = W < 720;
+    if (!all) { host.innerHTML = '<div class="none" style="height:200px"><b>Nothing yet</b><span>The first new person will show here.</span></div>'; return; }
+    var NW = 10, thick = down ? 118 : 190, edge = down ? 124 : 92, dx = down ? 104 : (W - 112) / (n - 1), far = edge + thick + (down ? 26 : 40);
+    var H = down ? NW + dx * (n - 1) + 46 : far + 62, unit = thick / all, f = function (q) { return q.toFixed(1); };
+    var P = function (along, across) { return down ? f(across) + ' ' + f(along) : f(along) + ' ' + f(across); };
+    var box = function (c, a1, a2, c1, c2, more) { return '<rect class="' + c + '" ' + (down ? 'x="' + f(c1) + '" y="' + f(a1) + '" width="' + f(c2 - c1) + '" height="' + f(a2 - a1) + '"' : 'x="' + f(a1) + '" y="' + f(c1) + '" width="' + f(a2 - a1) + '" height="' + f(c2 - c1) + '"') + (more || '') + '/>'; };
+    var most = Math.max.apply(null, steps.map(function (x, i) { return i ? steps[i - 1][1] - x[1] : 0; }));
+    var hits = '', ribs = '', nodes = '', words = '';
+    steps.forEach(function (x, i) {
+      var a = i * dx, h = x[1] * unit, next = steps[i + 1], name = SETUP[x[0]].split('|');
+      hits += down ? '<rect class="hit" data-i="' + i + '" x="-8" y="' + f(a - 10) + '" width="' + (W + 16) + '" height="' + f(Math.min(dx, H - a + 10)) + '" rx="12"/>' : '<rect class="hit" data-i="' + i + '" x="' + f(a - 10) + '" y="0" width="' + f(Math.min(dx, W - a + 10)) + '" height="' + H + '" rx="14"/>';
+      if (h) nodes += box('node', a, a + NW, edge, edge + Math.max(2, h), ' rx="' + f(Math.min(4, h / 2)) + '"');
+      var at = down ? [0, a + 14] : [a, name.length > 1 ? 13 : 29], tall = down ? [a + 14, a + 33, a + 50] : [66];
+      if (down) words += '<text class="n" x="0" y="' + f(a + 17) + '">' + esc(num(x[1])) + '<tspan style="font-size:13px;font-weight:400;letter-spacing:0;fill:var(--sub)" dx="7">' + esc(pct(x[1], all)) + '</tspan></text>' + name.map(function (q, k) { return '<text x="0" y="' + f(a + 36 + k * 16) + '">' + esc(q) + '</text>'; }).join('');
+      else words += name.map(function (q, k) { return '<text x="' + f(a) + '" y="' + (at[1] + k * 16) + '">' + esc(q) + '</text>'; }).join('') + '<text class="n" x="' + f(a) + '" y="' + tall[0] + '">' + esc(num(x[1])) + '<tspan style="font-size:13px;font-weight:400;letter-spacing:0;fill:var(--sub)" dx="7">' + esc(pct(x[1], all)) + '</tspan></text>';
+      if (!next) return;
+      var keep = next[1] * unit, lost = x[1] - next[1], t = lost * unit;
+      if (keep) ribs += box('main', a + NW + 2, a + dx - 2, edge, edge + keep);
+      if (!lost) return;
+      // Out of the ribbon's edge, round a corner, and away.
+      var b = a + NW + 2, mid = b + Math.max(t / 2 + 12, (dx - NW) * 0.46), lo = mid - t / 2, hi = mid + t / 2, c1 = edge + keep, c2 = edge + x[1] * unit;
+      ribs += '<path d="M' + P(b, c1) + 'C' + P(hi, c1) + ' ' + P(hi, c1) + ' ' + P(hi, far) + 'L' + P(lo, far) + 'C' + P(lo, c2) + ' ' + P(lo, c2) + ' ' + P(b, c2) + 'Z" style="fill:url(#' + (down ? 'awayd' : 'away') + ');opacity:' + (0.45 + 0.55 * lost / most).toFixed(2) + '"/>';
+      var why = next[0] === 'signin' && s.noWatch ? [num(s.noWatch) + ' without', 'a Watch'] : next[0] === 'done' ? ['in under', 'a minute'] : [];
+      var tx = down ? far + 8 : mid, ty = down ? mid + 2 - (why.length ? 8 : -5) : far + 22, anchor = down ? '' : ' text-anchor="middle"';
+      words += '<text class="lost" x="' + f(tx) + '" y="' + f(ty) + '"' + anchor + '>−' + esc(num(lost)) + '</text>' + why.map(function (q, k) { return '<text x="' + f(tx) + '" y="' + f(ty + 17 + k * 15) + '"' + anchor + '>' + esc(q) + '</text>'; }).join('');
     });
-    H = Math.ceil(low + 8);
-    var links = p.links.filter(function (l) { return l[0] < many - 1; }).sort(function (a, b) { return order(a[1]) - order(b[1]) || order(a[2]) - order(b[2]); });
-    var ribs = links.map(function (l) {
-      var a = at[l[0] + l[1]], b = at[(l[0] + 1) + l[2]], h = l[3] * unit, x1 = a.x + NW + 2, x2 = b.x - 2, m = (x1 + x2) / 2;
-      var y1 = a.y + a.out, y2 = b.y + b.in; a.out += h; b.in += h;
-      var f = function (n) { return n.toFixed(1); };
-      return '<path class="rib" data-from="' + l[0] + l[1] + '" data-to="' + (l[0] + 1) + l[2] + '" d="M' + f(x1) + ' ' + f(y1) + 'C' + f(m) + ' ' + f(y1) + ' ' + f(m) + ' ' + f(y2) + ' ' + f(x2) + ' ' + f(y2) + 'V' + f(y2 + h) + 'C' + f(m) + ' ' + f(y2 + h) + ' ' + f(m) + ' ' + f(y1 + h) + ' ' + f(x1) + ' ' + f(y1 + h) + 'Z"/>';
-    }).join('');
-    var nodes = '', names = '', hits = '';
-    cols.forEach(function (c, i) {
-      names += '<text class="step" x="' + (i * dx).toFixed(1) + '" y="13">' + (i ? 'Step ' + (i + 1) : 'Starts on') + '</text>';
-      c.forEach(function (n) {
-        var k = i + n[0], a = at[k];
-        nodes += '<rect class="node' + (n[0] === 'left' ? ' left' : '') + '" data-k="' + k + '" x="' + a.x.toFixed(1) + '" y="' + a.y.toFixed(1) + '" width="' + NW + '" height="' + a.h.toFixed(1) + '" rx="' + Math.min(5, a.h / 2).toFixed(1) + '"/>';
-        names += '<text x="' + (a.x + NW + 8).toFixed(1) + '" y="' + (a.y + a.h / 2 + 4.5).toFixed(1) + '">' + esc(placeName(n[0])) + ' <tspan class="n">' + esc(pct(n[1], p.visits)) + '</tspan></text>';
-        hits += '<rect class="hit" data-k="' + k + '" x="' + (a.x - 6).toFixed(1) + '" y="' + (a.y - 8).toFixed(1) + '" width="' + Math.max(room, 60) + '" height="' + (a.h + 16).toFixed(1) + '"/>';
-      });
-    });
-    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px" height="' + H + '" role="img" aria-label="The pages people open, step by step">' + ribs + nodes + names + hits + '</svg><div class="tip"></div>';
-    var tip = host.querySelector('.tip'), route = mainRoute(p).filter(function (r) { return r[0] < many; }).map(function (r) { return r[0] + r[1]; });
-    var light = function (test, lit) {
-      Array.prototype.forEach.call(host.querySelectorAll('.rib'), function (r) { r.classList.toggle('on', test(r.getAttribute('data-from'), r.getAttribute('data-to'))); });
-      Array.prototype.forEach.call(host.querySelectorAll('.node'), function (r) { r.classList.toggle('on', lit(r.getAttribute('data-k'))); });
-    };
-    var rest = function () {
-      tip.classList.remove('on');
-      light(function (a, b) { var i = route.indexOf(a); return i >= 0 && route[i + 1] === b; }, function (k) { return route.indexOf(k) >= 0; });
-    };
-    // Pointing at a page lights where its visits came from and went.
-    var show = function (e) {
-      var k = e.target.getAttribute && e.target.getAttribute('data-k');
-      if (!k || !at[k]) { rest(); return; }
-      var i = +k.charAt(0), id = k.slice(1), n = cols[i].filter(function (c) { return c[0] === id; })[0][1];
-      light(function (a, b) { return a === k || b === k; }, function (x) { return x === k; });
-      var next = links.filter(function (l) { return l[0] === i && l[1] === id; }).sort(function (a, b) { return b[3] - a[3]; }).slice(0, 4);
-      tip.innerHTML = '<b>' + esc(placeName(id)) + '</b><div><span>Visits</span><span>' + esc(num(n) + ' of ' + num(p.visits)) + '</span></div>' +
-        next.map(function (l) { return '<div><span>' + (l[2] === 'left' ? 'then leaves' : 'then ' + esc(placeName(l[2]))) + '</span><span>' + esc(pct(l[3], n)) + '</span></div>'; }).join('');
-      var a = at[k], tw = tip.offsetWidth, x = a.x + room + 6;
-      if (x + tw > W) x = a.x - tw - 12;
-      tip.style.transform = 'translate(' + Math.max(0, Math.min(W - tw, x)).toFixed(0) + 'px,' + Math.max(0, Math.min(H - tip.offsetHeight, a.y)).toFixed(0) + 'px)';
+    var fade = function (id, dir) { return '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" ' + dir + '><stop offset="0" style="stop-color:var(--down);stop-opacity:.75"/><stop offset="1" style="stop-color:var(--down);stop-opacity:.12"/></linearGradient>'; };
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(steps.map(function (x) { return SETUP[x[0]].replace('|', ' ') + ' ' + x[1]; }).join(', ')) + '"><defs>' + (down ? fade('awayd', 'x1="' + edge + '" x2="' + far + '" y1="0" y2="0"') : fade('away', 'x1="0" x2="0" y1="' + edge + '" y2="' + far + '"')) + '</defs>' + hits + ribs + nodes + words + '</svg><div class="tip"></div>';
+    var tip = host.querySelector('.tip'), zones = host.querySelectorAll('.hit');
+    var rest = function () { tip.classList.remove('on'); Array.prototype.forEach.call(zones, function (z) { z.classList.remove('on'); }); };
+    host.onpointermove = host.onpointerdown = function (e) {
+      var r = host.getBoundingClientRect(), q = down ? e.clientY - r.top : e.clientX - r.left, i = Math.max(0, Math.min(n - 1, Math.floor((q + 10) / dx))), x = steps[i], next = steps[i + 1];
+      rest();
+      zones[i].classList.add('on');
+      tip.innerHTML = '<b>' + esc(SETUP[x[0]].replace('|', ' ')) + '</b><div><span>People</span><span>' + esc(num(x[1]) + ' of ' + num(all)) + '</span></div>' +
+        (next ? '<div><span>Go on</span><span>' + esc(pct(next[1], x[1])) + '</span></div><div><span>Stop here</span><span>' + esc(num(x[1] - next[1])) + '</span></div>' + (next[2] == null ? '' : '<div><span>Typical time here</span><span>' + esc(secs(next[2])) + '</span></div>') : '');
+      var tw = tip.offsetWidth, th = tip.offsetHeight, left = down ? W - tw : i * dx + dx;
+      if (left + tw > W) left = i * dx - tw - 18;
+      tip.style.transform = 'translate(' + Math.max(0, left).toFixed(0) + 'px,' + (down ? Math.max(0, i * dx - th - 16) : edge + 8).toFixed(0) + 'px)';
       tip.classList.add('on');
     };
-    host.onpointermove = show; host.onpointerdown = show; host.onpointerleave = rest;
-    rest();
+    host.onpointerleave = rest;
   }
 
   function renderFlow(d, view) {
     var refocus = function (k) { var b = view.querySelector('[data-k="' + k + '"]'); if (b) b.focus({ preventScroll: true }); };
     if (d.source === 'not_connected') { alerts(['PostHog isn’t connected, so these numbers are missing.']); view.replaceChildren(); return; }
     alerts(d.source === 'ok' ? [] : [['The numbers couldn’t be read again.' + (d.at ? ' These are from ' + clock(d.at) + '.' : ''), d.source]]);
-    if (!d.first) { view.innerHTML = '<div class="none"><b>Nothing yet</b><span>The first visit will show here.</span></div>'; return; }
+    if (!d.setup) { view.innerHTML = '<div class="none"><b>Nothing yet</b><span>The first new person will show here.</span></div>'; return; }
     var FEW = 10, few = function (n) { return n && n < FEW ? '<p class="detail">' + BANG + ' Only ' + plural(n, 'person', 'people') + ' so far</p>' : ''; };
     var wide = function (name, about, figure, under, body) {
       return '<section class="band wide"><div class="lead"><h2>' + esc(name) + about + '</h2><div class="amount">' + esc(figure) + '</div>' + under + '</div><div class="sec">' + body + '</div></section>';
     };
 
-    // 1. The path through the app. Filled in by path(), so a pill changes only this band.
-    var html = '<section class="band wide" id="path"></section>';
+    // 1. The setup. Filled in by setup(), so a pill changes only this part.
+    var html = '';
 
     // 2. Where the time goes.
     var spent = function (t) {
       var all = 0; PLACES.forEach(function (p) { all += t.minutes[p[0]] || 0; });
-      return { all: all, perDay: t.days ? all / t.days : null, rows: PLACES.filter(function (p) { return p[0] !== 'left' && p[0] !== 'record' && (p[0] !== 'subscription' || t.minutes[p[0]]); }).map(function (p) {
+      return { all: all, perDay: t.days ? all / t.days : null, rows: PLACES.filter(function (p) { return p[0] !== 'subscription' || t.minutes[p[0]]; }).map(function (p) {
         var m = t.minutes[p[0]] || 0; return [p[1], all ? m / all : 0, pct(m, all), false, num(Math.round(m)) + ' min']; }) };
     };
     var o = spent(d.time.others), s = spent(d.time.subscribed), all = o.all + s.all;
@@ -1666,22 +1772,17 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       hoursText(c.subscribed.hours), '<p class="detail">recorded by subscribers</p>',
       '<p class="cap">Hours recorded</p>' + against('hours', GROUPS3, function (v) { return one(v) + ' h'; }), '<p class="cap">Recordings</p>' + against('recordings', GROUPS3, one));
 
-    view.innerHTML = '<div class="bands">' + html + '</div>';
+    view.innerHTML = '<section class="sec hero" id="setup"></section><div class="bands">' + html + '</div>';
 
-    var path = function () {
-      var p = d[FLOW.when][FLOW.who], first = FLOW.when === 'first';
-      var opened = function (id) { return pct(p.reach[id] || 0, p.visits); };
-      $('path').innerHTML = '<div class="lead"><h2>' + (first ? 'First visit' : 'Later visits') + info((first ? 'The first visit, from the end of onboarding until half an hour without using the app: ' : 'Every visit after the first one: ') + plural(p.visits, 'visit', 'visits') + ' by ' + plural(p.people, 'person', 'people') + ' since ' + niceDate(d.from) + '.|Lime is the most common route. Point at a page to see where its visits go.' + (FLOW.who === 'all' ? '' : '|Only what subscribers did before they paid.') + (first ? '|Onboarding ends by holding the logo, which starts a recording.' : '|Most recordings start on the Watch, so they don’t show as a step here.')) + '</h2>' +
-        '<div class="amount">' + esc(secs(p.seconds)) + '</div><p class="detail">' + (first ? 'typical, after onboarding' : 'typical visit') + '</p>' +
-        (!p.visits ? '' : '<p class="detail">' + (first && FLOW.who === 'all' ? esc(pct(d.recording, d.onboarded)) + ' are already recording' : esc(opened('conversation')) + ' open a conversation') + '</p>') + few(p.people) + '</div>' +
-        '<div class="sec"><div class="pillrow"></div><div class="flow" id="flow-chart"></div></div>';
-      $('path').querySelector('.pillrow').append(
-        pills([['first', 'First visit'], ['later', 'Later visits']], FLOW.when, 'Visits', function (k) { FLOW.when = k; write('larkin-dash-flow-when', k); closePop(); path(); refocus('when' + k); }, 'when'),
-        pills([['all', 'Everyone'], ['subscribed', 'Subscribers']], FLOW.who, 'People', function (k) { FLOW.who = k; closePop(); path(); refocus('who' + k); }, 'who'));
-      flowChart($('flow-chart'), p);
+    var setup = function () {
+      var s = d.setup[FLOW.when], open = s.steps[0][1], done = s.steps[s.steps.length - 1][1];
+      $('setup').innerHTML = heading('From download to first conversation', info('New people ' + (FLOW.when === 'all' ? 'since ' + niceDate(d.from) : 'of the last 7 days') + ', from the first time they open the app. Downloads that are never opened aren’t known to the app.|The questions are languages, notifications and how honest Larkin should be. A first conversation is complete once a recording lasts a minute.|Someone who gets further counts for every step before it. Apple’s own test phones and Larkin’s accounts are left out. People who opened the app today can still go on.')) +
+        '<div class="sum"><div class="amount">' + esc(pct(done, open)) + '</div><p class="detail">complete a first conversation' + (s.seconds == null ? '' : '<br>Typical time to Home: ' + esc(secs(s.seconds < 120 ? s.seconds : Math.round(s.seconds / 60) * 60))) + '</p></div>' + few(open) + '<div class="setup" id="setup-chart"></div>';
+      $('setup').querySelector('.h').appendChild(pills([['all', 'Since ' + niceDate(d.from)], ['week', 'Last 7 days']], FLOW.when, 'New people', function (k) { FLOW.when = k; closePop(); setup(); refocus('when' + k); }, 'when'));
+      setupChart($('setup-chart'), s);
     };
-    path();
-    redraw = function () { flowChart($('flow-chart'), d[FLOW.when][FLOW.who]); };
+    setup();
+    redraw = function () { setupChart($('setup-chart'), d.setup[FLOW.when]); };
   }
 
   /* ---------- Posts ---------- */
@@ -2920,7 +3021,12 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
   // What sits beside a page's title: one row of choices, or its main button.
   var TOOLS = {
-    ads: function () { $('tools').replaceChildren(pills(ADS_RANGES, ADS.range, 'Time', function (k) { ADS.range = k; write('larkin-dash-ads-range', k); render(); })); },
+    home: function () { $('tools').replaceChildren(pills(GROUPS, HOME.by, 'Show by', function (k) { HOME.by = k; write('larkin-dash-home-by', k); render(); })); },
+    ads: function () {
+      var groups = adGroups();
+      $('tools').replaceChildren(pills(ADS_RANGES, ADS.range, 'Time', function (k) { ADS.range = k; write('larkin-dash-ads-range', k); render(); }));
+      if (groups.length > 1) $('tools').appendChild(pills(groups, adGroup(), 'Show by', function (k) { ADS.group = k; write('larkin-dash-ads-group', k); render(); }, 'group'));
+    },
     website: function () { $('tools').replaceChildren(pills(PERIODS, period, 'Time', function (k) { period = k; write('larkin-dash-period', k); render(); })); },
     posts: function () { $('tools').replaceChildren(el('button', { type: 'button', class: 'btn primary', 'data-k': 'add', text: 'Add post', onclick: openAddPost })); },
     emails: function (d) {
