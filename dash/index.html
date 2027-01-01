@@ -1619,7 +1619,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   /* ---------- Users: do they get started, come back, share, reach 8 hours and pay ---------- */
 
   // Two answers from the server make this page: 'users', and 'flow' for the setup and the subscribers.
-  var SETUP = { when: 'all' };
+  var SETUP = { when: read('larkin-dash-setup') || '30d' };
+  var WHENS = [['yesterday', 'Yesterday', 'of yesterday'], ['7d', '7 days', 'of the last 7 days, today included'], ['30d', '30 days', 'of the last 30 days, today included'], ['all', 'All time', 'since October 2026, the first testers included']];
   // The steps shown. The server knows two more (the questions, how it works); almost nobody stops there.
   var STEPS = [['open', 'Open the app'], ['signin', 'Sign in'], ['watch', 'Set up the Watch'], ['home', 'Reach Home'], ['start', 'Start a conversation'], ['done', 'Complete it']];
   var PLACES = [['conversation', 'Conversation'], ['home', 'Home'], ['chronicles', 'Chronicles'], ['you', 'You'], ['ask', 'Ask'], ['subscription', 'Subscription']];
@@ -1632,13 +1633,13 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var s = f.setup[SETUP.when], got = {};
     s.steps.forEach(function (x) { got[x[0]] = x[1]; });
     var all = got.open, left = got.done;
-    return heading('From download to first conversation', info('New people ' + (SETUP.when === 'all' ? 'since ' + niceDate(f.from) : 'of the last 7 days') + ', from the first time they open the app. Downloads that are never opened aren’t known to the app.|A conversation is complete once a recording lasts a minute. Someone who gets further counts for every step before it.' + (s.seconds == null ? '' : '|Reaching Home typically takes ' + secs(s.seconds < 120 ? s.seconds : Math.round(s.seconds / 60) * 60) + '.') + (s.noWatch ? '|' + num(s.noWatch) + ' of the people who didn’t sign in had no Apple Watch.' : '') + '|Apple’s own test phones and Larkin’s accounts are left out. People who opened the app today can still go on.')) +
-      '<div class="sum"><div class="amount">' + (all ? esc(num(left) + ' of ' + num(all)) : '–') + '</div><p class="detail">new people complete a first conversation</p></div>' + few(all) +
+    return heading('From download to first conversation', info('New people ' + WHENS.filter(function (w) { return w[0] === SETUP.when; })[0][2] + ', from the first time they open the app. Downloads that are never opened aren’t known to the app.|A conversation is complete once a recording lasts a minute. Someone who gets further counts for every step before it.' + (s.seconds == null ? '' : '|Reaching Home typically takes ' + secs(s.seconds < 120 ? s.seconds : Math.round(s.seconds / 60) * 60) + '.') + (s.noWatch ? '|' + num(s.noWatch) + ' of the people who didn’t sign in had no Apple Watch.' : '') + '|Apple’s own test phones and Larkin’s accounts are left out. People who just opened the app can still go on. Days are in Singapore time.')) + (!all ? '<div class="none" style="min-height:300px"><b>No new people</b><span>Nobody opened the app for the first time.</span></div>' :
+      '<div class="sum"><div class="amount">' + esc(num(left) + ' of ' + num(all)) + '</div><p class="detail">new people complete a first conversation</p></div>' + few(all) +
       '<div class="setup">' + STEPS.map(function (k, i) {
         var n = got[k[0]], before = i ? got[STEPS[i - 1][0]] : n;
-        return '<div class="step' + (k[0] === 'done' ? ' on' : '') + '"' + (before > n ? ' title="' + esc(num(before - n) + ' stop before this') + '"' : '') + '><b>' + esc(num(n)) + (i && all ? '<small>' + esc(pct(n, all)) + '</small>' : '') + '</b>' +
-          '<div class="t"><i style="--p:' + (all ? 100 * n / all : 0).toFixed(1) + '%"></i></div><span>' + esc(k[1]) + '</span></div>';
-      }).join('') + '</div>';
+        return '<div class="step' + (k[0] === 'done' ? ' on' : '') + '"' + (before > n ? ' title="' + esc(num(before - n) + ' stop before this') + '"' : '') + '><b>' + esc(num(n)) + (i ? '<small>' + esc(pct(n, all)) + '</small>' : '') + '</b>' +
+          '<div class="t"><i style="--p:' + (100 * n / all).toFixed(1) + '%"></i></div><span>' + esc(k[1]) + '</span></div>';
+      }).join('') + '</div>');
   }
 
   function renderUsers(d, view) {
@@ -1744,10 +1745,12 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
     view.innerHTML = (f ? '<section class="sec hero net" id="setup"></section>' : wait ? block(380) : '') + '<div class="bands">' + html + '</div>';
     if (!f) return;
+    var whens = WHENS.filter(function (w) { return f.setup[w[0]]; }).map(function (w) { return w.slice(0, 2); });
+    if (!f.setup[SETUP.when]) SETUP.when = 'all';
     var setup = function () {
       $('setup').innerHTML = setupHTML(f);
-      $('setup').querySelector('.h').appendChild(pills([['all', 'Since ' + niceDate(f.from)], ['week', 'Last 7 days']], SETUP.when, 'New people', function (k) {
-        SETUP.when = k; closePop(); setup(); view.querySelector('[data-k="when' + k + '"]').focus({ preventScroll: true });
+      $('setup').querySelector('.h').appendChild(pills(whens, SETUP.when, 'New people', function (k) {
+        SETUP.when = k; write('larkin-dash-setup', k); closePop(); setup(); view.querySelector('[data-k="when' + k + '"]').focus({ preventScroll: true });
       }, 'when'));
     };
     setup();
