@@ -190,7 +190,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; text-align: i
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 .split { display: grid; grid-template-columns: minmax(0, 432fr) minmax(0, 624fr); gap: 48px clamp(40px, 5.5vw, 80px); align-items: start; }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: start; }
 .col2 { display: flex; flex-direction: column; gap: 56px; min-width: 0; }
 .sec { min-width: 0; }
 .h { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; min-height: 28px; }
@@ -245,17 +244,15 @@ a.row:hover .n, button.row:hover .n { text-decoration: underline; text-decoratio
 .band .h { margin-bottom: 16px; }
 .band .pillrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 
-/* The setup: a ribbon that gets thinner at each step, and where people leave it. */
-.setup { position: relative; margin-top: 20px; }
-.setup svg { display: block; }
-.setup text { font-size: 13px; letter-spacing: 0; fill: var(--sub); }
-.setup text.n { font-size: 24px; letter-spacing: -.01em; font-weight: 600; fill: var(--ink); }
-.setup text.lost { font-size: 20px; letter-spacing: -.01em; font-weight: 600; fill: var(--down); }
-.setup .main { fill: var(--mark); opacity: .3; }
-.setup .node { fill: var(--mark); }
-.setup .hit { fill: transparent; }
-.setup .hit.on { fill: var(--hover); }
-:root[data-theme="light"] .setup .main { opacity: .2; }
+/* The setup: a bar per step, filled by the people still there. On a phone the bars lie down. */
+.setup { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(12px, 2vw, 28px); margin-top: 28px; }
+.setup .step { display: flex; flex-direction: column; min-width: 0; font-size: 13px; line-height: 18px; letter-spacing: 0; color: var(--soft); }
+.setup .step b { font-size: 24px; line-height: 30px; letter-spacing: -.01em; font-weight: 600; color: var(--ink); }
+.setup .step small { font-size: 13px; line-height: 1; letter-spacing: 0; font-weight: 400; color: var(--sub); margin-left: 7px; }
+.setup .t { display: flex; align-items: flex-end; height: 200px; margin: 10px 0 12px; border-radius: 12px; overflow: hidden; background: var(--quiet); }
+.setup .t i { display: block; width: 100%; height: var(--p); background: var(--other); }
+.setup .step.on { color: var(--ink); }
+.setup .step.on .t i { background: var(--mark); }
 
 /* The one number a page opens with. */
 .hero .amount { font-size: 64px; line-height: 68px; letter-spacing: -.03em; }
@@ -577,8 +574,13 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; border-radius: 12px; color: var(--sub); font-weight: 500; font-size: 11px; line-height: 14px; letter-spacing: 0; }
   .tabbar svg { width: 20px; height: 20px; }
   .tabbar button[aria-current="page"] { color: var(--ink); }
-  .pair { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .band { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px 0; }
+  .setup { grid-auto-flow: row; gap: 18px; }
+  .setup .step { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 12px; }
+  .setup .step span { grid-area: 1 / 1; font-size: 15px; line-height: 21px; }
+  .setup .step b { font-size: 20px; line-height: 25px; }
+  .setup .t { grid-column: 1 / -1; height: 14px; margin: 0; border-radius: 7px; }
+  .setup .t i { width: var(--p); height: 100%; }
   .road { grid-template-columns: minmax(0, 1fr) auto; }
   .road .days { grid-column: 1 / -1; grid-row: 2; }
   .pickrow { min-height: 64px; grid-template-columns: minmax(0, 1fr) 56px minmax(64px, auto) 54px; gap: 8px; }
@@ -668,7 +670,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   var PAGES = [
     { id: 'home', name: 'Overview', part: 'growth', icon: '<path ' + F + ' d="M2 13.2a.8.8 0 0 0 .8.8h10.4a.8.8 0 0 0 0-1.6H3.6V2.8a.8.8 0 0 0-1.6 0v10.4z"/><path ' + F + ' d="M13.700 4.300a.8.8 0 0 0-1.100-1.100L9.500 6.300 7.600 4.400a.8.8 0 0 0-1.100 0L4.300 6.600a.8.8 0 1 0 1.100 1.100L7 6.100l1.900 1.900a.8.8 0 0 0 1.100 0l3.700-3.700z"/>' },
     { id: 'users', name: 'Users', part: 'users', icon: '<path ' + F + ' d="M8 1.800a2.900 2.900 0 1 0 0 5.800 2.900 2.900 0 0 0 0-5.800z"/><path ' + F + ' d="M2.600 13.300c0-2.600 2.400-4.500 5.400-4.500s5.400 1.900 5.400 4.500a.9.9 0 0 1-.9.9H3.500a.9.9 0 0 1-.9-.9z"/>' },
-    { id: 'flow', name: 'User flow', short: 'Flow', part: 'flow', icon: '<path fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" d="M5.200 8h1.600c2.400 0 1.600-4 4-4M5.200 8h1.600c2.400 0 1.600 4 4 4"/><circle ' + F + ' cx="3.400" cy="8" r="2"/><circle ' + F + ' cx="12.600" cy="4" r="2"/><circle ' + F + ' cx="12.600" cy="12" r="2"/>' },
     { id: 'ads', name: 'Ads', part: 'ads', icon: '<path ' + F + ' d="M12.6 2.1a.9.9 0 0 0-1.4-.8L6.4 4.4H3.6A1.6 1.6 0 0 0 2 6v2.9a1.6 1.6 0 0 0 1.6 1.6h.2l.6 3a1.1 1.1 0 0 0 1 .9h.9a1.1 1.1 0 0 0 1-1.3l-.5-2.4 4.4 2.8a.9.9 0 0 0 1.4-.8V2.1z"/><path ' + F + ' d="M13.9 5.6a.65.65 0 0 1 .9.2 3.2 3.2 0 0 1 0 3.3.65.65 0 1 1-1.1-.7 1.9 1.9 0 0 0 0-1.9.65.65 0 0 1 .2-.9z"/>' },
     { id: 'posts', name: 'Posts', part: 'posts', icon: '<path ' + F + ' fill-rule="evenodd" d="M3.6 2A1.6 1.6 0 0 0 2 3.6v8.8A1.6 1.6 0 0 0 3.6 14h8.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 12.4 2H3.6zm2 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-2.1 5.4 2.6-3 1.8 1.6 2.5-3.2 2.1 3v1.6h-9z"/>' },
     { id: 'website', name: 'Website', part: 'site', icon: '<path ' + F + ' fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM3 7.4a5 5 0 0 1 2.900-3.800A9.300 9.300 0 0 0 5.200 7.400H3zm0 1.200h2.200a9.300 9.300 0 0 0 .700 3.800A5 5 0 0 1 3 8.600zm3.400 0h3.200c-.1 1.800-.7 3.300-1.600 4.300-.9-1-1.500-2.500-1.600-4.300zm3.200-1.200H6.400C6.500 5.600 7.100 4.100 8 3.100c.9 1 1.500 2.500 1.600 4.300zm1.200 1.200H13a5 5 0 0 1-2.900 3.800 9.300 9.300 0 0 0 .7-3.800zm2.200-1.200h-2.200a9.300 9.300 0 0 0-.7-3.800A5 5 0 0 1 13 7.400z"/>' },
@@ -732,6 +733,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     $('code').focus();
   }
 
+  // The parts a page reads besides its own.
+  var ALSO = { home: ['users'], users: ['flow'] };
+  function also(force) { (ALSO[page] || []).forEach(function (part) { load(part, force); }); }
+
   function load(part, force) {
     var code = read(KEY);
     if (!code) { showLock(); return; }
@@ -758,8 +763,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       .then(function (first) {
         loading[part] = false;
         if ($('shell').classList.contains('hide')) return;
-        // The Overview also shows what waits on the Posts and Emails tabs.
-        if (current().part === part || (page === 'home' && HOME_ALSO.indexOf(part) >= 0)) render(first && current().part === part); else frame();
+        if (current().part === part || (ALSO[page] || []).indexOf(part) >= 0) render(first && current().part === part); else frame();
       });
   }
 
@@ -814,7 +818,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     else if (page === 'ads') renderAds(d, view);
     else if (page === 'website') renderSite(d, view);
     else if (page === 'users') renderUsers(d, view);
-    else if (page === 'flow') renderFlow(d, view);
     else if (page === 'posts') renderPosts(d, view);
     else if (page === 'credits') renderCredits(d, view);
     else renderEmails(d, view);
@@ -1223,10 +1226,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
   /* ---------- Overview ---------- */
 
-  // Parts the Overview reads besides its own: new accounts, what waits on Julien, and the releases.
-  var TODO_PARTS = ['posts', 'emails', 'credits'];
-  var HOME_ALSO = TODO_PARTS.concat('releases', 'users');
-  var RELEASES_URL = 'https://app.notion.com/p/445e285226988119930bc630d66eb9c4';
   var HOME = { pick: 'users', by: read('larkin-dash-home-by') || 'week' };
   // How each period is written: the last full one, the words after a name, and a label per bar.
   var SPAN = { day: { each: 'each day', was: 'the day before', show: 31 }, week: { each: 'each week', was: 'the week before', show: 9 }, month: { each: 'each month', was: 'the month before', show: 12 } };
@@ -1275,8 +1274,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       m.change = full && before ? moved(full.v, before.v, m.fmt) : null;
     });
     var done = grown[grown.length - 2], when = !done ? '' : by === 'month' ? monthName(done.from, true) : by === 'week' ? rangeText({ from: done.from, to: addDays(done.from, 6) }) : longDate(done.from);
-    view.innerHTML = homeProfit(d.profit) + '<div class="split lead"><div class="sec">' + heading('KPIs', info('The numbers are for the last full ' + by + ', written on the right. The graph shows the others too.|The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>' +
-      '<div class="pair">' + homeTodo() + homeRelease() + '</div>';
+    view.innerHTML = homeProfit(d.profit) + '<div class="split lead"><div class="sec">' + heading('KPIs', info('The numbers are for the last full ' + by + ', written on the right. The graph shows the others too.|The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>';
     var big = function () {
       var m = MEASURES.filter(function (x) { return x.id === HOME.pick; })[0];
       $('big').innerHTML = heading(m.name + ' ' + words.each, info(m.about + (m.once ? '|Each person counts once ' + words.each.replace('each', 'a') + '.' : '')), m.all ? '<span class="detail">' + esc(m.all) + '</span>' : '') + '<div class="chart" id="chart"></div>';
@@ -1318,63 +1316,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       '<div class="right sec">' + heading('Money in and out ' + SPAN[HOME.by].each, '', '<span class="detail"><i class="netkey"></i>Profit or loss</span>') + '<div class="chart" id="chart-profit"></div></div></div>';
   }
   function tall() { return window.innerWidth <= 760 ? 260 : window.innerWidth <= 1080 ? 340 : 416; }
-
-  // What waits on Julien, from the Posts, Emails and Credits tabs.
-  function homeTodo() {
-    var rows = [], seen = 0, lost = 0;
-    var add = function (words, right, tone, href, tab) {
-      rows.push('<a class="row" href="#' + href + '"' + (tab ? ' data-emails-view="' + tab + '"' : '') + '><span class="n">' + esc(words) + '</span>' + (right ? '<span class="v ' + (tone || '') + '">' + esc(right) + '</span>' : '') + '</a>');
-    };
-    TODO_PARTS.forEach(function (p) { if (cache[p]) seen++; else if (failed[p]) lost++; });
-    // Credits that run out within CREDIT_WARN_DAYS come first.
-    var cr = cache.credits;
-    if (cr) [['Deepgram', cr.deepgram], ['OpenAI', cr.openai]].forEach(function (s) {
-      var c = s[1];
-      if (c && c.daysLeft != null && c.daysLeft <= CREDIT_WARN_DAYS) add('Refill ' + s[0], c.daysLeft < 1 ? 'Today' : plural(Math.floor(c.daysLeft), 'day', 'days') + ' left', 'down', 'credits');
-    });
-    var posts = cache.posts && cache.posts.posts;
-    if (posts) {
-      var count = function (f) { return posts.filter(f).length; };
-      var late = count(function (p) { return groupOf(p) === 'approved' && isPast(p); });
-      var check = count(toConfirm);
-      var look = count(function (p) { return groupOf(p) === 'review' && p.status !== 'changes'; });
-      var plan = count(function (p) { return groupOf(p) === 'approved' && !isPast(p); });
-      if (late) add(plural(late, 'post', 'posts') + ' missed ' + (late === 1 ? 'its' : 'their') + ' time', 'Not scheduled', 'down', 'posts');
-      if (check) add('Check ' + plural(check, 'post', 'posts') + ' went out', '', '', 'posts');
-      if (look) add('Review ' + plural(look, 'post', 'posts'), '', '', 'posts');
-      if (plan) add('Schedule ' + plural(plan, 'post', 'posts'), '', '', 'posts');
-    }
-    var drafts = cache.emails && cache.emails.drafts;
-    if (drafts) {
-      var mail = function (kind) { return drafts.filter(function (x) { return x.status === 'review' && emailKind(x) === kind; }).length; };
-      var flows = mail('workflow'), letters = mail('newsletter');
-      if (flows) add('Review ' + plural(flows, 'workflow email', 'workflow emails'), '', '', 'emails', 'workflows');
-      if (letters) add('Review ' + plural(letters, 'newsletter', 'newsletters'), '', '', 'emails', 'newsletters');
-    }
-    var body = rows.length ? '<div class="rows">' + rows.join('') + '</div>'
-      : seen === TODO_PARTS.length ? '<p class="sub">Nothing waits on you.</p>'
-      : seen + lost === TODO_PARTS.length ? '' : '<div class="sk" style="height:48px"></div>';
-    if (lost) body += '<p class="warn small" style="margin-top:10px">' + BANG + '<span class="sub">' + esc(TODO_PARTS.filter(function (p) { return !cache[p] && failed[p]; }).map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(' and ')) + ' couldn’t be checked.</span></p>';
-    return '<div class="sec">' + heading('Waiting on you') + body + '</div>';
-  }
-
-  // The next App Store version and how far each part of it is.
-  function homeRelease() {
-    var d = cache.releases, n = d && d.next;
-    var live = d && d.live ? 'Live now: ' + d.live.version + (d.live.launched ? ', since ' + niceDate(d.live.launched) : '') + '.|' : '';
-    var about = d && d.at ? info(live + 'Copied from the release list in Notion, ' + clock(d.at) + '.', RELEASES_URL, 'Open the list in Notion') : '';
-    var body;
-    if (!d) body = failed.releases ? '<p class="sub">The release list couldn’t be read.</p>' : '<div class="sk" style="height:48px"></div>';
-    else if (!n) body = '<p class="sub">Nothing is planned yet.</p>';
-    else {
-      var rank = { 'You test': 0, 'Ready': 2 }, of = function (u) { return u.status in rank ? rank[u.status] : 1; };
-      var list = n.updates.slice().sort(function (a, b) { return of(a) - of(b); });
-      body = '<div class="rows">' + list.slice(0, 7).map(function (u) {
-        return '<div class="row"><span class="n">' + esc(u.name) + '</span><span class="v ' + (u.status === 'Ready' ? 'up' : u.status === 'You test' ? 'ink' : '') + '">' + esc(u.status) + '</span></div>';
-      }).join('') + (list.length > 7 ? '<a class="row" href="' + RELEASES_URL + '" target="_blank" rel="noopener"><span class="n sub">' + (list.length - 7) + ' more in Notion</span></a>' : '') + '</div>';
-    }
-    return '<div class="sec">' + heading(n ? 'Release ' + n.version : 'Next release', about) + body + '</div>';
-  }
 
   /* ---------- Ads ---------- */
 
@@ -1675,14 +1616,42 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     });
   }
 
-  /* ---------- Users: do they come back, are they more, do they use it, do they pay ---------- */
+  /* ---------- Users: do they get started, come back, share, reach 8 hours and pay ---------- */
+
+  // Two answers from the server make this page: 'users', and 'flow' for the setup and the subscribers.
+  var SETUP = { when: 'all' };
+  // The steps shown. The server knows two more (the questions, how it works); almost nobody stops there.
+  var STEPS = [['open', 'Open the app'], ['signin', 'Sign in'], ['watch', 'Set up the Watch'], ['home', 'Reach Home'], ['start', 'Start a conversation'], ['done', 'Complete it']];
+  var PLACES = [['conversation', 'Conversation'], ['home', 'Home'], ['chronicles', 'Chronicles'], ['you', 'You'], ['ask', 'Ask'], ['subscription', 'Subscription']];
+  function secs(n) { return n == null ? '–' : n < 90 ? Math.round(n) + ' sec' : num(Math.round(n / 6) / 10) + ' min'; }
+  // "20 hours" up to two days, then days.
+  function span(h) { return h == null ? '–' : h < 48 ? plural(Math.max(1, Math.round(h)), 'hour', 'hours') : plural(Math.round(h / 24), 'day', 'days'); }
+  function few(n) { return n && n < 10 ? '<p class="detail">' + BANG + ' Only ' + plural(n, 'person', 'people') + ' so far</p>' : ''; }
+
+  function setupHTML(f) {
+    var s = f.setup[SETUP.when], got = {};
+    s.steps.forEach(function (x) { got[x[0]] = x[1]; });
+    var all = got.open, left = got.done;
+    return heading('From download to first conversation', info('New people ' + (SETUP.when === 'all' ? 'since ' + niceDate(f.from) : 'of the last 7 days') + ', from the first time they open the app. Downloads that are never opened aren’t known to the app.|A conversation is complete once a recording lasts a minute. Someone who gets further counts for every step before it.' + (s.seconds == null ? '' : '|Reaching Home typically takes ' + secs(s.seconds < 120 ? s.seconds : Math.round(s.seconds / 60) * 60) + '.') + (s.noWatch ? '|' + num(s.noWatch) + ' of the people who didn’t sign in had no Apple Watch.' : '') + '|Apple’s own test phones and Larkin’s accounts are left out. People who opened the app today can still go on.')) +
+      '<div class="sum"><div class="amount">' + (all ? esc(num(left) + ' of ' + num(all)) : '–') + '</div><p class="detail">new people complete a first conversation</p></div>' + few(all) +
+      '<div class="setup">' + STEPS.map(function (k, i) {
+        var n = got[k[0]], before = i ? got[STEPS[i - 1][0]] : n;
+        return '<div class="step' + (k[0] === 'done' ? ' on' : '') + '"' + (before > n ? ' title="' + esc(num(before - n) + ' stop before this') + '"' : '') + '><b>' + esc(num(n)) + (i && all ? '<small>' + esc(pct(n, all)) + '</small>' : '') + '</b>' +
+          '<div class="t"><i style="--p:' + (all ? 100 * n / all : 0).toFixed(1) + '%"></i></div><span>' + esc(k[1]) + '</span></div>';
+      }).join('') + '</div>';
+  }
 
   function renderUsers(d, view) {
+    var f = cache.flow, block = function (h) { return '<div class="sk" style="height:' + h + 'px"></div>'; };
     if (d.source === 'not_connected') { alerts(['PostHog isn’t connected, so these numbers are missing.']); view.replaceChildren(); return; }
-    alerts(d.source === 'ok' ? [] : [['The numbers couldn’t be read again.' + (d.at ? ' These are from ' + clock(d.at) + '.' : ''), d.source]]);
+    var notes = d.source === 'ok' ? [] : [['The numbers couldn’t be read again.' + (d.at ? ' These are from ' + clock(d.at) + '.' : ''), d.source]];
+    if (!f && failed.flow) notes.push('The first steps and the subscribers couldn’t be read.');
+    else if (f && f.source !== 'ok') notes.push(['The first steps and the subscribers ' + (f.setup && f.at ? 'are from ' + clock(f.at) + '.' : 'couldn’t be read.'), f.source]);
+    alerts(notes);
     if (!d.growth) { view.innerHTML = '<div class="none"><b>Nothing yet</b><span>The first recording will show here.</span></div>'; return; }
-    var g = d.growth, r = d.retention, h = d.habit, months = d.limits || [], lim = months[months.length - 1];
-    var now = h.last7, was = h.before7, next = r.nextWeek;
+    var r = d.retention, h = d.habit, months = d.limits || [], lim = months[months.length - 1], sh = d.shares;
+    var now = h.last7, was = h.before7, next = r.nextWeek, wait = !f && !failed.flow;
+    if (f && !f.setup) f = null;
 
     // 1. Do they come back?
     var NAMES = { 1: '1 day', 3: '3 days', 7: '1 week', 14: '2 weeks', 30: '1 month' };
@@ -1704,184 +1673,84 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       next.of ? pct(next.people, next.of) : '–', '<p class="detail">the next week</p>',
       '<p class="cap">Still here after</p>' + (still.length ? hbars(still, 60) : '<div class="none"><b>Nothing yet</b></div>'), table);
 
-    // 2. Are they more?
-    var week = function (key, name) {
-      return lightUp(g.weeks.map(function (w, i) {
-        return { label: niceDate(w.week), tip: 'Week of ' + niceDate(w.week) + (i === g.weeks.length - 1 ? ', so far' : ''), v: w[key], lines: [[name, num(w[key])]] };
-      }), true).slice(-8);
-    };
-    var made = week('accounts', 'New accounts'), used = week('users', 'People');
-    html += band('New accounts', info('Accounts made in the last 7 days, against the 7 days before. ' + num(g.accounts) + ' accounts in all, and ' + num(g.recorded) + ' of them have recorded.|Larkin’s own accounts are left out.'),
-      num(g.last7), changeLine(moved(g.last7, g.before7)) + '<p class="detail">last 7 days</p>',
-      '<p class="cap">Each week</p><div class="chart" id="chart"></div>', '<p class="cap">People using Larkin</p><div class="chart" id="chart-week"></div>');
-
-    // 3. Do they use it every day?
+    // 2. How often, and where the time goes.
     var sum = function (from, to) { return now.spread.slice(from - 1, to).reduce(function (a, b) { return a + b; }, 0); };
     var often = [['1 day', 1, 1], ['2 or 3', 2, 3], ['4 to 6', 4, 6], ['Every day', 7, 7]].map(function (o) {
       var n = sum(o[1], o[2]);
       return [o[0], now.users ? n / now.users : 0, pct(n, now.users), o[1] === 7, plural(n, 'person', 'people')];
     });
-    html += band('People a day', info('The average over the last 7 full days, against the 7 before. Days are in Singapore time and today is left out.|Typical week is what the person in the middle recorded in 7 days' + (was.typicalWeek == null ? '.' : '; it was ' + mins(was.typicalWeek) + ' the 7 days before.') + ' Everyone together recorded ' + hoursText(now.hours) + '.'),
+    var time = wait ? block(150) : '';
+    if (f) {
+      var groups = [f.time.others, f.time.subscribed], add = function (get) { return groups.reduce(function (a, g) { return a + (get(g) || 0); }, 0); };
+      var all = 0, days = add(function (g) { return g.days; }), places = PLACES.map(function (p) { var m = add(function (g) { return g.minutes[p[0]]; }); all += m; return [p[1], m, p[0]]; });
+      var top = Math.max.apply(null, places.map(function (p) { return p[1]; }));
+      time = '<p class="cap">Time in the app' + (days ? ', ' + esc(secs(60 * all / days)) + ' a day' : '') + '</p>' + (!all ? '<div class="none"><b>Nothing yet</b></div>' :
+        hbars(places.filter(function (p) { return p[2] !== 'subscription' || p[1]; }).map(function (p) { return [p[0], p[1] / all, pct(p[1], all), p[1] === top, num(Math.round(p[1])) + ' min']; }), 92));
+    }
+    html += band('People a day', info('The average over the last 7 full days, against the 7 before. Days are in Singapore time and today is left out.|Typical week is what the person in the middle recorded in 7 days' + (was.typicalWeek == null ? '.' : '; it was ' + mins(was.typicalWeek) + ' the 7 days before.') + ' Everyone together recorded ' + hoursText(now.hours) + '.' +
+      (f ? '|Time in the app is since ' + niceDate(f.from) + ', when the app started to time its pages. Home includes opening an insight there, Chronicles a day’s page, and You the settings. A page never counts longer than the app was open, and a subscriber’s time counts until they paid.' : '')),
       num(now.perDay >= 10 ? Math.round(now.perDay) : now.perDay), changeLine(moved(now.perDay, was.perDay)) + (now.typicalWeek == null ? '' : '<p class="detail">Typical week: ' + esc(mins(now.typicalWeek)) + '</p>'),
-      '<p class="cap">Last 30 days</p><div class="chart" id="chart-day"></div>', '<p class="cap">Days used, of the last 7</p>' + hbars(often, 68));
+      '<p class="cap">Days used, of the last 7</p>' + hbars(often, 68), time);
+
+    // 3. Do they share?
+    var line = function (name, v) { return '<div class="row"><span class="n">' + name + '</span><span class="v num">' + esc(num(v)) + '</span></div>'; };
+    if (sh) {
+      var busiest = Math.max.apply(null, sh.months.map(function (m) { return m.people; }).concat([1]));
+      html += band('Share a link', info('People who made a link to one of their conversations, since October 2026. Reports aren’t counted, and Larkin’s own accounts are left out.|Times opened includes the person looking at their own link. A link they stopped no longer counts there.'),
+        num(sh.people), '<p class="detail">of ' + esc(plural(sh.of, 'person', 'people')) + ', ' + esc(pct(sh.people, sh.of)) + '</p>',
+        '<p class="cap">People who shared, each month</p>' + hbars(sh.months.slice(-6).map(function (m, i, a) { return [monthName(m.month, true).split(' ')[0], m.people / busiest, num(m.people), i === Math.max(0, a.length - 2), plural(m.links, 'link', 'links')]; }), 76),
+        '<p class="cap">In all</p><div class="rows">' + line('Links made', sh.links) + line('Times opened', sh.opens) + '</div>');
+    }
 
     // 4. Who reaches the free hours?
     if (lim) {
-      var names = ['Under 2 h', '2 to 4 h', '4 to 6 h', '6 to 8 h', '8 h or more'], old = lim.reached - lim.canSeeOffer;
-      var line = function (name, v, small) { return '<div class="row"><span class="n">' + name + (small ? ' <span class="detail" style="margin-left:6px">' + small + '</span>' : '') + '</span><span class="v num">' + esc(num(v)) + '</span></div>'; };
-      html += band('Reach 8 hours', info('People who used the 8 free hours in ' + monthName(lim.month, true) + ', as the app counts them. Close means 6 to 8 hours.|' +
-        (lim.viewed == null ? 'Who opened the subscription page isn’t counted until the next app update.' : num(lim.viewedPastLimit) + ' of the people who opened the subscription page were past 8 hours.') + (old > 0 ? '|An app older than 1.0.2 never pauses at 8 hours, so those people can’t see the offer until they update.' : '') + '|Subscribed is Apple’s live subscriptions, without tests.'),
-        num(lim.reached), '<p class="detail">this month</p>',
+      var names = ['Under 2 h', '2 to 4 h', '4 to 6 h', '6 to 8 h', '8 h or more'], old = lim.reached - lim.canSeeOffer, last = months.slice(-4);
+      html += band('Reach 8 hours', info('People who used the 8 free hours in ' + monthName(lim.month, true) + ', as the app counts them.|' +
+        (lim.viewed == null ? 'Who opened the offer isn’t counted until the next app update.' : num(lim.viewedPastLimit) + ' of the people who opened the offer this month were past 8 hours.') + (old > 0 ? '|An app older than 1.0.2 never pauses at 8 hours, so those people can’t see the offer until they update.' : '') + '|Subscribed is Apple’s live subscriptions, without tests.'),
+        num(lim.reached), '<p class="detail">in ' + esc(monthName(lim.month, true).split(' ')[0]) + ' so far</p>' + (old > 0 ? '<p class="detail">' + BANG + ' ' + esc(num(old)) + ' can’t see the offer: older app</p>' : ''),
         '<p class="cap">Hours used</p>' + hbars(lim.spread.map(function (n, i) { return [names[i], lim.recorded ? n / lim.recorded : 0, num(n), i === 4, pct(n, lim.recorded) + ' of ' + num(lim.recorded) + ' people who recorded']; }), 74),
-        '<div class="rows">' + line('Close to 8 hours', lim.close) + (lim.viewed == null ? '' : line('Opened the offer', lim.viewed)) + line('Subscribed', lim.subscribed) + (old > 0 ? line(BANG + ' Can’t see the offer', old, 'older app') : '') + '</div>');
-    }
-    view.innerHTML = '<div class="bands">' + html + '</div>' + (months.length < 2 ? '' :
-      '<div class="sec">' + heading('8 hours, by month') + '<div class="scroll"><table><thead><tr><th></th><th>Recorded</th><th>Close</th><th>Reached 8 hours</th><th>Opened the offer</th><th>Subscribed</th></tr></thead><tbody>' +
-      months.slice().reverse().map(function (m, i) {
-        return '<tr><td>' + esc(monthName(m.month, true)) + (i ? '' : ' <small>so far</small>') + '</td>' + [m.recorded, m.close, m.reached, m.viewed, m.subscribed].map(function (v) { return '<td>' + esc(num(v)) + '</td>'; }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div></div>');
-    var days = h.days.map(function (x, i) {
-      return { label: niceDate(x.date), tip: longDate(x.date), v: x.users, mark: i >= h.days.length - 7, lines: [['Used Larkin', num(x.users)], ['Recorded', num(x.recorded)], ['Hours recorded', hoursText(x.hours)]] };
-    });
-    redraw = function () {
-      barChart($('chart'), made, { name: 'New accounts each week', h: 146, bar: 24, empty: '' });
-      barChart($('chart-week'), used, { name: 'People using Larkin each week', h: 146, bar: 24, empty: '' });
-      barChart($('chart-day'), days, { name: 'People a day', h: 146, bar: 8, empty: '' });
-    };
-  }
-
-  /* ---------- User flow: the setup, the time in the app, and before they subscribe ---------- */
-
-  var FLOW = { when: 'all' };
-  var PLACES = [['conversation', 'Conversation'], ['home', 'Home'], ['chronicles', 'Chronicles'], ['you', 'You'], ['ask', 'Ask'], ['subscription', 'Subscription']];
-  function secs(n) { return n == null ? '–' : n < 90 ? Math.round(n) + ' sec' : num(Math.round(n / 6) / 10) + ' min'; }
-  // "20 hours" up to two days, then days.
-  function span(h) { return h == null ? '–' : h < 48 ? plural(Math.max(1, Math.round(h)), 'hour', 'hours') : plural(Math.round(h / 24), 'day', 'days'); }
-
-  // The setup's steps; a name breaks on |.
-  var SETUP = { open: 'Opens|the app', signin: 'Signs in', answers: 'Answers|the questions', watch: 'Sets up|the Watch', guide: 'Reads|how it works', home: 'Reaches|Home', start: 'Starts first|conversation', done: 'Completes first|conversation' };
-
-  // A ribbon as thick as the people still there; at each step, those who leave bend away.
-  // Across the page, or down it on a phone: P() swaps the two directions.
-  function setupChart(host, s) {
-    if (!host) return;
-    var steps = s.steps, all = steps[0][1], n = steps.length, W = Math.max(300, Math.round(host.clientWidth || 800)), down = W < 720;
-    if (!all) { host.innerHTML = '<div class="none" style="height:200px"><b>Nothing yet</b><span>The first new person will show here.</span></div>'; return; }
-    var NW = 10, thick = down ? 118 : 190, edge = down ? 124 : 92, dx = down ? 104 : (W - 112) / (n - 1), far = edge + thick + (down ? 26 : 40);
-    var H = down ? NW + dx * (n - 1) + 46 : far + 62, unit = thick / all, f = function (q) { return q.toFixed(1); };
-    var P = function (along, across) { return down ? f(across) + ' ' + f(along) : f(along) + ' ' + f(across); };
-    var box = function (c, a1, a2, c1, c2, more) { return '<rect class="' + c + '" ' + (down ? 'x="' + f(c1) + '" y="' + f(a1) + '" width="' + f(c2 - c1) + '" height="' + f(a2 - a1) + '"' : 'x="' + f(a1) + '" y="' + f(c1) + '" width="' + f(a2 - a1) + '" height="' + f(c2 - c1) + '"') + (more || '') + '/>'; };
-    var most = Math.max.apply(null, steps.map(function (x, i) { return i ? steps[i - 1][1] - x[1] : 0; }));
-    var hits = '', ribs = '', nodes = '', words = '';
-    steps.forEach(function (x, i) {
-      var a = i * dx, h = x[1] * unit, next = steps[i + 1], name = SETUP[x[0]].split('|');
-      hits += down ? '<rect class="hit" data-i="' + i + '" x="-8" y="' + f(a - 10) + '" width="' + (W + 16) + '" height="' + f(Math.min(dx, H - a + 10)) + '" rx="12"/>' : '<rect class="hit" data-i="' + i + '" x="' + f(a - 10) + '" y="0" width="' + f(Math.min(dx, W - a + 10)) + '" height="' + H + '" rx="14"/>';
-      if (h) nodes += box('node', a, a + NW, edge, edge + Math.max(2, h), ' rx="' + f(Math.min(4, h / 2)) + '"');
-      var at = down ? [0, a + 14] : [a, name.length > 1 ? 13 : 29], tall = down ? [a + 14, a + 33, a + 50] : [66];
-      if (down) words += '<text class="n" x="0" y="' + f(a + 17) + '">' + esc(num(x[1])) + '<tspan style="font-size:13px;font-weight:400;letter-spacing:0;fill:var(--sub)" dx="7">' + esc(pct(x[1], all)) + '</tspan></text>' + name.map(function (q, k) { return '<text x="0" y="' + f(a + 36 + k * 16) + '">' + esc(q) + '</text>'; }).join('');
-      else words += name.map(function (q, k) { return '<text x="' + f(a) + '" y="' + (at[1] + k * 16) + '">' + esc(q) + '</text>'; }).join('') + '<text class="n" x="' + f(a) + '" y="' + tall[0] + '">' + esc(num(x[1])) + '<tspan style="font-size:13px;font-weight:400;letter-spacing:0;fill:var(--sub)" dx="7">' + esc(pct(x[1], all)) + '</tspan></text>';
-      if (!next) return;
-      var keep = next[1] * unit, lost = x[1] - next[1], t = lost * unit;
-      if (keep) ribs += box('main', a + NW + 2, a + dx - 2, edge, edge + keep);
-      if (!lost) return;
-      // Out of the ribbon's edge, round a corner, and away.
-      var b = a + NW + 2, mid = b + Math.max(t / 2 + 12, (dx - NW) * 0.46), lo = mid - t / 2, hi = mid + t / 2, c1 = edge + keep, c2 = edge + x[1] * unit;
-      ribs += '<path d="M' + P(b, c1) + 'C' + P(hi, c1) + ' ' + P(hi, c1) + ' ' + P(hi, far) + 'L' + P(lo, far) + 'C' + P(lo, c2) + ' ' + P(lo, c2) + ' ' + P(b, c2) + 'Z" style="fill:url(#' + (down ? 'awayd' : 'away') + ');opacity:' + (0.45 + 0.55 * lost / most).toFixed(2) + '"/>';
-      var why = next[0] === 'signin' && s.noWatch ? [num(s.noWatch) + ' without', 'a Watch'] : next[0] === 'done' ? ['in under', 'a minute'] : [];
-      var tx = down ? far + 8 : mid, ty = down ? mid + 2 - (why.length ? 8 : -5) : far + 22, anchor = down ? '' : ' text-anchor="middle"';
-      words += '<text class="lost" x="' + f(tx) + '" y="' + f(ty) + '"' + anchor + '>−' + esc(num(lost)) + '</text>' + why.map(function (q, k) { return '<text x="' + f(tx) + '" y="' + f(ty + 17 + k * 15) + '"' + anchor + '>' + esc(q) + '</text>'; }).join('');
-    });
-    var fade = function (id, dir) { return '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" ' + dir + '><stop offset="0" style="stop-color:var(--down);stop-opacity:.75"/><stop offset="1" style="stop-color:var(--down);stop-opacity:.12"/></linearGradient>'; };
-    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(steps.map(function (x) { return SETUP[x[0]].replace('|', ' ') + ' ' + x[1]; }).join(', ')) + '"><defs>' + (down ? fade('awayd', 'x1="' + edge + '" x2="' + far + '" y1="0" y2="0"') : fade('away', 'x1="0" x2="0" y1="' + edge + '" y2="' + far + '"')) + '</defs>' + hits + ribs + nodes + words + '</svg><div class="tip"></div>';
-    var tip = host.querySelector('.tip'), zones = host.querySelectorAll('.hit');
-    var rest = function () { tip.classList.remove('on'); Array.prototype.forEach.call(zones, function (z) { z.classList.remove('on'); }); };
-    host.onpointermove = host.onpointerdown = function (e) {
-      var r = host.getBoundingClientRect(), q = down ? e.clientY - r.top : e.clientX - r.left, i = Math.max(0, Math.min(n - 1, Math.floor((q + 10) / dx))), x = steps[i], next = steps[i + 1];
-      rest();
-      zones[i].classList.add('on');
-      tip.innerHTML = '<b>' + esc(SETUP[x[0]].replace('|', ' ')) + '</b><div><span>People</span><span>' + esc(num(x[1]) + ' of ' + num(all)) + '</span></div>' +
-        (next ? '<div><span>Go on</span><span>' + esc(pct(next[1], x[1])) + '</span></div><div><span>Stop here</span><span>' + esc(num(x[1] - next[1])) + '</span></div>' + (next[2] == null ? '' : '<div><span>Typical time here</span><span>' + esc(secs(next[2])) + '</span></div>') : '');
-      var tw = tip.offsetWidth, th = tip.offsetHeight, left = down ? W - tw : i * dx + dx;
-      if (left + tw > W) left = i * dx - tw - 18;
-      tip.style.transform = 'translate(' + Math.max(0, left).toFixed(0) + 'px,' + (down ? Math.max(0, i * dx - th - 16) : edge + 8).toFixed(0) + 'px)';
-      tip.classList.add('on');
-    };
-    host.onpointerleave = rest;
-  }
-
-  function renderFlow(d, view) {
-    var refocus = function (k) { var b = view.querySelector('[data-k="' + k + '"]'); if (b) b.focus({ preventScroll: true }); };
-    if (d.source === 'not_connected') { alerts(['PostHog isn’t connected, so these numbers are missing.']); view.replaceChildren(); return; }
-    alerts(d.source === 'ok' ? [] : [['The numbers couldn’t be read again.' + (d.at ? ' These are from ' + clock(d.at) + '.' : ''), d.source]]);
-    if (!d.setup) { view.innerHTML = '<div class="none"><b>Nothing yet</b><span>The first new person will show here.</span></div>'; return; }
-    var FEW = 10, few = function (n) { return n && n < FEW ? '<p class="detail">' + BANG + ' Only ' + plural(n, 'person', 'people') + ' so far</p>' : ''; };
-    var wide = function (name, about, figure, under, body) {
-      return '<section class="band wide"><div class="lead"><h2>' + esc(name) + about + '</h2><div class="amount">' + esc(figure) + '</div>' + under + '</div><div class="sec">' + body + '</div></section>';
-    };
-
-    // 1. The setup. Filled in by setup(), so a pill changes only this part.
-    var html = '';
-
-    // 2. Where the time goes.
-    var spent = function (t) {
-      var all = 0; PLACES.forEach(function (p) { all += t.minutes[p[0]] || 0; });
-      return { all: all, perDay: t.days ? all / t.days : null, rows: PLACES.filter(function (p) { return p[0] !== 'subscription' || t.minutes[p[0]]; }).map(function (p) {
-        var m = t.minutes[p[0]] || 0; return [p[1], all ? m / all : 0, pct(m, all), false, num(Math.round(m)) + ' min']; }) };
-    };
-    var o = spent(d.time.others), s = spent(d.time.subscribed), all = o.all + s.all;
-    var lit = function (x) { var top = x.rows.slice().sort(function (a, b) { return b[1] - a[1]; })[0]; if (top) top[3] = true; return x.rows; };
-    var aDay = function (x) { return x.perDay == null ? '' : ', ' + esc(secs(x.perDay * 60)) + ' a day'; };
-    var home = (d.time.others.minutes.home || 0) + (d.time.subscribed.minutes.home || 0);
-    html += band('Time in the app', info('Minutes on each page since ' + niceDate(d.from) + ', when the app started to time them. Home includes opening an insight there. Chronicles includes a day’s page. You includes Settings.|The app’s clock sometimes runs on while the phone is locked, so a page never counts longer than the app was open.|For subscribers, only the time before they paid.'),
-      pct(home, all), '<p class="detail">of the time is on Home</p>',
-      '<p class="cap">Everyone else' + aDay(o) + '</p>' + hbars(lit(o), 92),
-      '<p class="cap">Subscribers' + aDay(s) + '</p>' + (s.all ? hbars(lit(s), 92) : '<div class="none"><b>Nothing yet</b></div>'));
-
-    // 3. Each subscriber's road.
-    var roads = d.roads || [], n = roads.length, c = d.compare;
-    if (n) {
-      var day1 = roads.filter(function (r) { return r.days.length === 1; }).length;
-      var longest = Math.max(7, Math.min(31, Math.max.apply(null, roads.map(function (r) { return r.days.length; }))));
-      var tall = Math.max.apply(null, roads.map(function (r) { return Math.max.apply(null, r.days); }).concat([1]));
-      html += wide('Before paying', info('Each bar is a day, from the first recording until they paid. The bright bar is the day they reached 8 hours.|A recording counts from one minute. Subscribers are in the order they paid, and Larkin’s own account is left out.'),
-        num(day1) + ' of ' + num(n), '<p class="detail">paid on their first day</p>' +
-        (d.stopped.people ? '<p class="detail">' + plural(d.stopped.people, 'person', 'people') + ' stopped at 8 hours, ' + num(d.stopped.paid) + ' then paid</p>' : '') + few(n),
-        '<p class="cap">Hours each day<span class="key" style="margin-left:18px"></span>Reached 8 hours</p>' + roads.map(function (r, i) {
-          var days = r.days.slice(0, longest);
-          return '<div class="road"><span class="who">Subscriber ' + (i + 1) + '</span><span class="days">' + days.map(function (h, k) {
-            return '<i class="' + (r.hitDay === k + 1 ? 'hit' : h ? 'some' : '') + '" style="height:' + (h ? Math.max(4, 44 * h / tall).toFixed(0) : 2) + 'px" title="Day ' + (k + 1) + ': ' + esc(hoursText(h)) + '"></i>';
-          }).join('') + '<em>Paid</em>' + Array.from({ length: longest - days.length }, function () { return '<i class="gone"></i>'; }).join('') + '</span>' +
-            '<span class="say"><b>After ' + esc(span(r.paidAfter)) + '</b>' + esc(hoursText(r.hours) + ' in ' + plural(r.recordings, 'recording', 'recordings')) + '</span></div>';
-        }).join(''));
+        '<div class="scroll"><table><thead><tr><th></th>' + last.map(function (m) { return '<th>' + esc(shortMonth(m.month)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        [['Recorded', 'recorded'], ['Reached 8 hours', 'reached'], ['Opened the offer', 'viewed'], ['Subscribed', 'subscribed']].map(function (k) {
+          return '<tr><td>' + k[0] + '</td>' + last.map(function (m) { return '<td>' + esc(num(m[k[1]])) + '</td>'; }).join('') + '</tr>';
+        }).join('') + '</tbody></table></div>');
     }
 
-    // 4. How fast 8 hours go.
-    var GROUPS3 = [['Subscribers', c.subscribed], ['Reached 8 h', c.reached], ['Under 8 h', c.others]];
-    var against = function (key, groups, fmt) {
-      var top = Math.max.apply(null, groups.map(function (g) { return g[1][key] || 0; }).concat([0.01]));
-      return hbars(groups.map(function (g, i) { return [g[0], (g[1][key] || 0) / top, g[1][key] == null ? '–' : fmt(g[1][key]), i === 0, plural(g[1].people, 'person', 'people')]; }), 92);
-    };
-    var short = function (h) { return Math.round(h) + ' h'; }, one = function (v) { return num(Math.round(v * 10) / 10); };
-    html += band('Time to 8 hours', info('From the first recording until 8 hours were recorded, for the person in the middle. ' + plural(d.reached.people, 'person', 'people') + ' got there within a month of starting, subscribers included.|The bars compare subscribers with people who reached 8 hours and haven’t subscribed.'),
-      span(d.reached.hours), d.reached.recordings == null ? '' : '<p class="detail">in ' + esc(plural(Math.round(d.reached.recordings), 'recording', 'recordings')) + '</p>',
-      '<p class="cap">Time it took</p>' + against('hitHours', [GROUPS3[0], ['Others', c.reached]], short), '<p class="cap">Recordings it took</p>' + against('hitRecordings', [GROUPS3[0], ['Others', c.reached]], one));
+    // 5. The road to paying, and what subscribers did that others didn't.
+    if (f) {
+      var roads = f.roads || [], n = roads.length, c = f.compare;
+      if (n) {
+        var day1 = roads.filter(function (x) { return x.days.length === 1; }).length;
+        var longest = Math.max(7, Math.min(31, Math.max.apply(null, roads.map(function (x) { return x.days.length; }))));
+        var tallest = Math.max.apply(null, roads.map(function (x) { return Math.max.apply(null, x.days); }).concat([1]));
+        html += '<section class="band wide"><div class="lead"><h2>Before paying' + info('Each bar is a day, from the first recording until they paid. The bright bar is the day they reached 8 hours.|A recording counts from one minute. Subscribers are in the order they paid, and Larkin’s own account is left out.') + '</h2><div class="amount">' + esc(num(day1) + ' of ' + num(n)) + '</div><p class="detail">paid on their first day</p>' +
+          (f.stopped.people ? '<p class="detail">' + plural(f.stopped.people, 'person', 'people') + ' stopped at 8 hours, ' + num(f.stopped.paid) + ' then paid</p>' : '') + few(n) + '</div><div class="sec">' +
+          '<p class="cap">Hours each day<span class="key" style="margin-left:18px"></span>Reached 8 hours</p>' + roads.map(function (x, i) {
+            var days = x.days.slice(0, longest);
+            return '<div class="road"><span class="who">Subscriber ' + (i + 1) + '</span><span class="days">' + days.map(function (v, k) {
+              return '<i class="' + (x.hitDay === k + 1 ? 'hit' : v ? 'some' : '') + '" style="height:' + (v ? Math.max(4, 44 * v / tallest).toFixed(0) : 2) + 'px" title="Day ' + (k + 1) + ': ' + esc(hoursText(v)) + '"></i>';
+            }).join('') + '<em>Paid</em>' + Array.from({ length: longest - days.length }, function () { return '<i class="gone"></i>'; }).join('') + '</span>' +
+              '<span class="say"><b>After ' + esc(span(x.paidAfter)) + '</b>' + esc(hoursText(x.hours) + ' in ' + plural(x.recordings, 'recording', 'recordings')) + '</span></div>';
+          }).join('') + '</div></section>';
+      }
+      var against = function (key, groups, fmt) {
+        var top = Math.max.apply(null, groups.map(function (g) { return g[1][key] || 0; }).concat([0.01]));
+        return hbars(groups.map(function (g, i) { return [g[0], (g[1][key] || 0) / top, g[1][key] == null ? '–' : fmt(g[1][key]), i === 0, plural(g[1].people, 'person', 'people')]; }), 92);
+      };
+      html += band('Time to 8 hours', info('From the first recording until 8 hours were recorded, for the person in the middle. ' + plural(f.reached.people, 'person', 'people') + ' got there within a month of starting, subscribers included.|The first 2 days are the 48 hours after the first recording: ' + num(c.subscribed.people) + ' subscribers, ' + num(c.reached.people) + ' people who reached 8 hours and haven’t subscribed, and ' + num(c.others.people) + ' others. Until late December nobody was stopped at 8 hours, so many of them never saw the offer.'),
+        span(f.reached.hours), f.reached.recordings == null ? '' : '<p class="detail">in ' + esc(plural(Math.round(f.reached.recordings), 'recording', 'recordings')) + '</p>',
+        '<p class="cap">Recorded in the first 2 days</p>' + against('hours', [['Subscribers', c.subscribed], ['Reached 8 h', c.reached], ['Under 8 h', c.others]], function (v) { return num(Math.round(v * 10) / 10) + ' h'; }),
+        '<p class="cap">Time to reach 8 hours</p>' + against('hitHours', [['Subscribers', c.subscribed], ['Others', c.reached]], function (v) { return Math.round(v) + ' h'; }));
+    } else if (wait) html += '<div style="padding:28px 0">' + block(260) + '</div>';
 
-    // 5. What the first two days already show.
-    html += band('First 2 days', info('What the person in the middle of each group did in the 48 hours after their first recording.|' + num(c.subscribed.people) + ' subscribers, ' + num(c.reached.people) + ' people who reached 8 hours and haven’t subscribed, and ' + num(c.others.people) + ' others. Until late December nobody was stopped at 8 hours, so many of them never saw the offer.'),
-      hoursText(c.subscribed.hours), '<p class="detail">recorded by subscribers</p>',
-      '<p class="cap">Hours recorded</p>' + against('hours', GROUPS3, function (v) { return one(v) + ' h'; }), '<p class="cap">Recordings</p>' + against('recordings', GROUPS3, one));
-
-    view.innerHTML = '<section class="sec hero" id="setup"></section><div class="bands">' + html + '</div>';
-
+    view.innerHTML = (f ? '<section class="sec hero net" id="setup"></section>' : wait ? block(380) : '') + '<div class="bands">' + html + '</div>';
+    if (!f) return;
     var setup = function () {
-      var s = d.setup[FLOW.when], open = s.steps[0][1], done = s.steps[s.steps.length - 1][1];
-      $('setup').innerHTML = heading('From download to first conversation', info('New people ' + (FLOW.when === 'all' ? 'since ' + niceDate(d.from) : 'of the last 7 days') + ', from the first time they open the app. Downloads that are never opened aren’t known to the app.|The questions are languages, notifications and how honest Larkin should be. A first conversation is complete once a recording lasts a minute.|Someone who gets further counts for every step before it. Apple’s own test phones and Larkin’s accounts are left out. People who opened the app today can still go on.')) +
-        '<div class="sum"><div class="amount">' + esc(pct(done, open)) + '</div><p class="detail">complete a first conversation' + (s.seconds == null ? '' : '<br>Typical time to Home: ' + esc(secs(s.seconds < 120 ? s.seconds : Math.round(s.seconds / 60) * 60))) + '</p></div>' + few(open) + '<div class="setup" id="setup-chart"></div>';
-      $('setup').querySelector('.h').appendChild(pills([['all', 'Since ' + niceDate(d.from)], ['week', 'Last 7 days']], FLOW.when, 'New people', function (k) { FLOW.when = k; closePop(); setup(); refocus('when' + k); }, 'when'));
-      setupChart($('setup-chart'), s);
+      $('setup').innerHTML = setupHTML(f);
+      $('setup').querySelector('.h').appendChild(pills([['all', 'Since ' + niceDate(f.from)], ['week', 'Last 7 days']], SETUP.when, 'New people', function (k) {
+        SETUP.when = k; closePop(); setup(); view.querySelector('[data-k="when' + k + '"]').focus({ preventScroll: true });
+      }, 'when'));
     };
     setup();
-    redraw = function () { setupChart($('setup-chart'), d.setup[FLOW.when]); };
   }
 
   /* ---------- Posts ---------- */
@@ -3135,8 +3004,8 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     }
   };
 
-  // The Users tab took over from the App and Usage tabs: old bookmarks still open it.
-  function known(id) { return id === 'app' || id === 'usage' ? 'users' : PAGES.some(function (p) { return p.id === id; }) ? id : 'home'; }
+  // The Users tab took over from the App, Usage and User flow tabs: old bookmarks still open it.
+  function known(id) { return id === 'app' || id === 'usage' || id === 'flow' ? 'users' : PAGES.some(function (p) { return p.id === id; }) ? id : 'home'; }
 
   function go(id, fromHash) {
     id = known(id);
@@ -3144,7 +3013,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (!fromHash && location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
     render(true);
     load(current().part, false);
-    if (id === 'home') HOME_ALSO.forEach(function (part) { load(part, false); });
+    also(false);
     window.scrollTo(0, 0);
   }
 
@@ -3155,7 +3024,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       $(id).appendChild(b);
     });
   });
-  $('refresh').addEventListener('click', function () { load(current().part, true); if (page === 'home') { load('releases', true); load('users', true); } });
+  $('refresh').addEventListener('click', function () { load(current().part, true); also(true); });
 
   /* ---------- light and dark ---------- */
 
@@ -3188,11 +3057,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     if (redraw) redraw();
   });
   window.addEventListener('hashchange', function () { go(location.hash.slice(1), true); });
-  // A link from the Overview to the Emails tab opens the view it names.
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('[data-emails-view]');
-    if (a) showMails(a.getAttribute('data-emails-view'));
-  });
   $('mail').addEventListener('click', function (e) { if (e.target === $('mail')) $('mail').close(); });
   $('lock-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -3201,18 +3065,18 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     write(KEY, code);
     $('lock-msg').textContent = 'Checking…';
     load(current().part, true);
-    if (page === 'home') HOME_ALSO.forEach(function (part) { load(part, false); });
+    also(false);
   });
   // Coming back to the page (or the home-screen app) fetches fresh numbers.
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible') load(current().part, false);
+    if (document.visibilityState === 'visible') { load(current().part, false); also(false); }
   });
 
   page = known(location.hash.slice(1));
   if (read(KEY)) {
     $('shell').classList.remove('hide');
     load(current().part, true);
-    if (page === 'home') HOME_ALSO.forEach(function (part) { load(part, false); });
+    also(false);
   }
   else showLock();
 })();
