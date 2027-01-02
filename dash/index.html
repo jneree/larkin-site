@@ -232,7 +232,8 @@ a.row:hover .n, button.row:hover .n { text-decoration: underline; text-decoratio
 .band:first-child { border-top: 0; padding-top: 14px; }
 .band .lead h2 { display: flex; align-items: center; margin-bottom: 8px; }
 .amount { font-size: 34px; line-height: 38px; letter-spacing: -.015em; font-weight: 600; color: var(--ink); white-space: nowrap; }
-.band .lead .detail { margin-top: 6px; }
+.band .lead .detail, .amount + .detail { margin-top: 6px; }
+.sum .detail { margin-top: 0; }
 .band .lead .detail.up { color: var(--up); }
 .band .lead .detail.down { color: var(--down); }
 .cap { font-size: 13px; line-height: 18px; letter-spacing: 0; color: var(--sub); margin-bottom: 12px; min-height: 18px; }
@@ -252,9 +253,14 @@ a.row:hover .n, button.row:hover .n { text-decoration: underline; text-decoratio
 .setup .step.on { color: var(--ink); }
 .setup .step.on .t i { background: var(--mark); }
 
+/* The totals the Overview opens with. Every headline number on every page is an .amount, in one size. */
+.totals { padding-top: 4px; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 24px; margin: 20px 0 0; }
+.kpis dt { color: var(--text); }
+.kpis dd { margin: 4px 0 0; }
+.kpis .detail.up { color: var(--up); }
+
 /* The one number a page opens with. */
-.hero .amount { font-size: 64px; line-height: 68px; letter-spacing: -.03em; }
-.hero.net .amount { font-size: 44px; line-height: 50px; font-weight: 500; letter-spacing: -.025em; }
 .hero .amount.up { color: var(--up); }
 .hero .amount.down { color: var(--down); }
 .ledger { margin-top: 12px; }
@@ -455,12 +461,14 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
   .band.wide { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1080px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px; }
   .split, .calgrid { grid-template-columns: minmax(0, 1fr); }
   .split.lead > .right { order: -1; }
   .head { flex-wrap: wrap; }
   .tools { order: 5; width: 100%; flex-wrap: wrap; }
 }
 @media (max-width: 760px) {
+  .kpis dt { font-size: 13px; line-height: 18px; letter-spacing: 0; }
   .side { display: none; }
   .main { margin-left: 0; padding: calc(18px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom)); }
   .phone-only { display: grid !important; }
@@ -1110,14 +1118,25 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
   /* ---------- Overview ---------- */
 
+  // The totals on top, and what each period added to them.
+  function homeTotals(a, b) {
+    var when = { day: 'today', week: 'this week', month: 'this month' }[HOME.by];
+    var all = [['Email list', a.emails], ['Reservations', a.reservations], ['App downloads', b.downloads], ['App subscribers', a.subscribers], ['Hours recorded', b.hours]];
+    return '<section class="totals">' + heading('KPIs', info('Email list: everyone who left their email on the website or reserved, each address once. People who unsubscribed still count.|Reservations: paid, and not refunded.|App downloads: phones that opened the app at least once. Apple’s own count isn’t connected, and its test phones are left out.|App subscribers: people paying now.|Hours recorded: conversation turned into text since October 2026, without Larkin’s own accounts.')) +
+      '<dl class="kpis">' + all.map(function (k) {
+        var v = k[1], more = v ? v[HOME.by] : null;
+        return '<div><dt>' + esc(k[0]) + '</dt><dd><div class="amount">' + esc(v ? num(v.total) : '–') + '</div><p class="detail' + (more ? ' up' : '') + '">' + (more == null ? '&nbsp;' : esc((more ? '+' + num(more) : 'None') + ' ' + when)) + '</p></dd></div>';
+      }).join('') + '</dl></section>';
+  }
+
   var HOME = { pick: 'users', by: read('larkin-dash-home-by') || 'week' };
   // How each period is written: the last full one, the words after a name, and a label per bar.
   var SPAN = { day: { each: 'each day', was: 'the day before', show: 31 }, week: { each: 'each week', was: 'the week before', show: 9 }, month: { each: 'each month', was: 'the month before', show: 12 } };
   if (!SPAN[HOME.by]) HOME.by = 'week';
 
   function renderHome(d, view) {
-    var src = d.sources || {}, t = d.totals || {}, notes = [];
-    if (src.stripe && src.stripe !== 'ok') notes.push(['Stripe didn’t answer. Revenue and reservations are missing.', src.stripe]);
+    var src = d.sources || {}, notes = [];
+    if (src.stripe && src.stripe !== 'ok') notes.push(['Stripe didn’t answer. Revenue, reservations and the email list are missing.', src.stripe]);
     if (src.posthog && src.posthog !== 'ok') notes.push(['PostHog didn’t answer. Website visitors are missing.', src.posthog]);
     [['meta', 'Meta', 'ads'], ['deepgram', 'Deepgram', 'transcription'], ['openai', 'OpenAI', 'openai']].forEach(function (q) {
       var s = src[q[0]];
@@ -1126,9 +1145,10 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       notes.push(s === 'not_connected' ? what : [what, s]);
     });
     if (src.app && src.app !== 'ok') notes.push(['The app’s subscriptions couldn’t be read.', src.app]);
+    if (src.signups && src.signups !== 'ok') notes.push(['The email list couldn’t be read.', src.signups]);
     var U = cache.users;
-    if (failed.users && !U) notes.push('New accounts couldn’t be read.');
-    else if (U && U.growth && U.source !== 'ok') notes.push(['New accounts are from ' + clock(U.at || U.updatedAt) + '.', U.source]);
+    if (failed.users && !U) notes.push('The app’s numbers couldn’t be read.');
+    else if (U && U.growth && U.source !== 'ok') notes.push(['The app’s numbers are from ' + clock(U.at || U.updatedAt) + '.', U.source]);
     alerts(notes);
 
     var by = HOME.by, words = SPAN[by], grown = (d.by && d.by[by]) || [], used = {};
@@ -1138,7 +1158,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     var MEASURES = [
       { id: 'users', name: 'People using Larkin', once: true, get: mine('users'), about: 'People who recorded, or opened the app after their first recording. Larkin’s own accounts are left out.' },
       { id: 'accounts', name: 'New accounts', get: mine('accounts'), all: U && U.growth ? num(U.growth.accounts) + ' in all' : '', about: 'Accounts made. Larkin’s own accounts are left out.' },
-      { id: 'reservations', name: 'Reservations', get: its('reservations'), all: t.reservers == null ? '' : num(t.reservers) + ' people in all', about: 'Paid reservations, from Stripe. The total leaves out people who were refunded.' },
+      { id: 'reservations', name: 'Reservations', get: its('reservations'), about: 'Paid reservations, from Stripe. Refunded ones still count on the day they were made.' },
       { id: 'visitors', name: 'Website visitors', once: true, get: its('visitors'), about: 'People who opened getlarkin.com, from PostHog. The same person on a second device counts again.' },
       { id: 'hours', name: 'Hours recorded', get: mine('hours'), fmt: hours, exact: hoursText, about: 'Hours of conversation Larkin turned into text. Larkin’s own accounts are left out.' }
     ];
@@ -1158,7 +1178,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       m.change = full && before ? moved(full.v, before.v, m.fmt) : null;
     });
     var done = grown[grown.length - 2], when = !done ? '' : by === 'month' ? monthName(done.from, true) : by === 'week' ? rangeText({ from: done.from, to: addDays(done.from, 6) }) : longDate(done.from);
-    view.innerHTML = homeProfit(d.profit) + '<div class="split lead"><div class="sec">' + heading('KPIs', info('The numbers are for the last full ' + by + ', written on the right. The graph shows the others too.|The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>';
+    view.innerHTML = homeTotals(d.kpis || {}, (U && U.kpis) || {}) + homeProfit(d.profit) + '<div class="split lead"><div class="sec">' + heading('Over time', info('The numbers are for the last full ' + by + ', written on the right. The graph shows the others too.|The change compares it with ' + words.was + '.|Unique people count once, however often they came. Weeks run from Monday to Sunday, and days are in Singapore time.'), '<span class="detail">' + esc(when) + '</span>') + listOf(MEASURES, HOME.pick) + '</div><div class="right sec" id="big"></div></div>';
     var big = function () {
       var m = MEASURES.filter(function (x) { return x.id === HOME.pick; })[0];
       $('big').innerHTML = heading(m.name + ' ' + words.each, info(m.about + (m.once ? '|Each person counts once ' + words.each.replace('each', 'a') + '.' : '')), m.all ? '<span class="detail">' + esc(m.all) + '</span>' : '') + '<div class="chart" id="chart"></div>';
