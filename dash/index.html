@@ -1705,13 +1705,13 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 
     // 4. Who reaches the free hours?
     if (lim) {
-      var names = ['Under 2 h', '2 to 4 h', '4 to 6 h', '6 to 8 h', '8 h or more'], old = lim.reached - lim.canSeeOffer, last = months.slice(-4);
-      html += band('Reach 8 hours', info('People who used the 8 free hours in ' + monthName(lim.month, true) + ', as the app counts them.|' +
-        (lim.viewed == null ? 'Who opened the offer isn’t counted until the next app update.' : num(lim.viewedPastLimit) + ' of the people who opened the offer this month were past 8 hours.') + (old > 0 ? '|An app older than 1.0.2 never pauses at 8 hours, so those people can’t see the offer until they update.' : '') + '|Subscribed is Apple’s live subscriptions, without tests.'),
-        num(lim.reached), '<p class="detail">in ' + esc(monthName(lim.month, true).split(' ')[0]) + ' so far</p>' + (old > 0 ? '<p class="detail">' + BANG + ' ' + esc(num(old)) + ' can’t see the offer: older app</p>' : ''),
-        '<p class="cap">Hours used</p>' + hbars(lim.spread.map(function (n, i) { return [names[i], lim.recorded ? n / lim.recorded : 0, num(n), i === 4, pct(n, lim.recorded) + ' of ' + num(lim.recorded) + ' people who recorded']; }), 74),
+      var names = ['Under 2 h', '2 to 4 h', '4 to 6 h', '6 to 8 h', '8 h or more'], free = d.freeNow, old = free ? free.reached - free.canSeeOffer : 0, last = months.slice(-4);
+      html += band('Reach 8 hours', info('Reached 8 hours and New subscribers count each person once, in the month it first happened.|A free month starts on the day someone signed up, so it can include hours from the month before. The bars show the people who recorded this month.|' +
+        (lim.viewed == null ? 'Who opened the offer isn’t counted until the next app update.' : num(lim.viewedPastLimit) + ' of the people who opened the offer this month were past 8 hours.') + (old > 0 ? '|An app older than 1.0.2 never pauses at 8 hours, so those people can’t see the offer until they update.' : '')),
+        num(lim.reached), '<p class="detail">for the first time in ' + esc(monthName(lim.month, true).split(' ')[0]) + '</p>' + (old > 0 ? '<p class="detail">' + BANG + ' ' + esc(num(old)) + ' can’t see the offer: older app</p>' : ''),
+        (free ? '<p class="cap">Hours used this free month</p>' + hbars(free.spread.map(function (n, i) { return [names[i], free.people ? n / free.people : 0, num(n), i === 4, pct(n, free.people) + ' of ' + num(free.people) + ' people who recorded']; }), 74) : ''),
         '<div class="scroll"><table><thead><tr><th></th>' + last.map(function (m) { return '<th>' + esc(shortMonth(m.month)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        [['Recorded', 'recorded'], ['Reached 8 hours', 'reached'], ['Opened the offer', 'viewed'], ['Subscribed', 'subscribed']].map(function (k) {
+        [['Recorded', 'recorded'], ['Reached 8 hours', 'reached'], ['Opened the offer', 'viewed'], ['New subscribers', 'subscribed']].map(function (k) {
           return '<tr><td>' + k[0] + '</td>' + last.map(function (m) { return '<td>' + esc(num(m[k[1]])) + '</td>'; }).join('') + '</tr>';
         }).join('') + '</tbody></table></div>');
     }
