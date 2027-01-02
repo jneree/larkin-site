@@ -533,14 +533,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 .mail.phone .letter .body, .mail.phone .letter .footer { padding-left: 0; }
 .mail.phone .letter .body.editable { margin-left: -6px; padding-left: 6px; }
 
-/* Credits */
-.cform { margin-top: 20px; }
-.cform label { display: block; font-size: 13px; line-height: 18px; letter-spacing: 0; color: var(--sub); margin-bottom: 6px; }
-.crow { display: flex; gap: 8px; }
-.crow input[type="text"] { min-width: 0; min-height: 36px; height: 36px; padding: 0 14px; border-radius: 999px; }
-.lead .btn { margin-top: 14px; }
-.crow .btn { margin: 0; }
-
 .sk { border-radius: 16px; background: var(--quiet); animation: sk 1.4s ease-in-out infinite alternate; }
 @keyframes sk { from { opacity: 1; } to { opacity: .45; } }
 
@@ -673,8 +665,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     { id: 'ads', name: 'Ads', part: 'ads', icon: '<path ' + F + ' d="M12.6 2.1a.9.9 0 0 0-1.4-.8L6.4 4.4H3.6A1.6 1.6 0 0 0 2 6v2.9a1.6 1.6 0 0 0 1.6 1.6h.2l.6 3a1.1 1.1 0 0 0 1 .9h.9a1.1 1.1 0 0 0 1-1.3l-.5-2.4 4.4 2.8a.9.9 0 0 0 1.4-.8V2.1z"/><path ' + F + ' d="M13.9 5.6a.65.65 0 0 1 .9.2 3.2 3.2 0 0 1 0 3.3.65.65 0 1 1-1.1-.7 1.9 1.9 0 0 0 0-1.9.65.65 0 0 1 .2-.9z"/>' },
     { id: 'posts', name: 'Posts', part: 'posts', icon: '<path ' + F + ' fill-rule="evenodd" d="M3.6 2A1.6 1.6 0 0 0 2 3.6v8.8A1.6 1.6 0 0 0 3.6 14h8.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 12.4 2H3.6zm2 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-2.1 5.4 2.6-3 1.8 1.6 2.5-3.2 2.1 3v1.6h-9z"/>' },
     { id: 'website', name: 'Website', part: 'site', icon: '<path ' + F + ' fill-rule="evenodd" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM3 7.4a5 5 0 0 1 2.900-3.800A9.300 9.300 0 0 0 5.200 7.400H3zm0 1.200h2.200a9.300 9.300 0 0 0 .700 3.800A5 5 0 0 1 3 8.600zm3.400 0h3.200c-.1 1.800-.7 3.300-1.600 4.300-.9-1-1.500-2.500-1.600-4.300zm3.200-1.200H6.400C6.500 5.600 7.100 4.100 8 3.100c.9 1 1.500 2.500 1.600 4.300zm1.200 1.200H13a5 5 0 0 1-2.900 3.800 9.300 9.300 0 0 0 .7-3.800zm2.200-1.200h-2.200a9.300 9.300 0 0 0-.7-3.800A5 5 0 0 1 13 7.400z"/>' },
-    { id: 'emails', name: 'Emails', part: 'emails', icon: '<path ' + F + ' d="M3.600 2.500A1.600 1.600 0 0 0 2 4.100v.4l6 3.700 6-3.700v-.4a1.600 1.600 0 0 0-1.600-1.600H3.600z"/><path ' + F + ' d="M14 6 8.400 9.500a.75.75 0 0 1-.8 0L2 6v5.900a1.600 1.600 0 0 0 1.600 1.600h8.800a1.600 1.600 0 0 0 1.600-1.600V6z"/>' },
-    { id: 'credits', name: 'Credits', part: 'credits', icon: '<path ' + F + ' fill-rule="evenodd" d="M3 2.500A1.500 1.500 0 0 0 1.500 4v8A1.500 1.500 0 0 0 3 13.500h9.500A1.500 1.500 0 0 0 14 12v-1.300h-3a2.700 2.700 0 0 1 0-5.400h3V4a1.500 1.500 0 0 0-1.500-1.500H3zm8 4.100a1.400 1.400 0 0 0 0 2.800h3.500V6.600H11zm.2 2.050a.65.65 0 1 0 0-1.300.65.65 0 0 0 0 1.300z"/>' }
+    { id: 'emails', name: 'Emails', part: 'emails', icon: '<path ' + F + ' d="M3.600 2.500A1.600 1.600 0 0 0 2 4.100v.4l6 3.700 6-3.700v-.4a1.600 1.600 0 0 0-1.600-1.600H3.600z"/><path ' + F + ' d="M14 6 8.400 9.500a.75.75 0 0 1-.8 0L2 6v5.900a1.600 1.600 0 0 0 1.600 1.600h8.800a1.600 1.600 0 0 0 1.600-1.600V6z"/>' }
   ];
   var PERIODS = [['today', 'Today'], ['yesterday', 'Yesterday'], ['7d', '7 days'], ['14d', '14 days'], ['30d', '30 days']];
   var cache = {};      // part → latest answer
@@ -819,7 +810,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     else if (page === 'website') renderSite(d, view);
     else if (page === 'users') renderUsers(d, view);
     else if (page === 'posts') renderPosts(d, view);
-    else if (page === 'credits') renderCredits(d, view);
     else renderEmails(d, view);
     if (redraw) redraw();
     view.classList.remove('enter');
@@ -1536,84 +1526,6 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
     view.innerHTML = '<div class="split"><div class="picks2">' + line('Visitors', w.visitors) + line('Reserve clicks', w.reserveClicks) + line('Beta signups', w.betaSignups) + line('Reservations', w.reservationsPaid) + '</div>' +
       '<div class="right sec">' + heading('Visitors', info('People who opened getlarkin.com, ' + rangeText(w) + ', in Singapore time.|These are the counts of the Morning dashboard in PostHog. Reservations here are the ones PostHog saw; Stripe has the full count.'), '<span class="detail">Each ' + (hourly ? 'hour' : 'day') + '</span>') + '<div class="chart" id="chart"></div></div></div>';
     redraw = function () { barChart($('chart'), rows, { name: 'Visitors', h: tall(), values: 'all', empty: 'Nobody has opened the website in this time.' }); };
-  }
-
-  /* ---------- Credits: Deepgram and OpenAI, prepaid ---------- */
-
-  // Warn on the Overview when credits last this many days or fewer.
-  var CREDIT_WARN_DAYS = 14;
-  var OPENAI_BILLING = 'https://platform.openai.com/account/billing';
-  var DEEPGRAM_BILLING = 'https://console.deepgram.com/';
-
-  // The last 30 days, then the forecast until the balance reaches zero (at most 30 days on).
-  function creditRows(c) {
-    // Leave today out (a day still going looks like a drop): the forecast starts there.
-    var utcToday = new Date().toISOString().slice(0, 10);
-    var rows = (c.days || []).filter(function (r) { return r.date < utcToday; }).slice(-30).map(function (r) { return Object.assign({}, r); });
-    if (!rows.length || c.balance == null || !(c.perDay > 0)) return rows;
-    var b = c.balance, day = rows[rows.length - 1].date;
-    for (var k = 1; k <= 30 && b > 0; k++) {
-      b = Math.max(0, Math.round((b - c.perDay) * 100) / 100);
-      day = addDays(day, 1);
-      rows.push({ date: day, cost: null, balance: b, future: true });
-    }
-    return rows;
-  }
-
-  function saveOpenaiBalance(value, msg) {
-    var code = read(KEY);
-    msg.textContent = 'Saving…';
-    fetch(API + '?part=credits', { method: 'POST', headers: { 'x-dashboard-key': code, 'Content-Type': 'application/json' }, body: JSON.stringify({ openaiBalance: value }) })
-      .then(function (r) { if (!r.ok) throw new Error(r.status === 400 ? 'bad' : 'status ' + r.status); return r.json(); })
-      .then(function () { load('credits', true); })
-      .catch(function (e) { msg.textContent = e.message === 'bad' ? 'Type a number, such as 25.50.' : 'Couldn’t save. Try again in a moment.'; });
-  }
-
-  function renderCredits(d, view) {
-    var src = d.sources || {}, at = d.readAt || {}, notes = [];
-    var say = function (name, s, when) {
-      if (s === 'ok') return;
-      notes.push(s === 'not_connected' ? name + ' isn’t connected, so its numbers are missing.' : [name + ' didn’t answer. ' + (when ? 'These numbers are from ' + clock(when) + '.' : 'Its numbers are missing.'), s]);
-    };
-    say('Deepgram', src.deepgram, at.deepgram);
-    say('OpenAI', src.openai, at.openai);
-    alerts(notes);
-    var parts = [['Deepgram', d.deepgram, DEEPGRAM_BILLING, 'deepgram'], ['OpenAI', d.openai, OPENAI_BILLING, 'openai']].filter(function (p) { return p[1]; });
-    if (!parts.length) { view.innerHTML = '<div class="none"><b>Nothing yet</b><span>Deepgram and OpenAI haven’t answered.</span></div>'; return; }
-    // One lime button at most: on the one that runs out first, once it's close.
-    var close = parts.filter(function (p) { return p[1].daysLeft != null && p[1].daysLeft <= CREDIT_WARN_DAYS; }).sort(function (a, b) { return a[1].daysLeft - b[1].daysLeft; })[0];
-    view.innerHTML = '<div class="bands">' + parts.map(function (p) {
-      var c = p[1], soon = c.daysLeft != null && c.daysLeft <= CREDIT_WARN_DAYS, typed = c.typed;
-      var about = p[3] === 'deepgram'
-        ? 'Deepgram turns speech into text.|It reports hours, not dollars. A day’s cost is its hours at your average price' + (c.perHour == null ? '.' : ', ' + money(c.perHour) + ' an hour. You used ' + num(c.hoursPerDay) + ' hours a day in the last 7 days.')
-        : (typed ? 'You typed ' + money(typed.amount) + ' on ' + niceDate(typed.at.slice(0, 10)) + '. What OpenAI says was spent since comes off it.' : 'OpenAI doesn’t share your balance.') + '|After each refill, copy the balance from OpenAI’s billing page and type it here.';
-      about += '|Fading bars show the coming days if you spend as much as in the last 7.';
-      var under = c.balance == null ? '<p class="detail">Type your balance below</p>'
-        : c.runsOut ? '<p class="detail' + (soon ? ' down' : '') + '">Runs out ' + esc(niceDate(c.runsOut)) + ', ' + (c.daysLeft < 1 ? 'today' : 'in ' + plural(Math.floor(c.daysLeft), 'day', 'days')) + '</p>'
-        : '<p class="detail">Nothing spent in 7 days</p>';
-      under += '<a class="btn' + (p === close ? ' primary' : '') + '" href="' + p[2] + '" target="_blank" rel="noopener">Refill</a>' +
-        (p[3] === 'openai' ? '<form class="cform" id="openai-form"><label for="openai-balance">New balance</label><div class="crow"><input type="text" inputmode="decimal" id="openai-balance" placeholder="25.00" autocomplete="off"><button class="btn" type="submit">Save</button></div><p class="detail" id="openai-msg" role="status"></p></form>' : '');
-      return band(p[0], info(about, p[2], p[3] === 'openai' ? 'Open OpenAI billing' : 'Open Deepgram'), money(c.balance), under,
-        '<p class="cap">Left</p><div class="chart" id="left-' + p[3] + '"></div>',
-        '<p class="cap">Spent a day: ' + esc(money(c.perDay)) + '</p><div class="chart" id="spent-' + p[3] + '"></div>');
-    }).join('') + '</div>';
-    redraw = function () {
-      parts.forEach(function (p) {
-        var rows = creditRows(p[1]), past = rows.filter(function (r) { return !r.future; }), last = past[past.length - 1];
-        barChart($('left-' + p[3]), rows.filter(function (r) { return r.balance != null; }).map(function (r) {
-          return { label: niceDate(r.date), tip: longDate(r.date), v: r.balance, mark: r === last, color: r.future ? 'var(--track)' : null, lines: [[r.future ? 'Left, if this goes on' : 'Left', money(r.balance)]] };
-        }), { name: p[0] + ' credits left', h: 176, fmt: cash, empty: p[1].balance == null ? 'It needs your balance.' : '' });
-        barChart($('spent-' + p[3]), past.map(function (r, i) {
-          return { label: niceDate(r.date), tip: longDate(r.date), v: r.cost, mark: i >= past.length - 7, lines: [['Spent', money(r.cost || 0)]].concat(r.hours != null ? [['Audio', num(r.hours) + ' h']] : []) };
-        }), { name: p[0] + ' spent a day', h: 176, fmt: cash, empty: 'Nothing spent in 30 days.' });
-      });
-    };
-    var form = $('openai-form');
-    if (form) form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = $('openai-balance').value.trim();
-      if (v) saveOpenaiBalance(v, $('openai-msg'));
-    });
   }
 
   /* ---------- Users: do they get started, come back, share, reach 8 hours and pay ---------- */
