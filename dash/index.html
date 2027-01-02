@@ -243,9 +243,7 @@ a.row:hover .n, button.row:hover .n { text-decoration: underline; text-decoratio
 .band .h { margin-bottom: 16px; }
 .band .pillrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 
-/* People using the app, by day and by month. */
-.actives { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px clamp(40px, 5.5vw, 80px); }
-.actives .chart { margin-top: 16px; }
+#active .chart { margin-top: 16px; }
 
 /* The setup: a bar per step, filled by the people still there. On a phone the bars lie down. */
 .setup { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(12px, 2vw, 28px); margin-top: 28px; }
@@ -466,7 +464,7 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
 }
 @media (max-width: 1080px) {
   .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px; }
-  .split, .calgrid, .actives { grid-template-columns: minmax(0, 1fr); }
+  .split, .calgrid { grid-template-columns: minmax(0, 1fr); }
   .split.lead > .right { order: -1; }
   .head { flex-wrap: wrap; }
   .tools { order: 5; width: 100%; flex-wrap: wrap; }
@@ -1454,28 +1452,22 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
       }).join('') + '</div>');
   }
 
-  // People using the app, each day and each month since the first one.
-  function activeHTML(d) {
-    var days = d.active || [], months = (d.used && d.used.month) || [];
-    if (!days.length) return '';
-    var full = days[days.length - 2], month = months[months.length - 2], before = months[months.length - 3];
-    var best = days.reduce(function (a, b) { return b.users > a.users ? b : a; });
-    var part = function (name, about, n, when, more, id) {
-      return '<section class="sec">' + heading(name, info(about)) + '<div class="sum"><div class="amount">' + esc(num(n)) + '</div><p class="detail">' + esc(when) + '</p>' + more + '</div><div class="chart" id="' + id + '"></div></section>';
-    };
-    var who = 'Someone is active when they record, or open the app after their first recording. People who never recorded, and Larkin’s own accounts, are left out.';
-    return '<div class="actives">' +
-      part('Daily active users', 'Different people each day, since ' + longDate(days[0].from) + '. The bright bar is yesterday.|' + who + '|Days are in Singapore time.', full ? full.users : null, 'yesterday', '<p class="detail">Most: ' + esc(num(best.users) + ' on ' + niceDate(best.from)) + '</p>', 'chart-daily') +
-      part('Monthly active users', 'Different people each month. Someone who comes back counts once, so this is less than the days added up.|' + who, month ? month.users : null, month ? 'in ' + monthName(month.from, true).split(' ')[0] : 'last month', month && before && before.users ? changeLine(moved(month.users, before.users)) : '', 'chart-monthly') + '</div>';
-  }
-  function activeCharts(d) {
-    if (!$('chart-daily')) return;
-    var rows = function (list, label, tip, nowText) {
-      return lightUp(list.map(function (w, i) { return { label: label(w.from), tip: tip(w.from) + (i === list.length - 1 ? ', so far' : ''), v: w.users, nowText: nowText, lines: [['Active users', num(w.users)]] }; }), true);
-    };
-    var h = window.innerWidth <= 760 ? 220 : 280, none = 'The first person will show here.';
-    barChart($('chart-daily'), rows(d.active, niceDate, longDate, 'Today'), { name: 'Daily active users', h: h, values: 'top', empty: none });
-    barChart($('chart-monthly'), rows((d.used && d.used.month) || [], shortMonth, function (m) { return monthName(m, true); }, 'Now'), { name: 'Monthly active users', h: h, values: 'all', empty: none });
+  // People using the app, each once a day, a week or a month, since the first one.
+  var ACTIVE = { by: read('larkin-dash-active') || 'day' };
+  function drawActive(d) {
+    var host = $('active'), by = ACTIVE.by, rows = d.active[by], n = rows.length, full = rows[n - 2], before = rows[n - 3];
+    var best = rows.reduce(function (a, b) { return b.users > a.users ? b : a; });
+    var when = by === 'day' ? 'yesterday' : by === 'week' ? 'last week' : full ? 'in ' + monthName(full.from, true).split(' ')[0] : 'last month';
+    // One day against the one before says little, so a day gets the record instead.
+    var more = by === 'day' ? '<p class="detail">Most: ' + esc(num(best.users) + ' on ' + niceDate(best.from)) + '</p>' : full && before ? changeLine(moved(full.users, before.users)) : '';
+    host.innerHTML = heading('Unique active users', info('Different people each ' + by + ', since ' + longDate(d.active.day[0].from) + '. Someone who comes back counts once per ' + by + '. The bright bar is the last full ' + by + '.|Someone is active when they record, or open the app after their first recording. People who never recorded, and Larkin’s own accounts, are left out.|Weeks run from Monday to Sunday, and days are in Singapore time.')) +
+      '<div class="sum"><div class="amount">' + esc(num(full ? full.users : null)) + '</div><p class="detail">' + esc(when) + '</p>' + more + '</div><div class="chart" id="chart-active"></div>';
+    host.querySelector('.h').appendChild(pills(GROUPS, by, 'Show by', function (k) {
+      ACTIVE.by = k; write('larkin-dash-active', k); closePop(); drawActive(d); host.querySelector('[data-k="active' + k + '"]').focus({ preventScroll: true });
+    }, 'active'));
+    barChart($('chart-active'), lightUp(rows.map(function (w, i) {
+      return { label: by === 'month' ? shortMonth(w.from) : niceDate(w.from), tip: (by === 'month' ? monthName(w.from, true) : by === 'week' ? 'Week of ' + niceDate(w.from) : longDate(w.from)) + (i === n - 1 ? ', so far' : ''), v: w.users, nowText: by === 'day' ? 'Today' : 'Now', lines: [['Active users', num(w.users)]] };
+    }), true), { name: 'Unique active users', h: window.innerWidth <= 760 ? 240 : 300, values: by === 'day' ? 'top' : 'all' });
   }
 
   function renderUsers(d, view) {
@@ -1568,8 +1560,9 @@ dialog[open] .modal { animation: pop .25s var(--ease) both; }
         '<p class="cap">Time to reach 8 hours</p>' + against('hitHours', [['Subscribers', c.subscribed], ['Others', c.reached]], function (v) { return Math.round(v) + ' h'; }));
     } else if (wait) html += '<div style="padding:28px 0">' + block(260) + '</div>';
 
-    view.innerHTML = activeHTML(d) + (f ? '<section class="sec hero net" id="setup"></section>' : wait ? block(380) : '') + '<div class="bands">' + html + '</div>';
-    redraw = function () { activeCharts(d); };
+    var active = d.active && d.active.week && d.active.day.length;
+    view.innerHTML = (active ? '<section class="sec" id="active"></section>' : '') + (f ? '<section class="sec hero net" id="setup"></section>' : wait ? block(380) : '') + '<div class="bands">' + html + '</div>';
+    if (active) redraw = function () { drawActive(d); };
     if (!f) return;
     var whens = WHENS.filter(function (w) { return f.setup[w[0]]; }).map(function (w) { return w.slice(0, 2); });
     if (!f.setup[SETUP.when]) SETUP.when = 'all';
